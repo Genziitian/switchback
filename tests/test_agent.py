@@ -69,3 +69,9 @@ def test_two_invalid_replies_in_a_row_stop_the_search(store):
     llm = ScriptedLLM(["nope", "{}"])
     r = run_agent(store, llm, "Who owned CNN?", "ent_cnn", "2020-06-01", "ultimate_owner")
     assert r["verdict"] == "SEARCH_INCOMPLETE" and r["hops"] == 2
+
+
+def test_endless_wrong_conclusions_hit_the_turn_limit(store):
+    llm = ScriptedLLM([mv("conclude", answer_entity_id="ent_att")] * 50)
+    r = run_agent(store, llm, "Who owned CNN?", "ent_cnn", "2020-06-01", "ultimate_owner", budget=3)
+    assert r["verdict"] == "SEARCH_INCOMPLETE" and "turn limit" in r["reason"]

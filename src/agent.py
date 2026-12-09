@@ -48,6 +48,8 @@ def run_agent(store, llm, question: str, start: str, as_of: str, qtype: str,
         if not here["exists_on_date"]:
             return result(NO_QUALIFYING_PATH, reason=f"{here['name']} has no edges on {as_of}. " + no_path_wording(as_of))
         while True:
+            if len(turns) >= 2 * budget:                    # refused conclusions cost no hop; cap turns too
+                raise BudgetExhausted(f"turn limit of {2 * budget} reached")
             state = model_state(question, as_of, w.here(node), w.edges(node), w.trail, budget - w.hops)
             try:
                 move = parse_move(llm.next_move(state))
