@@ -21,10 +21,10 @@ class AnthropicLLM(ChatLLM):
         self.max_tokens = max_tokens
         self._content: list = []
 
-    def _send(self, messages: list[dict]) -> tuple[str, dict]:
+    def _send(self, messages: list[dict], system: str = SYSTEM_PROMPT) -> tuple[str, dict]:
         kwargs = {"output_config": {"effort": self.effort}} if self.effort else {}
         r = self.client.messages.create(model=self.model, max_tokens=self.max_tokens,
-                                        system=SYSTEM_PROMPT, messages=messages, **kwargs)
+                                        system=system, messages=messages, **kwargs)
         self._content = [b.to_dict() for b in r.content]
         if r.stop_reason == "refusal":            # counts as an invalid reply, like any non-move
             return "", r.usage.to_dict()

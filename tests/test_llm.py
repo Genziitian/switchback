@@ -135,3 +135,15 @@ def test_no_credits_is_a_clear_fatal_error(monkeypatch):
     with pytest.raises(llm.ProviderError) as e:
         llm.OpenAILLM("m", api_key="k").next_move({})
     assert e.value.fatal and "credits" in str(e.value)
+
+
+def test_complete_is_one_call_outside_the_walk(monkeypatch):
+    import src.llm as llm
+    post, sent = fake_post({"choices": [{"message": {"content": '{"answer_entity_id": null}'}}], "usage": {}})
+    monkeypatch.setattr(llm, "_post", post)
+    m = llm.OpenAILLM("m", api_key="k")
+    assert m.complete("SYS", "Q") == {"answer_entity_id": None}
+    assert sent["body"]["messages"][0] == {"role": "system", "content": "SYS"} and m.messages == []
+    post, _ = fake_post({"choices": [{"message": {"content": "oops"}}], "usage": {}})
+    monkeypatch.setattr(llm, "_post", post)
+    assert "_invalid" in m.complete("SYS", "Q")

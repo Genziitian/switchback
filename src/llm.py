@@ -92,8 +92,18 @@ class ChatLLM:
         self.pending: list[str] = []
         self.calls: list[dict] = []
 
-    def _send(self, messages: list[dict]) -> tuple[str, dict]:
+    def _send(self, messages: list[dict], system: str = SYSTEM_PROMPT) -> tuple[str, dict]:
         raise NotImplementedError
+
+    def complete(self, system: str, prompt: str) -> dict:
+        """One stand-alone call outside the walk (baselines). Returns the parsed JSON reply."""
+        text, usage = self._send([{"role": "user", "content": prompt}], system)
+        self.calls.append({"reply": text, "usage": normalise_usage(usage)})
+        try:
+            reply = json.loads(text)
+        except json.JSONDecodeError:
+            return {"_invalid": text[:200]}
+        return reply if isinstance(reply, dict) else {"_invalid": text[:200]}
 
     def _assistant_content(self, text: str):
         """What goes back into history for the model's turn. Adapters may keep richer blocks."""
@@ -154,9 +164,9 @@ class OpenAILLM(ChatLLM):
         self.api_key = api_key or os.environ["OPENAI_API_KEY"]
         self.temperature = temperature
 
-    def _send(self, messages: list[dict]) -> tuple[str, dict]:
+    def _send(self, messages: list[dict], system: str = SYSTEM_PROMPT) -> tuple[str, dict]:
         body = {"model": self.model, "response_format": {"type": "json_object"},
-                "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *messages]}
+                "messages": [{"role": "system", "content": system}, *messages]}
         if self.temperature is not None:
             body["temperature"] = self.temperature
         data = _post(self.url, {"authorization": f"Bearer {self.api_key}"}, body)
