@@ -121,3 +121,17 @@ def test_load_dotenv_skips_comments_blanks_and_set_values(tmp_path, monkeypatch)
     import os
     assert os.environ["SB_A"] == "1" and "SB_B" not in os.environ and os.environ["SB_C"] == "x"
     assert os.environ["SB_D"] == "old"
+
+
+def test_no_credits_is_a_clear_fatal_error(monkeypatch):
+    import io
+    import urllib.error
+
+    import src.llm as llm
+
+    def boom(*a, **k):
+        raise urllib.error.HTTPError("u", 429, "x", {}, io.BytesIO(b'{"error":{"code":"credit_balance_exhausted"}}'))
+    monkeypatch.setattr(llm.urllib.request, "urlopen", boom)
+    with pytest.raises(llm.ProviderError) as e:
+        llm.OpenAILLM("m", api_key="k").next_move({})
+    assert e.value.fatal and "credits" in str(e.value)

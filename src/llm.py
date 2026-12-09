@@ -119,13 +119,27 @@ class ChatLLM:
         return {k: sum(c["usage"][k] for c in self.calls) for k in ("input", "output")}
 
 
+class ProviderError(RuntimeError):
+    """The provider refused the call. `fatal` means retrying cannot help (no credits, bad key)."""
+
+    def __init__(self, message: str, fatal: bool = False):
+        super().__init__(message)
+        self.fatal = fatal
+
+
 def _post(url: str, headers: dict, body: dict, timeout: float = 60) -> dict:
     req = urllib.request.Request(url, json.dumps(body).encode(), {"content-type": "application/json", **headers})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"{url} -> HTTP {e.code}: {e.read().decode(errors='replace')[:400]}") from None
+        detail = e.read().decode(errors="replace")
+        if e.code == 401:
+            raise ProviderError("the API key was rejected (HTTP 401): check the key in .env", fatal=True) from None
+        if "insufficient_quota" in detail or "credit_balance" in detail:
+            raise ProviderError("the account has no API credits left: add credits in the provider's billing page",
+                                fatal=True) from None
+        raise ProviderError(f"HTTP {e.code}: {detail[:300]}") from None
 
 
 class OpenAILLM(ChatLLM):

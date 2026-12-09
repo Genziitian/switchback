@@ -139,7 +139,11 @@ def cmd_agent(store, args) -> int:
     qtype = "is_owned_by" if args.owner else "ultimate_owner"
     question = f"Was {name} owned by {args.owner} on {args.date}?" if args.owner else f"Who ultimately owned {name} on {args.date}?"
     print(c(f"{question}  [{type(model).__name__} {model.model}]", "1"))
-    r = run_agent(store, model, question, args.id, args.date, qtype, args.owner, args.budget)
+    try:
+        r = run_agent(store, model, question, args.id, args.date, qtype, args.owner, args.budget)
+    except llm_mod.ProviderError as e:
+        print(c(f"Model call failed: {e}", "31"))
+        return 2
     for t in r["turns"]:
         m = t.get("move") or {"action": "invalid", "reason": t.get("invalid")}
         print(f"  @ {t['node']}: {m['action']} {m.get('edge_id') or m.get('answer_entity_id') or ''}  {c(m.get('reason') or '', '90')}")
