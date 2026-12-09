@@ -9,6 +9,9 @@ Adapters (OpenAI first, Anthropic second) are added on top of this module.
 from __future__ import annotations
 
 import json
+import os
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 
 SYSTEM_PROMPT = """You answer media-ownership questions by walking an ownership graph one edge at a time.
@@ -110,3 +113,33 @@ class ChatLLM:
     @property
     def usage(self) -> dict:
         return {k: sum(c["usage"][k] for c in self.calls) for k in ("input", "output")}
+
+
+def _post(url: str, headers: dict, body: dict, timeout: float = 60) -> dict:
+    req = urllib.request.Request(url, json.dumps(body).encode(), {"content-type": "application/json", **headers})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"{url} -> HTTP {e.code}: {e.read().decode(errors='replace')[:400]}") from None
+
+
+class OpenAILLM(ChatLLM):
+    """OpenAI Chat Completions in JSON mode. Key from OPENAI_API_KEY; never logged.
+
+    temperature=None omits the parameter, for models that reject it.
+    """
+    url = "https://api.openai.com/v1/chat/completions"
+
+    def __init__(self, model: str, api_key: str | None = None, temperature: float | None = 0):
+        super().__init__(model)
+        self.api_key = api_key or os.environ["OPENAI_API_KEY"]
+        self.temperature = temperature
+
+    def _send(self, messages: list[dict]) -> tuple[str, dict]:
+        body = {"model": self.model, "response_format": {"type": "json_object"},
+                "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *messages]}
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
+        data = _post(self.url, {"authorization": f"Bearer {self.api_key}"}, body)
+        return data["choices"][0]["message"]["content"] or "", data.get("usage") or {}

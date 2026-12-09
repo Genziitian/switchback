@@ -50,3 +50,23 @@ def test_chat_folds_notes_into_next_user_turn_and_sums_usage():
     assert roles == ["user", "assistant", "user"]
     assert llm.last[-1]["content"].startswith("Refused: bad edge.\n{")
     assert llm.usage == {"input": 10, "output": 2}
+
+
+def fake_post(response):
+    sent = {}
+
+    def post(url, headers, body, timeout=60):
+        sent.update(url=url, headers=headers, body=body)
+        return response
+    return post, sent
+
+
+def test_openai_request_shape(monkeypatch):
+    import src.llm as llm
+    post, sent = fake_post({"choices": [{"message": {"content": '{"action":"abstain","reason":"r"}'}}],
+                            "usage": {"prompt_tokens": 9, "completion_tokens": 4}})
+    monkeypatch.setattr(llm, "_post", post)
+    m = llm.OpenAILLM("some-model", api_key="k")
+    assert parse_move(m.next_move({"here": "x"}))["action"] == "abstain"
+    assert sent["body"]["messages"][0]["role"] == "system" and sent["body"]["temperature"] == 0
+    assert sent["body"]["response_format"] == {"type": "json_object"} and m.usage == {"input": 9, "output": 4}
