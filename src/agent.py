@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from src.llm import parse_move
 from src.verify import NO_QUALIFYING_PATH, SEARCH_INCOMPLETE, VERIFIED, no_path_wording
-from src.walker import DEFAULT_BUDGET, BudgetExhausted, Walker
+from src.walker import DEFAULT_BUDGET, BudgetExhausted, IllegalMove, Walker
 
 EDGE_KEYS = ("edge_id", "type", "dir", "to_id", "to_name", "valid_from", "valid_to",
              "status", "control_type", "stake_note", "steppable")
@@ -52,7 +52,10 @@ def run_agent(store, llm, question: str, start: str, as_of: str, qtype: str,
             move = parse_move(llm.next_move(state))
             turns.append({"node": node, "move": move})
             if move["action"] == "step":
-                node = w.step(node, move["edge_id"])["to"]
+                try:
+                    node = w.step(node, move["edge_id"])["to"]
+                except IllegalMove as e:                    # already cost a hop inside step()
+                    llm.tell(f"Refused: {e}. Pick an edge_id from the offered edges.")
             elif move["action"] == "conclude":
                 check = w.verify_trail(start, qtype, move["answer_entity_id"], target)
                 if check.ok:

@@ -47,3 +47,12 @@ def test_budget_gives_search_incomplete(store):
                        mv("step", edge_id="own_0023", reason="up")])
     r = run_agent(store, llm, "Who owned CNN?", "ent_cnn", "2020-06-01", "ultimate_owner", budget=2)
     assert r["verdict"] == "SEARCH_INCOMPLETE"
+
+
+def test_invented_edge_is_refused_costs_a_hop_and_walk_goes_on(store):
+    llm = ScriptedLLM([mv("step", edge_id="own_9999", reason="guess"), mv("step", edge_id="own_0017", reason="up"),
+                       mv("step", edge_id="own_0020", reason="up"), mv("step", edge_id="own_0023", reason="up"),
+                       mv("conclude", answer_entity_id="ent_att")])
+    r = run_agent(store, llm, "Who owned CNN?", "ent_cnn", "2020-06-01", "ultimate_owner")
+    assert r["verdict"] == "VERIFIED" and r["hops"] == 4
+    assert "not a legal move" in llm.told[0]
