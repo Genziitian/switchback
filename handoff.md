@@ -6,7 +6,7 @@
 - **Folder:** the repo root (on the owner's Mac). Repo: https://github.com/Genziitian/switchback.
 - **Full plan:** `docs/Switchback_v2_Final_Implementation_Plan.pdf` (28 pages, dated 9 Dec 2026) and a text copy `docs/plan_extracted.txt`. **`docs/` is kept on the owner's Mac only (git-ignored, not public)**; this file summarises everything an agent needs from it. **The plan is authoritative**; this file summarises it and records decisions and deviations made since.
 - **Hackathon:** Relate by Neo4j Hackathon 2026 (Devpost). Hard deadline **Sat 12 Dec 2026, 07:30 IST**. Team target: **submit by Fri 11 Dec, 22:00 IST**. Judging 12–16 Dec; winners announced 17 Dec.
-- **Last updated:** Wed 9 Dec 2026, ~16:30 IST, by Claude (Phases 1–3 done locally for clusters 1+2; nothing pushed yet).
+- **Last updated:** Wed 9 Dec 2026, ~15:35 IST (10:05 UTC), by Claude (Phases 1–3 done; repo public; Pages live).
 
 ---
 
@@ -182,7 +182,7 @@ Phase 1 must resolve and record in `NOTES_API.md`: `--classify` CLI form + outpu
 ---
 
 ## 8. Current status
-**Phase 1: done locally** (hosted half waits for the owner's OK to push). **Phase 2: gate passed for clusters 1 + 2 + the WSJ trap.**
+**Phase 1: done, including the hosted gate.** Repo https://github.com/Genziitian/switchback (public, topics relate, relate-neo4j-hackathon, neo4j, graph-database, sec-filings). Pages https://genziitian.github.io/switchback/ loads WASM in a worker, hydrates the seed, answers the date-flip query, wasm served as application/wasm, no login needed. **Phase 2: gate passed for clusters 1 + 2 + the WSJ trap.**
 
 Phase 1 (details in `NOTES_API.md`):
 - Relate CLI / `relate-db` / `@relate/relate-wasm` all 1.6.0, probed by running. Surprises: `--param` dates must be JSON-quoted (`--param 'd="2019-03-18"'`); Python `execute()` takes one statement; WASM envelope has `execute_ms` top-level (CLI nests it in `timings`); WASM runs in plain Node (parity needs no Playwright). `SHORTEST 1 ... ->*` with relationship `WHERE` and `SEARCH ... FULLTEXT INDEX` both work.
@@ -208,12 +208,13 @@ Phase 3 (done, ahead of schedule):
 - `tests/test_readonly.py`: every statement classifies `r` via Python **and** via `relate query --classify`. `tests/test_walker.py`: refusal, expiry, view-only, budget, back, "Fox" ambiguous, intended trap, ground truth, all scenarios. **76 tests green.**
 - `verify.sh` exists and passes in ~2 s.
 
+Git layout: the public `main` starts from one squashed commit (the earlier local commits contained `docs/`, which the owner did not approve publishing; a history rewrite was blocked, so `local-history` keeps the old commits on the Mac only, **never push it**). `docs/` is git-ignored. Relate telemetry left at its default (owner did not answer).
+
 Not done / waiting:
-- ⏳ Owner OK to create the public repo, push, enable Pages, add topics (and decide whether `docs/` with the plan PDF goes public).
 - Clusters 3 (Viacom/CBS/Paramount) and 4 (Comcast/NBCU/Sky/Hulu) not started. Hulu stake facts already seen: 21CF ~33% (FY2013 10-K); Disney 60% after 2019-03-20 and 67% in May 2019 (Disney FY2019 10-K, acc 0001744489-19-000225).
 
 ## 9. Next steps (in order)
-1. **With owner OK:** `gh repo create switchback --public --source . --push`; `gh repo edit --add-topic relate --add-topic relate-neo4j-hackathon`; enable Pages with source GitHub Actions (`gh api -X POST repos/<user>/switchback/pages -f build_type=workflow`); check the Actions run; open `https://<user>.github.io/switchback/` in incognito.
+1. ✅ Repo + topics + Pages done. Pushing to `main` redeploys Pages automatically. Actions warns that checkout/setup-node v4 run on Node 24 (harmless; bump if a v5 is confirmed).
 2. Clusters 3–4 + Hulu (jv_minority/majority shares) + Comcast-as-Sky/21CF-bidder trap, only if verifiable (same EDGAR workflow via the browser: `efts.sec.gov/LATEST/search-index?q=...&forms=8-K&dateRange=custom&startdt=..&enddt=..`; add dates to NOTES_DATES first; add scenarios). Corpus freezes Thu 14:00 IST.
 3. Phase 4: `src/llm.py` (OpenAI first, Anthropic adapter; JSON replies), `src/agent.py` on top of `Walker` + `verify` (same verdict rules as `scenarios.run_walk`), baselines, 30 frozen questions (tag `bench-frozen`), `bench/run_eval.py`. Needs the owner's OpenAI key and model choice before any paid run.
 4. Phase 5 can start any time: browser workbench reusing `queries/walker.cypher` (?raw) and `queries/scenarios.json`.
@@ -235,3 +236,4 @@ Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.v
 - **2026-12-09 ~14:50 IST** — Claude: Phase 1 built and verified locally (Relate 1.6.0 installed, NOTES_API.md, relate_client + tests, WASM smoke page in worker, Pages workflow). Corpus end date set to 2024-12-31 per coordinator default. Not pushed: waiting on owner OK for repo + Pages.
 - **2026-12-09 ~15:45 IST** — Claude: Phase 2 for clusters 1+2 + WSJ trap: seed from SEC filings, NOTES_DATES.md, check_seed, build_graph, committed .rl; CLI gate passed; corpus window 2013-06-28 → 2024-12-31.
 - **2026-12-09 ~16:30 IST** — Claude: Phase 3 done: walker.cypher, verify.py (all §4b fixes), walker.py, scenarios, CLI, read-only classify tests (Python + CLI), verify.sh. 76 tests green, 14/14 scenarios.
+- **2026-12-09 ~15:35 IST** — Claude: owner approved publishing. Public repo + topics, squashed clean `main` (docs/ kept private), Pages enabled and deployed; hosted gate passed.
