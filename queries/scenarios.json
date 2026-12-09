@@ -1,0 +1,19 @@
+{
+ "_doc": "Headline scenarios. Shared by `python -m src.cli check` and the browser's scenario chips. `moves` scripts a careless walker's first choices (to show the verifier refusing them); after that the walk follows completed controlling edges upward.",
+ "scenarios": [
+  {"id": "disney_fox_news", "label": "Did Disney get Fox News?", "start": "ent_fox_news", "as_of": "2019-03-20", "qtype": "is_owned_by", "target": "ent_disney", "expect": "NO_QUALIFYING_PATH"},
+  {"id": "fox_news_before", "label": "Fox News, day before the spin-off", "start": "ent_fox_news", "as_of": "2019-03-18", "qtype": "ultimate_owner", "expect": "VERIFIED", "expect_answer": "ent_21cf"},
+  {"id": "fox_news_after", "label": "Fox News, spin-off day", "start": "ent_fox_news", "as_of": "2019-03-19", "qtype": "ultimate_owner", "expect": "VERIFIED", "expect_answer": "ent_fox_corp"},
+  {"id": "fx_before", "label": "FX, day before the Disney closing", "start": "ent_fx", "as_of": "2019-03-19", "qtype": "ultimate_owner", "expect": "VERIFIED", "expect_answer": "ent_21cf"},
+  {"id": "fx_after", "label": "FX vs Fox News: FX went to Disney", "start": "ent_fx", "as_of": "2019-03-20", "qtype": "ultimate_owner", "expect": "VERIFIED", "expect_answer": "ent_disney"},
+  {"id": "cnn_2017", "label": "CNN, owner 1 (2017)", "start": "ent_cnn", "as_of": "2017-06-01", "qtype": "ultimate_owner", "expect": "VERIFIED", "expect_answer": "ent_time_warner"},
+  {"id": "cnn_2020", "label": "CNN, owner 2 (2020)", "start": "ent_cnn", "as_of": "2020-06-01", "qtype": "ultimate_owner", "expect": "VERIFIED", "expect_answer": "ent_att"},
+  {"id": "cnn_2023", "label": "CNN, owner 3 (2023)", "start": "ent_cnn", "as_of": "2023-06-01", "qtype": "ultimate_owner", "expect": "VERIFIED", "expect_answer": "ent_wbd"},
+  {"id": "nat_geo_majority", "label": "National Geographic (a majority stake still controls)", "start": "ent_nat_geo", "as_of": "2020-06-01", "qtype": "ultimate_owner", "expect": "VERIFIED", "expect_answer": "ent_disney"},
+  {"id": "wsj_trap", "label": "Disney and the Wall Street Journal (trap)", "start": "ent_wsj", "as_of": "2020-06-01", "qtype": "is_owned_by", "target": "ent_disney", "expect": "NO_QUALIFYING_PATH"},
+  {"id": "intended_trap", "label": "Signed is not closed: 21CF and Disney in mid-2018", "start": "ent_21cf", "as_of": "2018-06-01", "qtype": "is_owned_by", "target": "ent_disney", "moves": ["own_0013"], "expect": "NO_QUALIFYING_PATH"},
+  {"id": "att_intended_trap", "label": "Signed is not closed: Time Warner and AT&T in 2017", "start": "ent_cnn", "as_of": "2017-06-01", "qtype": "is_owned_by", "target": "ent_att", "expect": "NO_QUALIFYING_PATH"},
+  {"id": "budget", "label": "Tight hop budget gives SEARCH_INCOMPLETE, not a negative", "start": "ent_cnn", "as_of": "2020-06-01", "qtype": "ultimate_owner", "budget": 2, "expect": "SEARCH_INCOMPLETE"},
+  {"id": "out_of_corpus", "label": "Before the dataset begins", "start": "ent_cnn", "as_of": "2012-01-01", "qtype": "ultimate_owner", "expect": "NO_QUALIFYING_PATH"}
+ ]
+}

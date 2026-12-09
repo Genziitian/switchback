@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+web/dist/
+web/public/relate/
+web/public/seed.cypher
+web/public/results.json
+.DS_Store
+*.rl.lock
+data/*.tmp.rl
+docs/

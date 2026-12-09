@@ -1,0 +1,895 @@
+{
+  "meta": {
+    "corpus_start": "2013-06-28",
+    "corpus_end": "2024-12-31",
+    "description": "Hand-curated media ownership graph. Every OWNED_BY edge cites a verbatim SEC filing excerpt. Dates confirmed in NOTES_DATES.md."
+  },
+  "entities": [
+    {
+      "id": "ent_21cf",
+      "name": "Twenty-First Century Fox, Inc.",
+      "entity_kind": "corporation",
+      "aliases": [
+        "21CF",
+        "21st Century Fox",
+        "Twenty-First Century Fox",
+        "TFCF Corporation",
+        "TFCF",
+        "News Corporation (former name)"
+      ],
+      "name_history": [
+        "News Corporation (until 2013-06-28)",
+        "Twenty-First Century Fox, Inc. (2013-06-28 to 2019-03-20)",
+        "TFCF Corporation (after 2019-03-20)"
+      ]
+    },
+    {
+      "id": "ent_fox_corp",
+      "name": "Fox Corporation",
+      "entity_kind": "corporation",
+      "aliases": [
+        "Fox Corp",
+        "FOX",
+        "New Fox",
+        "FOXA"
+      ]
+    },
+    {
+      "id": "ent_disney",
+      "name": "The Walt Disney Company",
+      "entity_kind": "corporation",
+      "aliases": [
+        "Disney",
+        "Walt Disney",
+        "TWDC",
+        "TWDC Holdco 613 Corp."
+      ],
+      "note": "On 2019-03-20 a new holding company (formerly TWDC Holdco 613 Corp.) took the Disney name and became parent of the old Disney (renamed TWDC Enterprises 18 Corp.). Treated as one continuing public parent."
+    },
+    {
+      "id": "ent_fox_news",
+      "name": "FOX News Channel",
+      "entity_kind": "network",
+      "aliases": [
+        "Fox News",
+        "FNC",
+        "Fox News Network"
+      ]
+    },
+    {
+      "id": "ent_fox_business",
+      "name": "FOX Business Network",
+      "entity_kind": "network",
+      "aliases": [
+        "Fox Business",
+        "FBN"
+      ]
+    },
+    {
+      "id": "ent_fox_broadcasting",
+      "name": "FOX Broadcasting Company",
+      "entity_kind": "network",
+      "aliases": [
+        "FOX network",
+        "Fox Broadcasting",
+        "FOX"
+      ]
+    },
+    {
+      "id": "ent_fx",
+      "name": "FX",
+      "entity_kind": "network",
+      "aliases": [
+        "FX Networks",
+        "FX Networks, LLC",
+        "FX Network"
+      ]
+    },
+    {
+      "id": "ent_20th_century_fox",
+      "name": "Twentieth Century Fox Film",
+      "entity_kind": "studio",
+      "aliases": [
+        "20th Century Fox",
+        "Twentieth Century Fox",
+        "TCFF",
+        "20th Century Studios"
+      ]
+    },
+    {
+      "id": "ent_nat_geo",
+      "name": "National Geographic Channel",
+      "entity_kind": "network",
+      "aliases": [
+        "National Geographic",
+        "Nat Geo",
+        "NGC Network US"
+      ]
+    },
+    {
+      "id": "ent_news_corp",
+      "name": "News Corp",
+      "entity_kind": "corporation",
+      "aliases": [
+        "News Corp (2013)",
+        "new News Corporation",
+        "NWSA",
+        "News Corporation"
+      ],
+      "note": "The company created by the 2013 separation. Not the same company as the pre-2013 News Corporation, which was renamed Twenty-First Century Fox."
+    },
+    {
+      "id": "ent_dow_jones",
+      "name": "Dow Jones & Company",
+      "entity_kind": "corporation",
+      "aliases": [
+        "Dow Jones"
+      ]
+    },
+    {
+      "id": "ent_wsj",
+      "name": "The Wall Street Journal",
+      "entity_kind": "publication",
+      "aliases": [
+        "Wall Street Journal",
+        "WSJ"
+      ]
+    },
+    {
+      "id": "ent_cnn",
+      "name": "CNN",
+      "entity_kind": "network",
+      "aliases": [
+        "Cable News Network",
+        "CNN International"
+      ]
+    },
+    {
+      "id": "ent_tnt",
+      "name": "TNT",
+      "entity_kind": "network",
+      "aliases": [
+        "Turner Network Television"
+      ]
+    },
+    {
+      "id": "ent_tbs",
+      "name": "TBS",
+      "entity_kind": "network",
+      "aliases": [
+        "TBS network"
+      ]
+    },
+    {
+      "id": "ent_hbo",
+      "name": "HBO",
+      "entity_kind": "network",
+      "aliases": [
+        "Home Box Office",
+        "Home Box Office, Inc.",
+        "HBO and Cinemax"
+      ]
+    },
+    {
+      "id": "ent_turner",
+      "name": "Turner Broadcasting System, Inc.",
+      "entity_kind": "corporation",
+      "aliases": [
+        "Turner",
+        "Turner Broadcasting"
+      ]
+    },
+    {
+      "id": "ent_time_warner",
+      "name": "Time Warner Inc.",
+      "entity_kind": "corporation",
+      "aliases": [
+        "Time Warner",
+        "Time Warner LLC",
+        "WarnerMedia",
+        "WarnerMedia Business"
+      ],
+      "name_history": [
+        "Time Warner Inc. (until 2018-06-14)",
+        "Time Warner LLC / WarnerMedia (AT&T subsidiary, 2018-06-14 to 2022-04-08)"
+      ],
+      "status": "WarnerMedia Business transferred out of AT&T and merged into Warner Bros. Discovery on 2022-04-08"
+    },
+    {
+      "id": "ent_att",
+      "name": "AT&T Inc.",
+      "entity_kind": "corporation",
+      "aliases": [
+        "AT&T",
+        "ATT"
+      ]
+    },
+    {
+      "id": "ent_wbd",
+      "name": "Warner Bros. Discovery, Inc.",
+      "entity_kind": "corporation",
+      "aliases": [
+        "WBD",
+        "Warner Bros. Discovery",
+        "Discovery, Inc.",
+        "Discovery Communications",
+        "Discovery Communications, Inc.",
+        "Discovery"
+      ],
+      "name_history": [
+        "Discovery Communications, Inc. (until 2018)",
+        "Discovery, Inc. (2018 to 2022-04-08)",
+        "Warner Bros. Discovery, Inc. (from 2022-04-08)"
+      ]
+    },
+    {
+      "id": "ent_discovery_channel",
+      "name": "Discovery Channel",
+      "entity_kind": "network",
+      "aliases": [
+        "Discovery Channel US"
+      ]
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx_newscorp_sep_2013",
+      "name": "News Corporation separation",
+      "tx_kind": "spinoff",
+      "announced_date": null,
+      "effective_date": "2013-06-28",
+      "summary": "News Corporation split in two: the parent kept the media and entertainment businesses and was renamed Twenty-First Century Fox; a new News Corp took the newspapers, including Dow Jones and The Wall Street Journal."
+    },
+    {
+      "id": "tx_att_tw_2018",
+      "name": "AT&T acquires Time Warner",
+      "tx_kind": "acquisition",
+      "announced_date": "2016-10-22",
+      "effective_date": "2018-06-14",
+      "summary": "AT&T acquired Time Warner, which became a wholly owned subsidiary (Time Warner LLC, later WarnerMedia)."
+    },
+    {
+      "id": "tx_fox_spin_2019",
+      "name": "Fox Corporation distribution",
+      "tx_kind": "spinoff",
+      "announced_date": "2017-12-13",
+      "effective_date": "2019-03-19",
+      "summary": "Before the Disney merger, 21CF transferred its news, sports and broadcast businesses to Fox Corporation and distributed Fox Corporation to its shareholders."
+    },
+    {
+      "id": "tx_disney_21cf_2019",
+      "name": "Disney acquires 21st Century Fox",
+      "tx_kind": "acquisition",
+      "announced_date": "2017-12-13",
+      "effective_date": "2019-03-20",
+      "summary": "Disney acquired what remained of 21CF (renamed TFCF), including FX, National Geographic and the Twentieth Century Fox studios."
+    },
+    {
+      "id": "tx_wbd_2022",
+      "name": "WarnerMedia–Discovery merger",
+      "tx_kind": "merger",
+      "announced_date": "2021-05-17",
+      "effective_date": "2022-04-08",
+      "summary": "AT&T spun off its WarnerMedia Business, which merged with Discovery; Discovery was renamed Warner Bros. Discovery."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev_21cf_sep_2013",
+      "doc_type": "8-K",
+      "issuer": "Twenty-First Century Fox, Inc.",
+      "accession": "0001193125-13-281456",
+      "filing_date": "2013-07-03",
+      "section": "Item 1.01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513281456/d562317d8k.htm",
+      "excerpt": "Effective as of 4:30 p.m. (Eastern Time) on June 28, 2013, Twenty-First Century Fox, Inc., formerly known as News Corporation, (the “Company”) completed the previously announced separation of its business into two independent publicly-traded companies (the “Separation”). The Company has retained the media and entertainment businesses and the new News Corporation (“News Corp”) holds businesses consisting of the Company’s former newspapers, information services and integrated marketing services, digital real estate services, book publishing, digital education and sports programming and pay-TV distribution in Australia."
+    },
+    {
+      "id": "ev_21cf_10k_2013_news",
+      "doc_type": "10-K",
+      "issuer": "Twenty-First Century Fox, Inc.",
+      "accession": "0001193125-13-338522",
+      "filing_date": "2013-08-19",
+      "section": "Item 1. Business — Cable Network Programming",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513338522/d578800d10k.htm",
+      "excerpt": "Cable Network Programming The Company produces and licenses news, business news, sports, general entertainment and movie programming for distribution primarily through cable television systems, direct broadcast satellite operators and telecommunications companies in the United States and internationally. FOX News. FOX News owns and operates the FOX News Channel, the top rated 24/7 all news national cable channel currently available in more than 97 million U.S. households according to Nielsen Media Research, as well as the FOX Business Network which is currently available in more than 74 million U.S. households."
+    },
+    {
+      "id": "ev_21cf_10k_2013_fx",
+      "doc_type": "10-K",
+      "issuer": "Twenty-First Century Fox, Inc.",
+      "accession": "0001193125-13-338522",
+      "filing_date": "2013-08-19",
+      "section": "Item 1. Business — Cable Network Programming",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513338522/d578800d10k.htm",
+      "excerpt": "FX. Currently reaching close to 100 million U.S. households according to Nielsen Media Research, FX is a general entertainment network that telecasts a growing roster of original series, as well as acquired television series and motion pictures."
+    },
+    {
+      "id": "ev_21cf_10k_2013_film",
+      "doc_type": "10-K",
+      "issuer": "Twenty-First Century Fox, Inc.",
+      "accession": "0001193125-13-338522",
+      "filing_date": "2013-08-19",
+      "section": "Item 1. Business — Filmed Entertainment",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513338522/d578800d10k.htm",
+      "excerpt": "One of the world’s largest producers and distributors of motion pictures, Twentieth Century Fox Film (“TCFF”) produces, acquires and distributes motion pictures throughout the world under a variety of arrangements."
+    },
+    {
+      "id": "ev_21cf_10k_2013_natgeo",
+      "doc_type": "10-K",
+      "issuer": "Twenty-First Century Fox, Inc.",
+      "accession": "0001193125-13-338522",
+      "filing_date": "2013-08-19",
+      "section": "Item 1. Business — Cable Network Programming",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513338522/d578800d10k.htm",
+      "excerpt": "The Company holds an approximate 70% interest in NGC Network US LLC, which produces and distributes the National Geographic Channel, National Geographic Channel HD, Nat Geo Wild, Nat Geo Wild HD and Nat Geo Mundo in the United States, with NGT, LLC, a subsidiary of the National Geographic Society, holding the remaining interest."
+    },
+    {
+      "id": "ev_newscorp_10k_2013_segment",
+      "doc_type": "10-K",
+      "issuer": "News Corp",
+      "accession": "0001193125-13-373501",
+      "filing_date": "2013-09-20",
+      "section": "Item 1. Business — News and Information Services",
+      "url": "https://www.sec.gov/Archives/edgar/data/1564708/000119312513373501/d581644d10k.htm",
+      "excerpt": "The Company’s News and Information Services segment consists of Dow Jones, News Corp Australia (which includes News Limited and its subsidiaries), News UK (formerly known as News International), the New York Post and News America Marketing."
+    },
+    {
+      "id": "ev_newscorp_10k_2013_dowjones",
+      "doc_type": "10-K",
+      "issuer": "News Corp",
+      "accession": "0001193125-13-373501",
+      "filing_date": "2013-09-20",
+      "section": "Item 1. Business — Dow Jones",
+      "url": "https://www.sec.gov/Archives/edgar/data/1564708/000119312513373501/d581644d10k.htm",
+      "excerpt": "Dow Jones is a global provider of news and business information, which distributes its content and data through a variety of media channels including newspapers, newswires, websites, electronic readers, mobile applications, newsletters, magazines, proprietary databases, conferences, radio and video. Dow Jones offers products targeting individual consumer and enterprise customers, including The Wall Street Journal, DJX, Dow Jones Newswires, Factiva, Barron’s and MarketWatch"
+    },
+    {
+      "id": "ev_disney_agreement_2017",
+      "doc_type": "8-K",
+      "issuer": "The Walt Disney Company",
+      "accession": "0000950157-17-001598",
+      "filing_date": "2017-12-14",
+      "section": "Item 1.01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1001039/000095015717001598/form8k.htm",
+      "excerpt": "On December 13, 2017, The Walt Disney Company (“Disney”), TWC Merger Enterprises 2 Corp., a Delaware corporation and wholly owned subsidiary of Disney (“Merger Sub”), TWC Merger Enterprises 1, LLC, a Delaware limited liability company and wholly owned subsidiary of Disney (“Merger LLC”), and Twenty-First Century Fox (“21CF”) entered into an Agreement and Plan of Merger (the “Merger Agreement”), pursuant to which, subject to the terms and conditions of the Merger Agreement, immediately following the Distribution (as defined below), Merger Sub will merge with and into 21CF"
+    },
+    {
+      "id": "ev_21cf_spin_2019",
+      "doc_type": "8-K",
+      "issuer": "Twenty-First Century Fox, Inc.",
+      "accession": "0001193125-19-079034",
+      "filing_date": "2019-03-19",
+      "section": "Item 2.01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312519079034/d721340d8k.htm",
+      "excerpt": "21CF engaged in an internal restructuring whereby it transferred to Fox Corporation (“FOX”) a portfolio of 21CF’s news, sports and broadcast businesses, including the FOX News Channel, FOX Business Network, FOX Broadcasting Company, FOX Sports, FOX Television Stations Group, and sports cable networks FS1, FS2, FOX Deportes and Big Ten Network and certain other assets, and FOX assumed from 21CF certain liabilities (the “Separation”). 21CF retained all assets and liabilities not transferred to FOX, including the 20th Century Fox Film and Television studios and certain cable and international television businesses."
+    },
+    {
+      "id": "ev_21cf_distribution_2019",
+      "doc_type": "8-K",
+      "issuer": "Twenty-First Century Fox, Inc.",
+      "accession": "0001193125-19-079034",
+      "filing_date": "2019-03-19",
+      "section": "Item 2.01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312519079034/d721340d8k.htm",
+      "excerpt": "Following the Separation, effective at approximately 7:25 a.m. Eastern Time on March 19, 2019 (the “Closing Date”), 21CF distributed all of the issued and outstanding common stock of FOX to the holders of the outstanding shares of 21CF class A common stock, par value $0.01 per share, and 21CF class B common stock, par value $0.01 per share (collectively, “21CF Common Stock”) (other than holders of the shares held by subsidiaries of 21CF) on a pro rata basis (the “Distribution”)"
+    },
+    {
+      "id": "ev_21cf_merger_2019",
+      "doc_type": "8-K",
+      "issuer": "Twenty-First Century Fox, Inc.",
+      "accession": "0000950157-19-000308",
+      "filing_date": "2019-03-20",
+      "section": "Item 2.01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000095015719000308/form8k.htm",
+      "excerpt": "Pursuant to the Merger Agreement, the Disney Merger was consummated and became effective as of the Disney Effective Time, and the 21CF Merger was consummated and became effective as of 12:02 a.m. Eastern Time on the Merger Effective Date (the “21CF Effective Time”). As a result of the Mergers, among other things, Disney became the ultimate parent of Old Disney, 21CF and their respective subsidiaries."
+    },
+    {
+      "id": "ev_disney_10k_2019_tfcf",
+      "doc_type": "10-K",
+      "issuer": "The Walt Disney Company",
+      "accession": "0001744489-19-000225",
+      "filing_date": "2019-11-20",
+      "section": "Item 1. Business",
+      "url": "https://www.sec.gov/Archives/edgar/data/1744489/000174448919000225/fy2019q410k.htm",
+      "excerpt": "On March 20, 2019, the Company acquired the outstanding capital stock of Twenty-First Century Fox, Inc., which was subsequently renamed TFCF Corporation, a diversified global media and entertainment company. Prior to the acquisition, TFCF and a newly-formed subsidiary of TFCF (New Fox) entered into a separation agreement, pursuant to which TFCF transferred to New Fox a portfolio of TFCF’s news, sports and broadcast businesses and certain other assets. TFCF retained all of the assets and liabilities not transferred to New Fox, the most significant of which were the Twentieth Century Fox film and television studios, certain cable networks (primarily FX and National Geographic)"
+    },
+    {
+      "id": "ev_tw_10k_2013_turner",
+      "doc_type": "10-K",
+      "issuer": "Time Warner Inc.",
+      "accession": "0001193125-14-069071",
+      "filing_date": "2014-02-26",
+      "section": "Item 1. Business — Turner",
+      "url": "https://www.sec.gov/Archives/edgar/data/1105705/000119312514069071/d669953d10k.htm",
+      "excerpt": "Turner’s businesses consist principally of the domestic and international cable networks owned by Turner Broadcasting System, Inc. (“Turner”), a wholly-owned subsidiary of the Company, and digital media properties (primarily websites) that are managed and/or operated by Turner."
+    },
+    {
+      "id": "ev_tw_10k_2013_turner_brands",
+      "doc_type": "10-K",
+      "issuer": "Time Warner Inc.",
+      "accession": "0001193125-14-069071",
+      "filing_date": "2014-02-26",
+      "section": "Item 7. MD&A — Turner",
+      "url": "https://www.sec.gov/Archives/edgar/data/1105705/000119312514069071/d669953d10k.htm",
+      "excerpt": "Time Warner’s Turner segment consists of businesses managed by Turner Broadcasting System, Inc. (“Turner”). During the year ended December 31, 2013, the Turner segment recorded Revenues of $9.983 billion (33% of the Company’s total Revenues) and Operating Income of $3.486 billion. Turner operates domestic and international television networks, including such recognized brands as TNT, TBS, truTV, CNN and Cartoon Network"
+    },
+    {
+      "id": "ev_tw_10k_2013_hbo",
+      "doc_type": "10-K",
+      "issuer": "Time Warner Inc.",
+      "accession": "0001193125-14-069071",
+      "filing_date": "2014-02-26",
+      "section": "Item 1. Business — Home Box Office",
+      "url": "https://www.sec.gov/Archives/edgar/data/1105705/000119312514069071/d669953d10k.htm",
+      "excerpt": "The premium pay television services consist of the multi-channel HBO and Cinemax premium pay television services operated by Home Box Office, Inc. (“Home Box Office”), a wholly-owned subsidiary of the Company."
+    },
+    {
+      "id": "ev_att_agreement_2016",
+      "doc_type": "8-K",
+      "issuer": "AT&T Inc.",
+      "accession": "0001193125-16-744400",
+      "filing_date": "2016-10-24",
+      "section": "Item 1.01",
+      "url": "https://www.sec.gov/Archives/edgar/data/732717/000119312516744400/d268996d8k.htm",
+      "excerpt": "AT&T Inc. (the “Company”) entered into an Agreement and Plan of Merger (the “Merger Agreement”), dated October 22, 2016, among Time Warner Inc., a Delaware corporation (“Time Warner”), the Company and West Merger Sub, Inc., a Delaware corporation and a wholly owned subsidiary of the Company (“Merger Sub”). Pursuant to the Merger Agreement, Merger Sub will be merged with and into Time Warner (the “Merger”), with Time Warner continuing as the surviving company in the Merger."
+    },
+    {
+      "id": "ev_att_closing_2018",
+      "doc_type": "8-K",
+      "issuer": "AT&T Inc.",
+      "accession": "0001193125-18-194502",
+      "filing_date": "2018-06-15",
+      "section": "Item 2.01",
+      "url": "https://www.sec.gov/Archives/edgar/data/732717/000119312518194502/d609728d8k.htm",
+      "excerpt": "on June 14, 2018, pursuant to the Agreement and Plan of Merger, dated as of October 22, 2016 (as amended, supplemented or otherwise modified from time to time, the “Merger Agreement”), among Time Warner Inc., a Delaware corporation (“Time Warner”), AT&T Inc., a Delaware corporation (“AT&T”), West Merger Sub, Inc., a Delaware corporation and a wholly owned subsidiary of AT&T (“Corporate Merger Sub”), and West Merger Sub II, LLC (“LLC Merger Sub”), a Delaware limited liability company and a wholly owned subsidiary of AT&T (now known as Time Warner LLC), Corporate Merger Sub merged with and into Time Warner, with Time Warner continuing as the surviving entity and as a direct wholly owned subsidiary of AT&T"
+    },
+    {
+      "id": "ev_wbd_closing_2022",
+      "doc_type": "8-K",
+      "issuer": "Warner Bros. Discovery, Inc.",
+      "accession": "0001193125-22-103051",
+      "filing_date": "2022-04-12",
+      "section": "Introductory Note",
+      "url": "https://www.sec.gov/Archives/edgar/data/1437107/000119312522103051/d328161d8k.htm",
+      "excerpt": "On April 8, 2022 (the “Closing Date”), Warner Bros. Discovery, Inc. (“WBD” or the “Company”), formerly known as Discovery, Inc. (“Discovery”), and AT&T Inc. (“AT&T”) completed the previously disclosed transactions contemplated by (1) that certain Agreement and Plan of Merger, dated as of May 17, 2021 (as amended, the “Merger Agreement”), by and among Discovery, Drake Subsidiary, Inc., a Delaware corporation and a direct, wholly owned subsidiary of Discovery (“Merger Sub”), AT&T and Magallanes, Inc."
+    },
+    {
+      "id": "ev_wbd_10k_2022_brands",
+      "doc_type": "10-K",
+      "issuer": "Warner Bros. Discovery, Inc.",
+      "accession": "0001437107-23-000019",
+      "filing_date": "2023-02-24",
+      "section": "Item 1. Business",
+      "url": "https://www.sec.gov/Archives/edgar/data/1437107/000143710723000019/disca-20221231.htm",
+      "excerpt": "Some of our iconic brands and franchises include Warner Bros. Pictures Group, Warner Bros. Television Group, DC, HBO, HBO Max, Discovery Channel, discovery+, CNN, HGTV, Food Network, TNT, TBS, TLC, OWN, Warner Bros. Games, Batman, Superman, Wonder Woman, Harry Potter, Looney Tunes, Hanna-Barbera, Game of Thrones, and The Lord of the Rings."
+    },
+    {
+      "id": "ev_discovery_10k_2013",
+      "doc_type": "10-K",
+      "issuer": "Discovery Communications, Inc.",
+      "accession": "0001437107-14-000016",
+      "filing_date": "2014-02-20",
+      "section": "Item 1. Business",
+      "url": "https://www.sec.gov/Archives/edgar/data/1437107/000143710714000016/disca-2013123110k.htm",
+      "excerpt": "As one of the world’s largest nonfiction media companies, we provide original and purchased content to more than 2.2 billion cumulative viewers worldwide through networks that we wholly or partially own. We distribute customized content in the U.S. and over 220 other countries and territories in over 40 languages. Our global portfolio of networks includes prominent television brands such as Discovery Channel, one of the first nonfiction networks and our most widely distributed global brand, TLC and Animal Planet."
+    }
+  ],
+  "owned_by": [
+    {
+      "edge_id": "own_0001",
+      "from": "ent_fox_news",
+      "to": "ent_21cf",
+      "valid_from": "2013-06-28",
+      "valid_to": "2019-03-19",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_21cf_10k_2013_news"
+    },
+    {
+      "edge_id": "own_0002",
+      "from": "ent_fox_business",
+      "to": "ent_21cf",
+      "valid_from": "2013-06-28",
+      "valid_to": "2019-03-19",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_21cf_10k_2013_news"
+    },
+    {
+      "edge_id": "own_0003",
+      "from": "ent_fox_broadcasting",
+      "to": "ent_21cf",
+      "valid_from": "2013-06-28",
+      "valid_to": "2019-03-19",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": "Listed among 21CF’s businesses transferred to Fox Corporation in the 2019 Separation",
+      "tx_id": null,
+      "evidence_id": "ev_21cf_spin_2019"
+    },
+    {
+      "edge_id": "own_0004",
+      "from": "ent_fox_news",
+      "to": "ent_fox_corp",
+      "valid_from": "2019-03-19",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": "tx_fox_spin_2019",
+      "evidence_id": "ev_21cf_spin_2019"
+    },
+    {
+      "edge_id": "own_0005",
+      "from": "ent_fox_business",
+      "to": "ent_fox_corp",
+      "valid_from": "2019-03-19",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": "tx_fox_spin_2019",
+      "evidence_id": "ev_21cf_spin_2019"
+    },
+    {
+      "edge_id": "own_0006",
+      "from": "ent_fox_broadcasting",
+      "to": "ent_fox_corp",
+      "valid_from": "2019-03-19",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": "tx_fox_spin_2019",
+      "evidence_id": "ev_21cf_spin_2019"
+    },
+    {
+      "edge_id": "own_0007",
+      "from": "ent_fx",
+      "to": "ent_21cf",
+      "valid_from": "2013-06-28",
+      "valid_to": "2019-03-20",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_21cf_10k_2013_fx"
+    },
+    {
+      "edge_id": "own_0008",
+      "from": "ent_fx",
+      "to": "ent_21cf",
+      "valid_from": "2019-03-20",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": "Retained by 21CF (renamed TFCF) when Disney acquired it",
+      "tx_id": "tx_disney_21cf_2019",
+      "evidence_id": "ev_disney_10k_2019_tfcf"
+    },
+    {
+      "edge_id": "own_0009",
+      "from": "ent_20th_century_fox",
+      "to": "ent_21cf",
+      "valid_from": "2013-06-28",
+      "valid_to": "2019-03-20",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_21cf_10k_2013_film"
+    },
+    {
+      "edge_id": "own_0010",
+      "from": "ent_20th_century_fox",
+      "to": "ent_21cf",
+      "valid_from": "2019-03-20",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": "Retained by 21CF (renamed TFCF) when Disney acquired it",
+      "tx_id": "tx_disney_21cf_2019",
+      "evidence_id": "ev_disney_10k_2019_tfcf"
+    },
+    {
+      "edge_id": "own_0011",
+      "from": "ent_nat_geo",
+      "to": "ent_21cf",
+      "valid_from": "2013-06-28",
+      "valid_to": "2019-03-20",
+      "status": "completed",
+      "control_type": "majority",
+      "stake_note": "approximately 70% interest in NGC Network US LLC (FY2013 10-K)",
+      "tx_id": null,
+      "evidence_id": "ev_21cf_10k_2013_natgeo"
+    },
+    {
+      "edge_id": "own_0012",
+      "from": "ent_nat_geo",
+      "to": "ent_21cf",
+      "valid_from": "2019-03-20",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "majority",
+      "stake_note": "Retained by TFCF; Disney 10-K does not restate the stake",
+      "tx_id": "tx_disney_21cf_2019",
+      "evidence_id": "ev_disney_10k_2019_tfcf"
+    },
+    {
+      "edge_id": "own_0013",
+      "from": "ent_21cf",
+      "to": "ent_disney",
+      "valid_from": "2017-12-13",
+      "valid_to": "2019-03-20",
+      "status": "intended",
+      "control_type": "wholly_owned",
+      "stake_note": "Merger agreement signed; not ownership until closing",
+      "tx_id": "tx_disney_21cf_2019",
+      "evidence_id": "ev_disney_agreement_2017"
+    },
+    {
+      "edge_id": "own_0014",
+      "from": "ent_21cf",
+      "to": "ent_disney",
+      "valid_from": "2019-03-20",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": "tx_disney_21cf_2019",
+      "evidence_id": "ev_21cf_merger_2019"
+    },
+    {
+      "edge_id": "own_0015",
+      "from": "ent_dow_jones",
+      "to": "ent_news_corp",
+      "valid_from": "2013-06-28",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": "tx_newscorp_sep_2013",
+      "evidence_id": "ev_newscorp_10k_2013_segment"
+    },
+    {
+      "edge_id": "own_0016",
+      "from": "ent_wsj",
+      "to": "ent_dow_jones",
+      "valid_from": "2013-06-28",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_newscorp_10k_2013_dowjones"
+    },
+    {
+      "edge_id": "own_0017",
+      "from": "ent_cnn",
+      "to": "ent_turner",
+      "valid_from": "2013-06-28",
+      "valid_to": "2022-04-08",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_tw_10k_2013_turner_brands"
+    },
+    {
+      "edge_id": "own_0018",
+      "from": "ent_tnt",
+      "to": "ent_turner",
+      "valid_from": "2013-06-28",
+      "valid_to": "2022-04-08",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_tw_10k_2013_turner_brands"
+    },
+    {
+      "edge_id": "own_0019",
+      "from": "ent_tbs",
+      "to": "ent_turner",
+      "valid_from": "2013-06-28",
+      "valid_to": "2022-04-08",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_tw_10k_2013_turner_brands"
+    },
+    {
+      "edge_id": "own_0020",
+      "from": "ent_turner",
+      "to": "ent_time_warner",
+      "valid_from": "2013-06-28",
+      "valid_to": "2022-04-08",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_tw_10k_2013_turner"
+    },
+    {
+      "edge_id": "own_0021",
+      "from": "ent_hbo",
+      "to": "ent_time_warner",
+      "valid_from": "2013-06-28",
+      "valid_to": "2022-04-08",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_tw_10k_2013_hbo"
+    },
+    {
+      "edge_id": "own_0022",
+      "from": "ent_time_warner",
+      "to": "ent_att",
+      "valid_from": "2016-10-22",
+      "valid_to": "2018-06-14",
+      "status": "intended",
+      "control_type": "wholly_owned",
+      "stake_note": "Merger agreement signed; not ownership until closing",
+      "tx_id": "tx_att_tw_2018",
+      "evidence_id": "ev_att_agreement_2016"
+    },
+    {
+      "edge_id": "own_0023",
+      "from": "ent_time_warner",
+      "to": "ent_att",
+      "valid_from": "2018-06-14",
+      "valid_to": "2022-04-08",
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": "Ends when AT&T spun off the WarnerMedia Business on 2022-04-08",
+      "tx_id": "tx_att_tw_2018",
+      "evidence_id": "ev_att_closing_2018"
+    },
+    {
+      "edge_id": "own_0024",
+      "from": "ent_cnn",
+      "to": "ent_wbd",
+      "valid_from": "2022-04-08",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": "Held through subsidiaries; holding companies inside WBD are not modelled",
+      "tx_id": "tx_wbd_2022",
+      "evidence_id": "ev_wbd_10k_2022_brands"
+    },
+    {
+      "edge_id": "own_0025",
+      "from": "ent_tnt",
+      "to": "ent_wbd",
+      "valid_from": "2022-04-08",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": "Held through subsidiaries; holding companies inside WBD are not modelled",
+      "tx_id": "tx_wbd_2022",
+      "evidence_id": "ev_wbd_10k_2022_brands"
+    },
+    {
+      "edge_id": "own_0026",
+      "from": "ent_tbs",
+      "to": "ent_wbd",
+      "valid_from": "2022-04-08",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": "Held through subsidiaries; holding companies inside WBD are not modelled",
+      "tx_id": "tx_wbd_2022",
+      "evidence_id": "ev_wbd_10k_2022_brands"
+    },
+    {
+      "edge_id": "own_0027",
+      "from": "ent_hbo",
+      "to": "ent_wbd",
+      "valid_from": "2022-04-08",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": "Held through subsidiaries; holding companies inside WBD are not modelled",
+      "tx_id": "tx_wbd_2022",
+      "evidence_id": "ev_wbd_10k_2022_brands"
+    },
+    {
+      "edge_id": "own_0028",
+      "from": "ent_discovery_channel",
+      "to": "ent_wbd",
+      "valid_from": "2013-06-28",
+      "valid_to": null,
+      "status": "completed",
+      "control_type": "wholly_owned",
+      "stake_note": null,
+      "tx_id": null,
+      "evidence_id": "ev_discovery_10k_2013"
+    }
+  ],
+  "participated_in": [
+    {
+      "edge_id": "par_0001",
+      "from": "ent_21cf",
+      "tx": "tx_newscorp_sep_2013",
+      "role": "parent",
+      "evidence_id": "ev_21cf_sep_2013"
+    },
+    {
+      "edge_id": "par_0002",
+      "from": "ent_news_corp",
+      "tx": "tx_newscorp_sep_2013",
+      "role": "spinco",
+      "evidence_id": "ev_21cf_sep_2013"
+    },
+    {
+      "edge_id": "par_0003",
+      "from": "ent_att",
+      "tx": "tx_att_tw_2018",
+      "role": "acquirer",
+      "evidence_id": "ev_att_closing_2018"
+    },
+    {
+      "edge_id": "par_0004",
+      "from": "ent_time_warner",
+      "tx": "tx_att_tw_2018",
+      "role": "target",
+      "evidence_id": "ev_att_closing_2018"
+    },
+    {
+      "edge_id": "par_0005",
+      "from": "ent_21cf",
+      "tx": "tx_fox_spin_2019",
+      "role": "parent",
+      "evidence_id": "ev_21cf_distribution_2019"
+    },
+    {
+      "edge_id": "par_0006",
+      "from": "ent_fox_corp",
+      "tx": "tx_fox_spin_2019",
+      "role": "spinco",
+      "evidence_id": "ev_21cf_distribution_2019"
+    },
+    {
+      "edge_id": "par_0007",
+      "from": "ent_disney",
+      "tx": "tx_disney_21cf_2019",
+      "role": "acquirer",
+      "evidence_id": "ev_21cf_merger_2019"
+    },
+    {
+      "edge_id": "par_0008",
+      "from": "ent_21cf",
+      "tx": "tx_disney_21cf_2019",
+      "role": "target",
+      "evidence_id": "ev_21cf_merger_2019"
+    },
+    {
+      "edge_id": "par_0009",
+      "from": "ent_wbd",
+      "tx": "tx_wbd_2022",
+      "role": "acquirer",
+      "evidence_id": "ev_wbd_closing_2022"
+    },
+    {
+      "edge_id": "par_0010",
+      "from": "ent_att",
+      "tx": "tx_wbd_2022",
+      "role": "parent",
+      "evidence_id": "ev_wbd_closing_2022"
+    },
+    {
+      "edge_id": "par_0011",
+      "from": "ent_time_warner",
+      "tx": "tx_wbd_2022",
+      "role": "target",
+      "evidence_id": "ev_wbd_closing_2022"
+    }
+  ]
+}

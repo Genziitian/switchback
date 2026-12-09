@@ -1,0 +1,150 @@
+"""Switchback CLI. Opens data/switchback.rl read-only; no key needed.
+
+  python -m src.cli check                              headline scenarios with verdicts
+  python -m src.cli find "Fox"                         full-text search; flags ambiguity
+  python -m src.cli edges ent_fox_news 2019-03-19      legal moves from a node on a date
+  python -m src.cli ask ent_fx 2019-03-20              who owned it (ultimate owner) + filings
+  python -m src.cli ask ent_fox_news 2019-03-20 --owner ent_disney
+  python -m src.cli walk ent_cnn 2020-06-01            walk it yourself, one legal move at a time
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import textwrap
+
+from src.relate_client import open_store
+from src.scenarios import load_scenarios, run_walk
+from src.seed_model import STORE_PATH
+from src.verify import SEARCH_INCOMPLETE, VERIFIED
+from src.walker import BudgetExhausted, IllegalMove, Walker
+
+COLOR = sys.stdout.isatty()
+
+
+def c(text, code):
+    return f"\033[{code}m{text}\033[0m" if COLOR else text
+
+
+def banner(verdict: str) -> str:
+    return c(verdict, {"VERIFIED": "1;32", "NO_QUALIFYING_PATH": "1;33", SEARCH_INCOMPLETE: "1;90"}.get(verdict, "1"))
+
+
+def fmt_edge(r: dict) -> str:
+    rng = f"{r['valid_from']} → {r['valid_to'] or 'open'}"
+    badge = "" if r["status"] == "completed" else c(f" [{r['status']}]", "33")
+    if r["type"] == "PARTICIPATED_IN":
+        return f"{r['edge_id']}  as {r['status']} in {r['to_name']}  (view only)"
+    arrow = "owned by" if r["dir"] == "out" else "owns"
+    return f"{r['edge_id']}  {arrow} {r['to_name']} ({r['control_type']}, {rng}){badge}"
+
+
+def print_trail(w: Walker, trail: list[dict], show_evidence: bool = True) -> None:
+    for i, h in enumerate(trail, 1):
+        print(f"  {i}. {h['from']} —OWNED_BY→ {h['to_name']}  [{h['valid_from']} → {h['valid_to'] or 'open'}, "
+              f"{h['status']}, {h['control_type']}]  {h['execute_ms']:.3f} ms")
+        if show_evidence:
+            ev = w.evidence(h["evidence_id"])
+            print(c(f"     {ev['issuer']} {ev['doc_type']} filed {ev['filing_date']}, {ev['section']}, acc {ev['accession']}", "36"))
+            print(textwrap.fill("“" + ev["excerpt"] + "”", 100, initial_indent="     ", subsequent_indent="     "))
+            print(c(f"     {ev['url']}", "90"))
+
+
+def cmd_check(store, args) -> int:
+    failures = 0
+    print(f"{'scenario':<55} {'date':<11} {'verdict':<20} answer")
+    for sc in load_scenarios():
+        r = run_walk(store, sc["start"], sc["as_of"], sc["qtype"], sc.get("target"), sc.get("budget", 10), sc.get("moves"))
+        ok = r["verdict"] == sc["expect"] and r["answer"] == sc.get("expect_answer", r["answer"])
+        failures += not ok
+        mark = c("✓", "32") if ok else c("✗ expected " + sc["expect"], "31")
+        print(f"{sc['label'][:54]:<55} {sc['as_of']:<11} {banner(r['verdict']):<20} {r['answer'] or '—'}  {mark}")
+    print(f"\n{len(load_scenarios()) - failures}/{len(load_scenarios())} scenarios give their expected verdict.")
+    return 1 if failures else 0
+
+
+def cmd_find(store, args) -> int:
+    r = Walker(store, "2024-12-31").find(args.text)
+    print(json.dumps(r, indent=2, default=str))
+    return 0
+
+
+def cmd_edges(store, args) -> int:
+    w = Walker(store, args.date)
+    h = w.here(args.id)
+    print(f"{h['name']} ({h['kind']}) on {args.date}" + ("" if h["in_corpus"] else "  — outside the reviewed dataset"))
+    for r in w.edges(args.id):
+        print("  " + fmt_edge(r))
+    return 0
+
+
+def cmd_ask(store, args) -> int:
+    qtype = "is_owned_by" if args.owner else "ultimate_owner"
+    r = run_walk(store, args.id, args.date, qtype, args.owner, args.budget)
+    print(banner(r["verdict"]), "—", r["answer"] or r["reason"])
+    if r["refusals"]:
+        print(c("  verifier refused: " + "; ".join(r["refusals"]), "33"))
+    w = Walker(store, args.date)
+    print_trail(w, r["trail"], show_evidence=not args.brief)
+    print(c(f"  {len(r['statements'])} Relate statements, "
+            f"{sum(s['execute_ms'] or 0 for s in r['statements']):.2f} ms total execute time", "90"))
+    return 0
+
+
+def cmd_walk(store, args) -> int:
+    w, node = Walker(store, args.date, args.budget), args.id
+    print(f"Walk it yourself from {w.here(node)['name']} on {args.date}. Pick a number, b = back, c = conclude, q = quit.")
+    while True:
+        rows = w.edges(node)
+        steppable = [r for r in rows if r["steppable"]]
+        print(f"\n@ {w.here(node)['name']}  (hops {w.hops}/{w.budget})")
+        for i, r in enumerate(steppable, 1):
+            print(f"  {i}. {fmt_edge(r)}")
+        for r in rows:
+            if not r["steppable"]:
+                print(c("     " + fmt_edge(r), "90"))
+        choice = input("> ").strip().lower()
+        if choice == "q":
+            return 0
+        if choice == "b":
+            w.back()
+            node = w.trail[-1]["to"] if w.trail else args.id
+            continue
+        if choice == "c":
+            check = w.verify_trail(args.id, "is_owned_by" if args.owner else "ultimate_owner", node, args.owner)
+            print(banner(VERIFIED) if check.ok else c("refused: " + check.reason, "33"))
+            print_trail(w, w.trail)
+            if check.ok:
+                return 0
+            continue
+        try:
+            node = w.step(node, steppable[int(choice) - 1]["edge_id"])["to"]
+        except (ValueError, IndexError):
+            print("not a legal move")
+        except IllegalMove as e:
+            print(e)
+        except BudgetExhausted as e:
+            print(banner(SEARCH_INCOMPLETE), e)
+            return 0
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="python -m src.cli", description="Switchback: who owned this outlet on this date?")
+    p.add_argument("--store", default=str(STORE_PATH))
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("check")
+    f = sub.add_parser("find"); f.add_argument("text")
+    e = sub.add_parser("edges"); e.add_argument("id"); e.add_argument("date")
+    for name in ("ask", "walk"):
+        a = sub.add_parser(name); a.add_argument("id"); a.add_argument("date")
+        a.add_argument("--owner", help="ask 'was it owned by OWNER?' instead of 'who owned it?'")
+        a.add_argument("--budget", type=int, default=10)
+        a.add_argument("--brief", action="store_true")
+    args = p.parse_args(argv)
+    with open_store(args.store, read_only=True) as store:
+        return {"check": cmd_check, "find": cmd_find, "edges": cmd_edges, "ask": cmd_ask, "walk": cmd_walk}[args.cmd](store, args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

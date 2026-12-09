@@ -1,0 +1,1013 @@
+{
+ "_doc": "Shared verifier vectors, run by pytest (tests/test_verify.py) and vitest (web). has_parent lists entities that have a valid controlling parent on as_of.",
+ "cases": [
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "valid two-hop chain to the top",
+   "expect_ok": true,
+   "expect_reason": ""
+  },
+  {
+   "qtype": "direct_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_21cf",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "direct owner, one hop",
+   "expect_ok": true,
+   "expect_reason": ""
+  },
+  {
+   "qtype": "direct_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "direct owner rejects two hops",
+   "expect_ok": false,
+   "expect_reason": "exactly one hop"
+  },
+  {
+   "qtype": "is_owned_by",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": "ent_disney",
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "is_owned_by reaches target",
+   "expect_ok": true,
+   "expect_reason": ""
+  },
+  {
+   "qtype": "is_owned_by",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": "ent_fox_corp",
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "is_owned_by wrong target",
+   "expect_ok": false,
+   "expect_reason": "not at"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-03-19",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "date one day before the interval",
+   "expect_ok": false,
+   "expect_reason": "outside the edge's interval"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": "2019-06-01",
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "date equal to valid_to is outside (half-open)",
+   "expect_ok": false,
+   "expect_reason": "outside the edge's interval"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "intended",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "intended filing hop",
+   "expect_ok": false,
+   "expect_reason": "intended filing"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "PARTICIPATED_IN",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "bidder / transaction hop",
+   "expect_ok": false,
+   "expect_reason": "not an upward ownership hop"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "in",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "downward hop",
+   "expect_ok": false,
+   "expect_reason": "not an upward ownership hop"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "jv_minority",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "jv_minority stake never answers owner",
+   "expect_ok": false,
+   "expect_reason": "jv_minority"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Comcast became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "tampered excerpt",
+   "expect_ok": false,
+   "expect_reason": "hash mismatch"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "missing evidence",
+   "expect_ok": false,
+   "expect_reason": "missing evidence"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_21cf",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [
+    "ent_21cf"
+   ],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "ultimate owner stopping one hop short",
+   "expect_ok": false,
+   "expect_reason": "chain stops early"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_fox_corp",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "answer is not where the trail ends",
+   "expect_ok": false,
+   "expect_reason": "is not where the trail ends"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_cnn",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "trail does not start at the asset",
+   "expect_ok": false,
+   "expect_reason": "does not start"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_fox_corp",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "disconnected trail",
+   "expect_ok": false,
+   "expect_reason": "not a connected path"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_fx",
+   "target": null,
+   "trail": [],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "zero-hop answer never verifies",
+   "expect_ok": false,
+   "expect_reason": "no ownership hop"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2012-01-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "date outside corpus",
+   "expect_ok": false,
+   "expect_reason": "outside the reviewed dataset"
+  },
+  {
+   "qtype": "who_knows",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_disney",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2"
+    },
+    {
+     "from": "ent_21cf",
+     "edge_id": "own_b",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_disney",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2019-03-20",
+     "valid_to": null,
+     "evidence_id": "ev_1"
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "unknown question type",
+   "expect_ok": false,
+   "expect_reason": "unknown question type"
+  }
+ ]
+}
