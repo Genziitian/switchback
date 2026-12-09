@@ -190,6 +190,10 @@ pre.params { background: #3f3f46; }
 .ms { margin-left: auto; font: 11px var(--mono); color: var(--muted); }
 .about p { font-size: 13.5px; }
 
+.keysback { position: fixed; inset: 0; background: rgba(24,24,27,.25); display: grid; place-items: center; z-index: 40; }
+.keys { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+.keys td { padding: 4px 10px 4px 0; font-size: 13px; }
+.keys kbd { font-size: 12px; border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 4px; padding: 1px 7px; background: #fafafa; }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 6px; font: 12.5px var(--mono); z-index: 30; animation: rise .3s; max-width: 92vw; }
 .replay { padding: 40px; max-width: 720px; font-size: 15px; }
 .booterr { padding: 40px; }

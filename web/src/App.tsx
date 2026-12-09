@@ -37,6 +37,7 @@ export default function App() {
   const [found, setFound] = useState<{ id: string; name: string; kind: string }[] | null>(null);
   const [playing, setPlaying] = useState(false);
   const [showCypher, setShowCypher] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
   const seq = useRef(0);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -130,6 +131,8 @@ export default function App() {
       else if (e.key === 'b' && s.mode === 'manual' && s.moves.length) back();
       else if (e.key === '/') { e.preventDefault(); searchRef.current?.focus(); }
       else if (e.key === 'c') { setPanelOpen(true); setPanel('console'); }
+      else if (e.key === '?') setKeysOpen((x) => !x);
+      else if (e.key === 'Escape') setKeysOpen(false);
     };
     addEventListener('keydown', f);
     return () => removeEventListener('keydown', f);
@@ -198,6 +201,7 @@ export default function App() {
           <a className={s.tab !== 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'walk' })}>Walk</a>
           <a className={s.tab === 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'replay' })}>Agent replay</a>
         </nav>
+        <button className="ghostbtn" onClick={() => setKeysOpen(true)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">⌨</button>
         <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>
       </header>
 
@@ -335,7 +339,22 @@ export default function App() {
           </div>
         </aside>
       )}
+      {keysOpen && <Keys onClose={() => setKeysOpen(false)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
+    </div>
+  );
+}
+
+const KEYS: [string, string][] = [['← →', 'one day earlier / later'], ['[ ]', 'previous / next deal date'], ['b', 'back one hop (when walking yourself)'],
+  ['/', 'search companies'], ['c', 'open the Relate console'], ['?', 'show or hide this list'], ['Esc', 'close']];
+
+function Keys({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="keysback" onClick={onClose}>
+      <div className="keys" role="dialog" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
+        <div className="sectionhead"><h3>Keyboard shortcuts</h3><button className="link" onClick={onClose}>close</button></div>
+        <table><tbody>{KEYS.map(([k, d]) => <tr key={k}><td><kbd>{k}</kbd></td><td>{d}</td></tr>)}</tbody></table>
+      </div>
     </div>
   );
 }
