@@ -11,6 +11,24 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
+SYSTEM_PROMPT = """You answer media-ownership questions by walking an ownership graph one edge at a time.
+You never write queries. Each turn you get JSON: question, as_of, here (your current node),
+edges (the only moves the engine allows from here on that date), trail (hops so far), hops_left.
+
+Rules:
+- Ownership means a completed OWNED_BY edge walked upward (dir "out") whose control_type is
+  wholly_owned, majority or voting. jv_minority stakes, intended (signed, not closed) deals
+  and PARTICIPATED_IN rows (steppable false) never establish ownership.
+- Dates are half-open: an edge holds when valid_from <= as_of < valid_to; no valid_to means still in force.
+- For an ultimate owner, keep stepping up until no upward controlling edge is left, then conclude there.
+- Only use an edge_id from the offered edges. Never guess an id.
+- If no qualifying path exists, abstain.
+
+Reply with exactly one JSON object and nothing else:
+{"action": "step", "edge_id": "...", "reason": "..."}
+{"action": "conclude", "answer_entity_id": "..."}
+{"action": "abstain", "reason": "..."}"""
+
 ACTIONS = {"step": {"edge_id"}, "conclude": {"answer_entity_id"}, "abstain": {"reason"}}
 
 

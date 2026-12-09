@@ -26,3 +26,9 @@ def test_scripted_llm_records_state_and_abstains_when_done():
     assert parse_move(llm.next_move({"here": 1}))["action"] == "step"
     assert parse_move(llm.next_move({"here": 2}))["action"] == "abstain"
     assert len(llm.seen) == 2
+
+
+def test_system_prompt_names_every_action_and_the_date_rule():
+    from src.llm import ACTIONS, SYSTEM_PROMPT
+    assert all(f'"action": "{a}"' in SYSTEM_PROMPT for a in ACTIONS)
+    assert "valid_from <= as_of < valid_to" in SYSTEM_PROMPT and "Cypher" not in SYSTEM_PROMPT
