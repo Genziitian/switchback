@@ -107,7 +107,10 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
 
     llm_mod.load_dotenv()
-    systems = [s for s in args.systems.split(",") if s in SYSTEMS]
+    systems = [s.strip() for s in args.systems.split(",") if s.strip()]
+    unknown = [s for s in systems if s not in SYSTEMS]
+    if unknown or not systems:
+        p.error(f"unknown system(s) {unknown or args.systems!r}; choose from {', '.join(SYSTEMS)}")
     qs = load_questions()
     if args.only:
         qs = [q for q in qs if q["id"] in args.only.split(",")]
