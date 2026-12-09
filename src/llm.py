@@ -149,6 +149,20 @@ class OpenAILLM(ChatLLM):
         return data["choices"][0]["message"]["content"] or "", data.get("usage") or {}
 
 
+def load_dotenv(path: str = ".env") -> None:
+    """Read KEY=VALUE lines into os.environ without overriding what is already set."""
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except FileNotFoundError:
+        return
+    for line in lines:
+        line = line.split("#", 1)[0].strip() if not line.lstrip().startswith("#") else ""
+        if "=" in line:
+            key, value = (x.strip() for x in line.split("=", 1))
+            if key and value:
+                os.environ.setdefault(key, value.strip("'\""))
+
+
 def from_env(env: dict | None = None) -> ChatLLM:
     """Build the model client from SWITCHBACK_PROVIDER / SWITCHBACK_MODEL (+ the provider's key)."""
     env = os.environ if env is None else env

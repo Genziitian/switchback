@@ -108,3 +108,16 @@ def test_from_env_picks_provider_and_explains_missing_settings():
     for env in ({}, {"SWITCHBACK_MODEL": "m"}, {"SWITCHBACK_MODEL": "m", "SWITCHBACK_PROVIDER": "x"}):
         with pytest.raises(SystemExit):
             from_env(env)
+
+
+def test_load_dotenv_skips_comments_blanks_and_set_values(tmp_path, monkeypatch):
+    from src.llm import load_dotenv
+    f = tmp_path / ".env"
+    f.write_text('# c\nSB_A=1   # note\nSB_B=\nSB_C="x"\nSB_D=new\n')
+    monkeypatch.setenv("SB_D", "old")
+    for k in ("SB_A", "SB_B", "SB_C"):
+        monkeypatch.delenv(k, raising=False)
+    load_dotenv(str(f))
+    import os
+    assert os.environ["SB_A"] == "1" and "SB_B" not in os.environ and os.environ["SB_C"] == "x"
+    assert os.environ["SB_D"] == "old"
