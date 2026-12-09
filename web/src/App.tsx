@@ -380,7 +380,7 @@ function About({ boot }: { boot: Boot | null }) {
       <p><b>Three verdicts.</b> ✓ VERIFIED: a full chain with evidence. ⚠ NO QUALIFYING PATH: no legal chain in this reviewed dataset, which is not the same as “never”. ⏸ SEARCH INCOMPLETE: the hop budget ran out.</p>
       <p><b>Traps.</b> Signed but unclosed deals (amber) can be walked but never verify. Minority stakes never answer “owner”.</p>
       <p><b>Live, not canned.</b> Relate's WebAssembly build runs in a worker in this tab, loads <code>seed.cypher</code> into memory, and answers every query read-only. The Console tab shows each statement.</p>
-      <p className="muted small">Keys: ← → one day · [ ] deal dates · b back · / search · c console.</p>
+      <p className="muted small">Keys: ← → one day · [ ] deal dates · b back · / search · c console · ? all shortcuts.</p>
       {boot && <p className="mono small muted">{boot.stats.entities} entities · {boot.stats.owned_by} intervals · {boot.stats.evidence} filing passages · window {boot.corpus[0]} → {boot.corpus[1]}</p>}
       <p className="small"><a href="https://github.com/Genziitian/switchback">Source on GitHub</a></p>
     </div>
