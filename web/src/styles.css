@@ -87,7 +87,8 @@ a { color: var(--accent); }
 .trailmap { width: 100%; height: 100%; display: block; overflow: visible; }
 .trailmap .box { fill: #fff; stroke: var(--ink); stroke-width: 1.3; }
 .trailmap .halo { fill: none; stroke: #c9bcff; stroke-width: 2; }
-.trailmap .node { cursor: pointer; animation: rise .3s ease-out both; }
+.trailmap .node { cursor: pointer; animation: lift .3s ease-out; }
+@keyframes lift { from { transform: translateY(8px); } }
 .trailmap .node.summit .box { stroke: var(--ok); stroke-width: 1.8; }
 .trailmap .node.summit .halo { stroke: #bbf7d0; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
@@ -195,11 +196,17 @@ pre.params { background: #3f3f46; }
 
 @media (max-width: 1280px) { .legend .lgh { display: none; } .shell { grid-template-columns: minmax(0, 1fr) 380px; } }
 @media (max-width: 1000px) {
-  .legendbar { flex-wrap: wrap; }
+  .legendbar { flex-wrap: wrap; gap: 8px; }
+  .legendbar > .ghostbtn, .zoomctl { display: none; }
+  .canvasinner { min-width: 0; width: 100% !important; height: auto !important; }
+  .canvasscroll { padding: 8px 8px 120px; }
+  .canvasarea { height: auto; min-height: 92vh; }
+  .canvaswrap { min-height: 420px; }
+  .movebar { left: 8px; right: 8px; transform: none; justify-content: flex-start; bottom: 62px; }
+  .searchbox { left: 8px; right: 8px; width: auto; bottom: 8px; }
+  .timelinedock { height: auto; max-height: 320px; }
   .shell { grid-template-columns: 1fr; grid-template-rows: auto auto auto; height: auto; }
   .canvasarea { height: 92vh; }
   .panel { border-left: 0; border-top: 1px solid var(--line); }
   .legend { display: none; }
-  .movebar { max-width: calc(100% - 28px); bottom: 60px; }
-  .searchbox { width: calc(100% - 28px); }
 }
