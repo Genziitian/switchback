@@ -100,3 +100,11 @@ def test_anthropic_adapter_keeps_blocks_and_sends_no_temperature():
     assert "temperature" not in calls[0] and calls[0]["output_config"] == {"effort": "low"}
     assert calls[1]["messages"][1]["content"][0]["type"] == "thinking"   # passed back unchanged
     assert m.usage == {"input": 14, "output": 4}
+
+
+def test_from_env_picks_provider_and_explains_missing_settings():
+    from src.llm import OpenAILLM, from_env
+    assert isinstance(from_env({"SWITCHBACK_MODEL": "m", "OPENAI_API_KEY": "k"}), OpenAILLM)
+    for env in ({}, {"SWITCHBACK_MODEL": "m"}, {"SWITCHBACK_MODEL": "m", "SWITCHBACK_PROVIDER": "x"}):
+        with pytest.raises(SystemExit):
+            from_env(env)

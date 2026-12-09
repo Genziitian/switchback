@@ -147,3 +147,20 @@ class OpenAILLM(ChatLLM):
             body["temperature"] = self.temperature
         data = _post(self.url, {"authorization": f"Bearer {self.api_key}"}, body)
         return data["choices"][0]["message"]["content"] or "", data.get("usage") or {}
+
+
+def from_env(env: dict | None = None) -> ChatLLM:
+    """Build the model client from SWITCHBACK_PROVIDER / SWITCHBACK_MODEL (+ the provider's key)."""
+    env = os.environ if env is None else env
+    provider = (env.get("SWITCHBACK_PROVIDER") or "openai").strip().lower()
+    model = (env.get("SWITCHBACK_MODEL") or "").strip()
+    if not model:
+        raise SystemExit("Set SWITCHBACK_MODEL to an exact model id (see README, 'Bring your own key').")
+    if provider == "openai":
+        if not env.get("OPENAI_API_KEY"):
+            raise SystemExit("Set OPENAI_API_KEY (e.g. in .env) to run the agent with OpenAI.")
+        return OpenAILLM(model, api_key=env["OPENAI_API_KEY"])
+    if provider == "anthropic":
+        from src.llm_anthropic import AnthropicLLM
+        return AnthropicLLM(model, effort=env.get("SWITCHBACK_EFFORT") or None)
+    raise SystemExit(f"SWITCHBACK_PROVIDER must be openai or anthropic, not {provider!r}")
