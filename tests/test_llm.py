@@ -1,0 +1,28 @@
+import pytest
+
+from src.llm import InvalidReply, ScriptedLLM, normalise_usage, parse_move
+
+
+def test_valid_moves():
+    assert parse_move('{"action":"step","edge_id":"own_0004","reason":"up"}')["edge_id"] == "own_0004"
+    assert parse_move('{"action":"conclude","answer_entity_id":"ent_disney"}')["action"] == "conclude"
+    assert parse_move('{"action":"abstain","reason":"no path"}')["action"] == "abstain"
+
+
+@pytest.mark.parametrize("text", ["not json", "[1]", '{"action":"jump"}', '{"action":"step"}', '{"action":"conclude","answer_entity_id":""}'])
+def test_invalid_moves(text):
+    with pytest.raises(InvalidReply):
+        parse_move(text)
+
+
+def test_usage_normalised_across_providers():
+    assert normalise_usage({"prompt_tokens": 10, "completion_tokens": 3}) == {"input": 10, "output": 3}
+    assert normalise_usage({"input_tokens": 7, "output_tokens": 2}) == {"input": 7, "output": 2}
+    assert normalise_usage(None) == {"input": 0, "output": 0}
+
+
+def test_scripted_llm_records_state_and_abstains_when_done():
+    llm = ScriptedLLM(['{"action":"step","edge_id":"e","reason":"r"}'])
+    assert parse_move(llm.next_move({"here": 1}))["action"] == "step"
+    assert parse_move(llm.next_move({"here": 2}))["action"] == "abstain"
+    assert len(llm.seen) == 2
