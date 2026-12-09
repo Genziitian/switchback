@@ -1,0 +1,135 @@
+"""Switchback as an MCP server (stdio, JSON-RPC 2.0, stdlib only).
+
+Any MCP client (Claude Desktop, Claude Code, ...) can walk the ownership graph with the
+same rules as the browser and the agent: it only sees legal, date-valid moves, and the
+verifier, not the client, decides the verdict. The store is opened read-only.
+
+  python -m src.mcp_server            # speaks MCP on stdin/stdout
+"""
+from __future__ import annotations
+
+import json
+import sys
+from typing import Any, Callable
+
+from src.relate_client import open_store
+from src.seed_model import STORE_PATH
+from src.walker import BudgetExhausted, IllegalMove, Walker
+
+PROTOCOL_VERSION = "2025-06-18"
+SERVER_INFO = {"name": "switchback", "version": "0.1.0"}
+QTYPES = ["direct_owner", "ultimate_owner", "is_owned_by"]
+DATE = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$", "description": "as-of date, YYYY-MM-DD"}
+
+
+def _tool(name: str, description: str, props: dict, required: list[str]) -> dict:
+    return {"name": name, "description": description,
+            "inputSchema": {"type": "object", "properties": props, "required": required, "additionalProperties": False},
+            "annotations": {"readOnlyHint": True}}
+
+
+TOOLS = [
+    _tool("find_entity", "Search companies and outlets by name or alias. Returns candidate entity ids; "
+          "if ambiguous, ask the user which one they mean.", {"text": {"type": "string"}}, ["text"]),
+    _tool("legal_moves", "The ownership edges you may walk from an entity on a date (both directions). "
+          "Each has an edge_id, status (completed or intended), control_type and validity interval.",
+          {"entity_id": {"type": "string"}, "as_of": DATE}, ["entity_id", "as_of"]),
+    _tool("verify_walk", "Replay a walk (a list of edge_ids from start) on a date and run the verifier. "
+          "Returns VERIFIED with the answer and per-hop SEC evidence, or the reason it was refused.",
+          {"start": {"type": "string"}, "as_of": DATE, "edge_ids": {"type": "array", "items": {"type": "string"}},
+           "qtype": {"type": "string", "enum": QTYPES}, "target": {"type": "string", "description": "for is_owned_by"}},
+          ["start", "as_of", "edge_ids", "qtype"]),
+    _tool("evidence", "The verbatim SEC filing passage behind an edge, with accession number and URL.",
+          {"evidence_id": {"type": "string"}}, ["evidence_id"]),
+]
+
+
+class Server:
+    def __init__(self, store=None):
+        self.store = store or open_store(str(STORE_PATH), read_only=True)
+
+    # ---- tools ---------------------------------------------------------------
+    def find_entity(self, text: str) -> dict:
+        r = Walker(self.store, "2020-01-01").find(text)
+        return {"ambiguous": r["ambiguous"],
+                "candidates": [{"id": c["id"], "name": c["name"], "kind": c["kind"]} for c in r["candidates"]]}
+
+    def legal_moves(self, entity_id: str, as_of: str) -> dict:
+        w = Walker(self.store, as_of)
+        here = w.here(entity_id)
+        keep = ("edge_id", "dir", "to_id", "to_name", "status", "control_type", "valid_from", "valid_to", "evidence_id")
+        moves = [{k: e.get(k) for k in keep} for e in w.edges(entity_id) if e["steppable"]] if here["in_corpus"] else []
+        return {"entity": {"id": entity_id, "name": here["name"]}, "as_of": as_of, "in_corpus": here["in_corpus"], "moves": moves}
+
+    def verify_walk(self, start: str, as_of: str, edge_ids: list[str], qtype: str, target: str | None = None) -> dict:
+        w = Walker(self.store, as_of, budget=max(10, len(edge_ids)))
+        node = start
+        try:
+            for i, e in enumerate(edge_ids):
+                w.edges(node)
+                node = w.step(node, e)["to"]
+        except (IllegalMove, BudgetExhausted) as err:
+            return {"verdict": "REFUSED", "reason": str(err), "at_hop": i + 1}
+        check = w.verify_trail(start, qtype, node, target)
+        hops = [{k: h[k] for k in ("from", "edge_id", "to", "to_name", "status", "control_type", "valid_from", "valid_to", "evidence_id")}
+                for h in w.trail]
+        if check.ok:
+            return {"verdict": "VERIFIED", "answer": {"id": node, "name": w.trail[-1]["to_name"] if w.trail else start}, "hops": hops}
+        return {"verdict": "REFUSED", "reason": check.reason, "at_hop": check.hop, "hops": hops}
+
+    def evidence(self, evidence_id: str) -> dict:
+        ev = Walker(self.store, "2020-01-01").evidence(evidence_id)
+        if not ev:
+            raise IllegalMove(f"unknown evidence {evidence_id!r}")
+        return ev
+
+    # ---- protocol ------------------------------------------------------------
+    def handle(self, msg: dict) -> dict | None:
+        method, mid = msg.get("method"), msg.get("id")
+        if mid is None:                       # notification: no reply
+            return None
+        try:
+            if method == "initialize":
+                result: Any = {"protocolVersion": PROTOCOL_VERSION, "capabilities": {"tools": {}}, "serverInfo": SERVER_INFO,
+                               "instructions": "Walk ownership one legal, dated hop at a time; only verify_walk decides the answer."}
+            elif method == "ping":
+                result = {}
+            elif method == "tools/list":
+                result = {"tools": TOOLS}
+            elif method == "tools/call":
+                result = self.call(msg["params"]["name"], msg["params"].get("arguments") or {})
+            else:
+                return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": f"method not found: {method}"}}
+        except Exception as e:                # malformed request
+            return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": str(e)}}
+        return {"jsonrpc": "2.0", "id": mid, "result": result}
+
+    def call(self, name: str, args: dict) -> dict:
+        fn: Callable | None = {t["name"]: getattr(self, t["name"]) for t in TOOLS}.get(name)
+        if not fn:
+            return {"content": [{"type": "text", "text": f"unknown tool {name}"}], "isError": True}
+        try:
+            out = fn(**args)
+        except (IllegalMove, TypeError, ValueError) as e:
+            return {"content": [{"type": "text", "text": str(e)}], "isError": True}
+        return {"content": [{"type": "text", "text": json.dumps(out, default=str)}], "structuredContent": out}
+
+
+def main() -> None:
+    server = Server()
+    for line in sys.stdin:
+        if not line.strip():
+            continue
+        try:
+            msg = json.loads(line)
+        except json.JSONDecodeError:
+            reply = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}}
+        else:
+            reply = server.handle(msg)
+        if reply is not None:
+            sys.stdout.write(json.dumps(reply, default=str) + "\n")
+            sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()
