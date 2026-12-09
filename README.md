@@ -42,6 +42,22 @@ curl -sSfL https://relatedb.ai/install.sh | bash                      # Relate C
 .venv/bin/python -m src.cli walk ent_cnn 2020-06-01                   # walk it yourself
 ```
 
+## Use it from an AI tool (MCP)
+`python -m src.mcp_server` speaks the Model Context Protocol over stdio, with no key and no extra dependencies. It opens `data/switchback.rl` read-only and offers four tools:
+
+| Tool | What it does |
+|---|---|
+| `find_entity` | Name or alias search; says when a name is ambiguous ("Fox"). |
+| `legal_moves` | The ownership edges you may walk from an entity on a date. |
+| `verify_walk` | Replays a list of edge ids and runs the verifier: `VERIFIED` with per-hop evidence, or `REFUSED` with the reason. |
+| `evidence` | The verbatim SEC passage behind an edge. |
+
+The client picks the moves; the verifier decides the answer. Claude Code: `claude mcp add switchback -- /path/to/switchback/.venv/bin/python -m src.mcp_server` (run it from the repo folder). Claude Desktop, in `claude_desktop_config.json`:
+
+```json
+{"mcpServers": {"switchback": {"command": "/path/to/switchback/.venv/bin/python", "args": ["-m", "src.mcp_server"], "cwd": "/path/to/switchback"}}}
+```
+
 ## Bring your own key
 Only live agent runs and the benchmark need a key. Set `SWITCHBACK_PROVIDER` (`openai` or `anthropic`), `SWITCHBACK_MODEL`, and the provider's key (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`) in a git-ignored `.env`. See `.env.example`. Everything in the browser works without a key.
 
