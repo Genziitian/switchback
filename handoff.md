@@ -216,16 +216,23 @@ Phase 5 (core done, live): browser workbench in `web/`, following the winners re
 - Components: `PathCanvas` (walk drawn as a switchback trail; ghost legal moves; intended moves amber), `Tracks` (ownership timeline), `Passage` (excerpt, live SHA-256 vs committed hash, tamper toggle that freezes the trail so the refusal stays visible), `Inspector` (statement log, execute_ms, live `classify()`), About drawer, boot toast, play-time sweep, keys ← → [ ] b i.
 - Tests: 37 vitest (verifier vectors, 14 scenarios on WASM in Node, every statement classifies `r`, tamper, native↔WASM parity). CI runs vitest without the parity test (needs the Python venv).
 
+Phase 4 (in progress, 9 Dec ~17:30 IST):
+- `src/llm.py`: system prompt, `parse_move`, `ChatLLM` base (notes folded into the next user turn, token totals), `OpenAILLM` (stdlib HTTP, JSON mode, temperature 0 or omitted), `load_dotenv`, `from_env`.
+- `src/llm_anthropic.py`: `AnthropicLLM` on the official `anthropic` SDK (2.18, lazy import). No temperature (current Claude models reject sampling params); thinking always on, so full content blocks go back into history and history is never trimmed. Optional `SWITCHBACK_EFFORT`. No server-side refusal fallback yet (a refusal counts as an invalid reply).
+- `src/agent.py`: `model_state` + `run_agent`. Verifier decides; invalid reply costs a hop, retried once (two in a row → SEARCH_INCOMPLETE); invented edge refused and told back; failed conclusion told back; turn cap 2×budget; abstain → NO_QUALIFYING_PATH.
+- CLI: `python -m src.cli agent ID DATE [--owner X] [--log run.json]`.
+- Tests: `tests/test_agent.py` (10, scripted model on the real store), `tests/test_llm.py` (14). No live model call made yet: no `.env`.
+
 Not done / waiting:
 - Clusters 3 (Viacom/CBS/Paramount) and 4 (Comcast/NBCU/Sky/Hulu) not started. Hulu stake facts already seen: 21CF ~33% (FY2013 10-K); Disney 60% after 2019-03-20 and 67% in May 2019 (Disney FY2019 10-K, acc 0001744489-19-000225).
 
 ## 9. Next steps (in order)
 1. ✅ Repo + topics + Pages done. Pushing to `main` redeploys Pages automatically. Actions warns that checkout/setup-node v4 run on Node 24 (harmless; bump if a v5 is confirmed).
 2. Clusters 3–4 + Hulu (jv_minority/majority shares) + Comcast-as-Sky/21CF-bidder trap, only if verifiable (same EDGAR workflow via the browser: `efts.sec.gov/LATEST/search-index?q=...&forms=8-K&dateRange=custom&startdt=..&enddt=..`; add dates to NOTES_DATES first; add scenarios). Corpus freezes Thu 14:00 IST.
-3. Phase 4: `src/llm.py` (OpenAI first, Anthropic adapter; JSON replies), `src/agent.py` on top of `Walker` + `verify` (same verdict rules as `scenarios.run_walk`), baselines, 30 frozen questions (tag `bench-frozen`), `bench/run_eval.py`. Needs the owner's OpenAI key and model choice before any paid run.
+3. Phase 4 remaining: baselines (text-to-Cypher, model+passages), 30 frozen questions (tag `bench-frozen`, after corpus freeze), `bench/run_eval.py`. Agent + adapters done. Needs the owner's key and model choice before any paid run.
 4. Phase 5 (core done 9 Dec): remaining polish only. Agent replay tab is an honest placeholder until Phase 4 records runs (`bench/` results → replay arena, results table). Optional: QR code to the live link, mobile pass.
 
-Commit style (owner, 9 Dec): aim for 100+ commits before submission, but every commit is a real unit of work (one feature/fix/test/doc), pushed to `main` as it lands. No filler.
+Commit style (owner, 9 Dec): aim for 100+ commits before submission, but every commit is a real unit of work (one feature/fix/test/doc), pushed to `main` as it lands. No filler. Messages short and human: `area: what changed` (e.g. `agent: retry once on an invalid reply`).
 
 Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.venv/bin/python`; `cd web && npm ci` once. Rebuild the store with `.venv/bin/python -m src.build_graph` (never edit the `.rl`). The scratch generator used to write the first seed is not in the repo: edit `data/corpus_seed.json` directly from now on.
 
@@ -248,3 +255,4 @@ Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.v
 - **2026-12-09 ~16:00 IST** — Claude: Phase 5 core: creative workbench (switchback trail map, ownership tracks, live hash + tamper, Relate inspector, deep links). 37 vitest + Python checks green; all chips checked in a local preview, then pushed.
 - **2026-12-09 ~16:10 IST** — Claude: restyled the workbench as a dashboard after the owner's reference screenshot: legend bar, dotted-grid trail canvas with thin colour-coded edges (green verified, amber intended, red refused, grey legal move), floating zoom/search/move controls, timeline dock, right panel tabs Evidence (hop cards, passage, evidence table with filters) / Questions / Console / About. IBM Plex Sans + Mono, self-hosted via @fontsource.
 - **2026-12-09 ~16:50 IST** — Claude: owner asked for 100+ real commits. Started Phase 4 with `src/llm.py` (reply schema `parse_move`, `normalise_usage`, `ScriptedLLM` test double) + `tests/test_llm.py`. Next: OpenAI adapter (check current model ids first), Anthropic adapter, `src/agent.py` + tests with ScriptedLLM, CLI `agent` command, bench question generator (freeze after corpus freeze Thu 14:00). `.env` not present yet.
+- **2026-12-09 ~17:30 IST** — Claude: Phase 4 agent core in 15 small commits: agent state + loop, refusals told back, invalid-reply retry, turn cap, system prompt, chat base, OpenAI + Anthropic adapters, env/.env setup, CLI `agent`. 108 Python tests green.
