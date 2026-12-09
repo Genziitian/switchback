@@ -232,7 +232,8 @@ Not done / waiting:
 1. ✅ Repo + topics + Pages done. Pushing to `main` redeploys Pages automatically. Actions warns that checkout/setup-node v4 run on Node 24 (harmless; bump if a v5 is confirmed).
 2. Clusters 3–4 + Hulu (jv_minority/majority shares) + Comcast-as-Sky/21CF-bidder trap, only if verifiable (same EDGAR workflow via the browser: `efts.sec.gov/LATEST/search-index?q=...&forms=8-K&dateRange=custom&startdt=..&enddt=..`; add dates to NOTES_DATES first; add scenarios). Corpus freezes Thu 14:00 IST.
 3. Phase 4 remaining: once the key has credits, `python -m bench.run_eval --limit 3` (smoke), then `python -m bench.run_eval` (full, ~0.75M tokens ≈ under $1 on gpt-4.1-mini), commit `bench/runs/` + `bench/results.md`, then feed a recorded walker run into the browser Agent replay tab.
-4. Phase 5 (core done 9 Dec): remaining polish only. Agent replay tab is an honest placeholder until Phase 4 records runs (`bench/` results → replay arena, results table). Optional: QR code to the live link, mobile pass.
+4. Phase 6: MCP server done (`python -m src.mcp_server`). Left: video, Devpost.
+5. Phase 5 (core done 9 Dec): remaining polish only. Agent replay tab is an honest placeholder until Phase 4 records runs (`bench/` results → replay arena, results table). Optional: QR code to the live link, mobile pass.
 
 Commit style (owner, 9 Dec): aim for 100+ commits before submission, but every commit is a real unit of work (one feature/fix/test/doc), pushed to `main` as it lands. No filler. Messages short and human: `area: what changed` (e.g. `agent: retry once on an invalid reply`).
 
@@ -259,3 +260,4 @@ Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.v
 - **2026-12-09 ~16:50 IST** — Claude: owner asked for 100+ real commits. Started Phase 4 with `src/llm.py` (reply schema `parse_move`, `normalise_usage`, `ScriptedLLM` test double) + `tests/test_llm.py`. Next: OpenAI adapter (check current model ids first), Anthropic adapter, `src/agent.py` + tests with ScriptedLLM, CLI `agent` command, bench question generator (freeze after corpus freeze Thu 14:00). `.env` not present yet.
 - **2026-12-09 ~17:30 IST** — Claude: Phase 4 agent core in 15 small commits: agent state + loop, refusals told back, invalid-reply retry, turn cap, system prompt, chat base, OpenAI + Anthropic adapters, env/.env setup, CLI `agent`. 108 Python tests green.
 - **2026-12-09 ~18:00 IST** — Claude: benchmark built in small commits (30 questions frozen + tagged, scorer, two baselines, run_eval, clear no-credit error). Live run blocked: OpenAI key has no credits. 151 Python tests green.
+- **2026-12-09 ~23:55 IST** — Claude: key present but OpenAI still reports no credits (smoke run refused). Fixed run_eval silently ignoring unknown system names. Added `src/mcp_server.py` (stdlib MCP over stdio: find_entity, legal_moves, verify_walk, evidence; read-only) + 10 tests + README section. Web: phone layout, keyboard shortcuts overlay.
