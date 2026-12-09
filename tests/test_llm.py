@@ -70,3 +70,33 @@ def test_openai_request_shape(monkeypatch):
     assert parse_move(m.next_move({"here": "x"}))["action"] == "abstain"
     assert sent["body"]["messages"][0]["role"] == "system" and sent["body"]["temperature"] == 0
     assert sent["body"]["response_format"] == {"type": "json_object"} and m.usage == {"input": 9, "output": 4}
+
+
+def test_anthropic_adapter_keeps_blocks_and_sends_no_temperature():
+    from types import SimpleNamespace as NS
+
+    from src.llm_anthropic import AnthropicLLM
+
+    class Block(NS):
+        def to_dict(self):
+            return dict(vars(self))
+
+    class Usage(NS):
+        def to_dict(self):
+            return dict(vars(self))
+
+    calls = []
+
+    class Messages:
+        def create(self, **kw):
+            calls.append(kw)
+            return NS(stop_reason="end_turn", usage=Usage(input_tokens=7, output_tokens=2),
+                      content=[Block(type="thinking", thinking="", signature="s"),
+                               Block(type="text", text='{"action":"abstain","reason":"r"}')])
+
+    m = AnthropicLLM("claude-opus-5-5", client=NS(messages=Messages()), effort="low")
+    assert parse_move(m.next_move({"turn": 1}))["action"] == "abstain"
+    m.next_move({"turn": 2})
+    assert "temperature" not in calls[0] and calls[0]["output_config"] == {"effort": "low"}
+    assert calls[1]["messages"][1]["content"][0]["type"] == "thinking"   # passed back unchanged
+    assert m.usage == {"input": 14, "output": 4}

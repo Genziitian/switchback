@@ -95,6 +95,10 @@ class ChatLLM:
     def _send(self, messages: list[dict]) -> tuple[str, dict]:
         raise NotImplementedError
 
+    def _assistant_content(self, text: str):
+        """What goes back into history for the model's turn. Adapters may keep richer blocks."""
+        return text
+
     def tell(self, message: str) -> None:
         self.pending.append(message)
 
@@ -106,7 +110,7 @@ class ChatLLM:
         if self.messages[0]["role"] != "user":
             self.messages.pop(0)
         text, usage = self._send(self.messages)
-        self.messages.append({"role": "assistant", "content": text})
+        self.messages.append({"role": "assistant", "content": self._assistant_content(text)})
         self.calls.append({"reply": text, "usage": normalise_usage(usage)})
         return text
 
