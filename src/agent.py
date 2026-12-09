@@ -5,6 +5,10 @@ The model never sees Cypher and never writes it. Each turn it gets a JSON state
 """
 from __future__ import annotations
 
+from src.llm import parse_move
+from src.verify import NO_QUALIFYING_PATH, SEARCH_INCOMPLETE, VERIFIED, no_path_wording
+from src.walker import DEFAULT_BUDGET, BudgetExhausted, Walker
+
 EDGE_KEYS = ("edge_id", "type", "dir", "to_id", "to_name", "valid_from", "valid_to",
              "status", "control_type", "stake_note", "steppable")
 HOP_KEYS = ("from", "edge_id", "to", "to_name", "status", "control_type", "valid_from", "valid_to")
@@ -25,3 +29,37 @@ def model_state(question: str, as_of: str, here: dict, edges: list[dict], trail:
         "trail": [_pick(h, HOP_KEYS) for h in trail],
         "hops_left": hops_left,
     }
+
+
+def run_agent(store, llm, question: str, start: str, as_of: str, qtype: str,
+              target: str | None = None, budget: int = DEFAULT_BUDGET) -> dict:
+    """Walk with the model choosing moves. Every conclusion goes through verify_trail."""
+    w = Walker(store, as_of, budget)
+    turns: list[dict] = []
+    refusals: list[str] = []
+    node = start
+
+    def result(verdict, answer=None, reason=""):
+        return {"verdict": verdict, "answer": answer, "reason": reason, "refusals": refusals,
+                "trail": w.trail, "hops": w.hops, "turns": turns, "statements": w.log}
+
+    try:
+        here = w.here(start)
+        if not here["exists_on_date"]:
+            return result(NO_QUALIFYING_PATH, reason=f"{here['name']} has no edges on {as_of}. " + no_path_wording(as_of))
+        while True:
+            state = model_state(question, as_of, w.here(node), w.edges(node), w.trail, budget - w.hops)
+            move = parse_move(llm.next_move(state))
+            turns.append({"node": node, "move": move})
+            if move["action"] == "step":
+                node = w.step(node, move["edge_id"])["to"]
+            elif move["action"] == "conclude":
+                check = w.verify_trail(start, qtype, move["answer_entity_id"], target)
+                if check.ok:
+                    return result(VERIFIED, move["answer_entity_id"])
+                refusals.append(check.reason)
+                llm.tell(f"Refused: {check.reason}. Keep walking or abstain.")
+            else:
+                return result(NO_QUALIFYING_PATH, reason=f"model abstained: {move['reason']}. " + no_path_wording(as_of))
+    except BudgetExhausted as e:
+        return result(SEARCH_INCOMPLETE, reason=str(e))
