@@ -41,3 +41,13 @@ def test_broken_query_is_retried_once_with_the_error(store):
     llm = Scripted([{"cypher": "MATCH ("}, {"nope": 1}])
     r = run_text_to_cypher(store, llm, Q, "")
     assert r["answer"] is None and "previous query failed" in llm.prompts[1]
+
+
+def test_passages_retrieves_relevant_excerpts_and_reads_the_reply():
+    from bench.baselines.passages import retrieve, run_passages
+    ps = [{"id": "a", "issuer": "Time Warner", "doc_type": "10-K", "filing_date": "2014-02-26", "excerpt": "CNN is part of Turner"},
+          {"id": "b", "issuer": "Disney", "doc_type": "10-K", "filing_date": "2019-11-20", "excerpt": "FX joined Disney"}]
+    assert retrieve(ps, "Who owned CNN", k=1)[0]["id"] == "a"
+    ents = [{"id": "ent_cnn", "name": "CNN", "aliases": []}]
+    r = run_passages(Scripted([{"answer_entity_id": "null", "evidence_ids": ["a", 3]}]), Q, ps, ents)
+    assert r["answer"] is None and r["evidence_ids"] == ["a"] and r["shown"][0] == "a"
