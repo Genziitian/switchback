@@ -15,8 +15,8 @@ It opens mid-answer. Every link below is a full, reproducible state:
 What is on the page:
 - **Trail map.** The walk is drawn as a switchback climbing from the asset to its owner. Only the hops taken and the legal next moves from where you stand are drawn, never the whole graph. Click a ghost move to walk it yourself.
 - **Ownership over time.** One track per entity, one bar per `OWNED_BY` interval, coloured by owner; hatched bars are signed but not closed. Drag the date, jump between deal dates, or press play.
-- **The filing.** The verbatim SEC passage behind each hop, its accession number, a link to sec.gov, and a SHA-256 recomputed in your browser against the hash committed in this repo.
-- **Relate inspector.** Every statement the page sent to Relate, its `execute_ms`, row count, parameters, and Relate's own `classify()` result (`r`, read-only).
+- **Evidence panel.** The verbatim SEC passage behind each hop, its accession number, a link to sec.gov, a SHA-256 recomputed in your browser against the hash committed in this repo, and an evidence table with Verified / Refused filters.
+- **Relate console.** A panel tab listing every statement the page sent to Relate, its `execute_ms`, row count, parameters, and Relate's own `classify()` result (`r`, read-only).
 
 Switchback inverts text-to-Cypher. The model never writes a query. Relate offers only the legal, date-valid moves from where you stand in a hand-curated ownership graph, the model picks one, and a plain-code verifier decides the verdict: `VERIFIED`, `NO_QUALIFYING_PATH` (in this reviewed dataset, on this date) or `SEARCH_INCOMPLETE`. Every hop is backed by a verbatim excerpt from an SEC filing.
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { EvidenceTable } from './components/EvidenceTable';
 import { Inspector } from './components/Inspector';
 import { Passage } from './components/Passage';
 import { moveKind, PathCanvas } from './components/PathCanvas';
@@ -7,12 +8,13 @@ import { engine, init, named, onLog, statementsRun } from './db';
 import { VERDICT } from './lib/colors';
 import { compute, type View } from './lib/compute';
 import { Q, SCENARIOS } from './lib/queries';
-import { addDays, DEFAULT_SCENARIO, fmtDate, fromScenario, parseHash, questionText, toHash, type UiState } from './lib/state';
+import { addDays, fmtDate, fromScenario, parseHash, questionText, toHash, type UiState } from './lib/state';
 import { CONTROLLING } from './lib/verify';
 import { type EdgeRow, Walker } from './lib/walker';
 
 type Boot = { hydrateMs: number; statements: number; version: string; stats: Record<string, number>; corpus: [string, string];
   milestones: { id: string; name: string; effective_date: string; announced_date: string }[] };
+type PanelTab = 'evidence' | 'questions' | 'console' | 'about';
 
 const run = (name: string, params: Record<string, unknown>) => named(name, () => engine.run(Q[name], params)).then((r) => r.rows);
 
@@ -25,17 +27,19 @@ export default function App() {
   const [tracks, setTracks] = useState<{ rows: { id: string; name: string }[]; intervals: Interval[] }>({ rows: [], intervals: [] });
   const [gt, setGt] = useState<{ top_id: string; top_name: string; node_ids: string[] } | null>(null);
   const [hopSel, setHopSel] = useState<number | null>(null);
-  const [showCypher, setShowCypher] = useState<number | null>(null);
-  const [inspector, setInspector] = useState(false);
-  const [about, setAbout] = useState(false);
+  const [panel, setPanel] = useState<PanelTab>('evidence');
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [timelineOpen, setTimelineOpen] = useState(true);
+  const [zoom, setZoom] = useState(1);
   const [toast, setToast] = useState('');
   const [count, setCount] = useState(0);
   const [search, setSearch] = useState('');
   const [found, setFound] = useState<{ id: string; name: string; kind: string }[] | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [showCypher, setShowCypher] = useState(false);
   const seq = useRef(0);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  // Boot: hydrate Relate :memory: from the committed seed, then read the corpus window, stats and deal dates.
   useEffect(() => {
     (async () => {
       try {
@@ -44,14 +48,13 @@ export default function App() {
         const [stats] = await run('stats', {});
         const milestones = await run('milestones', {});
         setBoot({ ...info, stats, corpus: [meta.corpus_start, meta.corpus_end], milestones: milestones as Boot['milestones'] });
-        setToast(`Relate ${info.version} live in this tab: ${info.statements} seed statements loaded into :memory: in ${info.hydrateMs.toFixed(0)} ms`);
+        setToast(`Relate ${info.version} is running in this tab: ${info.statements} seed statements loaded into :memory: in ${info.hydrateMs.toFixed(0)} ms`);
         setTimeout(() => setToast(''), 6000);
       } catch (e) { setBootErr(String(e)); }
     })();
     return onLog(() => setCount(statementsRun())) as () => void;
   }, []);
 
-  // URL is the state. Back/forward and pasted links just work.
   useEffect(() => {
     const f = () => setS(parseHash(location.hash));
     addEventListener('hashchange', f);
@@ -66,7 +69,6 @@ export default function App() {
     });
   }, []);
 
-  // Recompute the walk live in Relate on every change (date scrub, move, tamper).
   useEffect(() => {
     if (!boot) return;
     const my = ++seq.current;
@@ -83,19 +85,16 @@ export default function App() {
     return () => clearTimeout(t);
   }, [boot, s, playing]);
 
-  // Names for the question line and the tracks.
   useEffect(() => {
     if (!boot) return;
-    const ids = [s.start, s.target, s.compare].filter((x): x is string => !!x && !names[x]);
-    if (!ids.length) return;
-    run('lineage', { ids }).then((rows) => setNames((n) => ({ ...n, ...Object.fromEntries(rows.map((r) => [r.id, r.name])) })));
-  }, [boot, s.start, s.target, s.compare]);
+    const ids = [s.target].filter((x): x is string => !!x && !names[x]);
+    if (ids.length) run('lineage', { ids }).then((rows) => setNames((n) => ({ ...n, ...Object.fromEntries(rows.map((r) => [r.id, r.name])) })));
+  }, [boot, s.target]);
   useEffect(() => {
     if (!boot) return;
     (async () => {
-      const rows = await run('lineage', { ids: [s.start, ...(s.compare ? [s.compare] : [])] });
       const order = [s.start, ...(s.compare ? [s.compare] : [])];
-      rows.sort((a, b) => (order.indexOf(b.id) + 1 || 0) - (order.indexOf(a.id) + 1 || 0));
+      const rows = await run('lineage', { ids: order });
       rows.sort((a, b) => (order.includes(a.id) ? order.indexOf(a.id) : 99) - (order.includes(b.id) ? order.indexOf(b.id) : 99));
       const intervals = (await run('intervals', { ids: rows.map((r) => r.id) })) as Interval[];
       setTracks({ rows: rows.map((r) => ({ id: r.id, name: r.name })), intervals });
@@ -103,7 +102,6 @@ export default function App() {
     })();
   }, [boot, s.start, s.compare]);
 
-  // Play: sweep the date forward and watch owners change.
   useEffect(() => {
     if (!playing || !boot) return;
     const t = setInterval(() => update((p) => {
@@ -116,203 +114,227 @@ export default function App() {
 
   const nm = (id: string) => names[id] ?? id;
   const human = (t: string) => t.replace(/'?(ent_[a-z0-9_]+)'?/g, (_m, id) => nm(id));
-  const milestonesSorted = useMemo(() => [...new Set((boot?.milestones ?? []).flatMap((m) => [m.effective_date]).filter(Boolean))].sort(), [boot]);
+  const milestonesSorted = useMemo(() => [...new Set((boot?.milestones ?? []).map((m) => m.effective_date).filter(Boolean))].sort(), [boot]);
   const jump = (dir: 1 | -1) => {
     const list = dir > 0 ? milestonesSorted.filter((d) => d > s.asOf) : milestonesSorted.filter((d) => d < s.asOf).reverse();
     if (list.length) update({ asOf: list[0] });
   };
 
-  // Keyboard: ←/→ one day, [ ] previous/next deal date, b back one hop, i inspector.
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === 'INPUT') return;
+      if ((e.target as HTMLElement).tagName === 'INPUT') { if (e.key === 'Escape') (e.target as HTMLElement).blur(); return; }
       if (e.key === 'ArrowLeft') update({ asOf: addDays(s.asOf, -1) });
       else if (e.key === 'ArrowRight') update({ asOf: addDays(s.asOf, 1) });
       else if (e.key === '[') jump(-1);
       else if (e.key === ']') jump(1);
       else if (e.key === 'b' && s.mode === 'manual' && s.moves.length) back();
-      else if (e.key === 'i') setInspector((x) => !x);
+      else if (e.key === '/') { e.preventDefault(); searchRef.current?.focus(); }
+      else if (e.key === 'c') { setPanelOpen(true); setPanel('console'); }
     };
     addEventListener('keydown', f);
     return () => removeEventListener('keydown', f);
   });
 
-  const stepTo = (m: EdgeRow) => {
-    const moves = s.mode === 'manual' ? s.moves : (view?.trail ?? []).map((h) => h.edge_id);
-    update({ mode: 'manual', moves: [...moves, m.edge_id], concluded: false }, true);
-  };
-  const back = () => update({ mode: 'manual', moves: (s.mode === 'manual' ? s.moves : (view?.trail ?? []).map((h) => h.edge_id)).slice(0, -1), concluded: false }, true);
-  const pickScenario = (id: string) => { const sc = SCENARIOS.find((x) => x.id === id)!; update(fromScenario(sc, 'walk'), true); setFound(null); };
+  const trailIds = () => (s.mode === 'manual' ? s.moves : (view?.trail ?? []).map((h) => h.edge_id));
+  const stepTo = (m: EdgeRow) => update({ mode: 'manual', moves: [...trailIds(), m.edge_id], concluded: false }, true);
+  const back = () => update({ mode: 'manual', moves: trailIds().slice(0, -1), concluded: false }, true);
+  const pickScenario = (id: string) => { update(fromScenario(SCENARIOS.find((x) => x.id === id)!, 'walk'), true); setFound(null); };
   const doSearch = async (q: string) => {
-    if (!q.trim()) return;
-    const w = new Walker(engine, s.asOf, 10, named);
-    const r = await w.find(q);
+    if (!q.trim() || !boot) return;
+    const r = await new Walker(engine, s.asOf, 10, named).find(q);
     if (r.candidates.length === 1) choose(r.candidates[0].id); else setFound(r.candidates as any);
   };
   const choose = (id: string) => {
     update((p) => ({ ...p, scenario: null, start: id, qtype: 'ultimate_owner', target: null, compare: null, mode: 'guided', moves: [], concluded: false, budget: 10, tampered: [] }), true);
     setFound(null); setSearch('');
   };
-  // Tampering freezes the current trail (manual + concluded) so the refused hop stays on screen instead of being walked around.
   const toggleTamper = (evId: string) => update((p) => ({
     ...p, tampered: p.tampered.includes(evId) ? p.tampered.filter((x) => x !== evId) : [...p.tampered, evId],
     mode: 'manual', moves: p.mode === 'manual' ? p.moves : (view?.trail ?? []).map((h) => h.edge_id), concluded: true,
   }), true);
 
-  if (bootErr) return <div className="boot error"><h1>Switchback</h1><p>Relate failed to start in this browser: {bootErr}</p></div>;
+  if (bootErr) return <div className="booterr"><h1>Switchback</h1><p>Relate failed to start in this browser: {bootErr}</p></div>;
 
   const v = view;
   const verdict = v?.verdict ?? null;
   const vinfo = verdict ? VERDICT[verdict] : null;
-  const refusedHop = v && verdict !== 'VERIFIED' && v.refusals.length
+  const refusedIdx = v && verdict !== 'VERIFIED' && v.refusals.length
     ? v.trail.findIndex((h) => h.status !== 'completed' || s.tampered.includes(h.evidence_id) || !CONTROLLING.includes(h.control_type)) : -1;
-  const answerName = v?.answer ? nm(v.answer) || v.here?.name : null;
-  const permalink = location.href;
+  const refusedHop = refusedIdx >= 0 ? refusedIdx : null;
+  const verifiedHops = verdict === 'VERIFIED' ? v!.trail.length : 0;
   const citation = v && verdict === 'VERIFIED' ? [
-    `${questionText(s, nm)} **${v.here.name}**. Verified by Switchback (${permalink})`,
+    `${questionText(s, nm)} **${v.here.name}**. Verified by Switchback: ${location.href}`,
     ...v.trail.map((h, i) => `${i + 1}. ${nm(h.from)} OWNED_BY ${h.to_name} (${h.control_type}, ${h.valid_from} → ${h.valid_to ?? 'open'}), evidence ${h.evidence_id}`),
   ].join('\n') : '';
-  const nearest = boot ? [...boot.milestones].filter((m) => m.effective_date).sort((a, b) => Math.abs(Date.parse(a.effective_date) - Date.parse(s.asOf)) - Math.abs(Date.parse(b.effective_date) - Date.parse(s.asOf)))[0] : null;
-  const chips = SCENARIOS.filter((x) => x.chip);
-  const upMoves = (v?.edges ?? []).filter((e) => e.steppable && (s.mode === 'manual' || e.dir === 'out'));
+  const moves = (v?.edges ?? []).filter((e) => e.steppable && (s.mode === 'manual' || e.dir === 'out'));
+  const extraRefusals = v ? v.refusals.filter((r) => !(v.reason || '').startsWith(r)) : [];
+  const nearest = boot ? [...boot.milestones].filter((m) => m.effective_date)
+    .sort((a, b) => Math.abs(Date.parse(a.effective_date) - Date.parse(s.asOf)) - Math.abs(Date.parse(b.effective_date) - Date.parse(s.asOf)))[0] : null;
+  const hop = v && hopSel != null ? v.trail[hopSel] ?? null : null;
 
   return (
-    <div className="app">
-      <header className="top">
-        <div className="brand">
-          <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden><path d="M4 27 L24 21 L6 15 L24 9 L10 3" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <div><h1>Switchback</h1><p>Who owned it, on that exact day? Every step of the answer is a move in a graph, checked against an SEC filing.</p></div>
+    <div className={'shell' + (panelOpen ? '' : ' nopanel')}>
+      <header className="legendbar">
+        <div className="brand" title="Switchback: who owned it, on that exact day?">
+          <svg width="20" height="20" viewBox="0 0 30 30" aria-hidden><path d="M4 27 L24 21 L6 15 L24 9 L10 3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <b>Switchback</b>
         </div>
-        <nav className="tabs" aria-label="Views">
-          <a className={s.tab !== 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'walk' })}>Walk the trail</a>
-          <a className={s.tab === 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'replay' })}>Agent replay</a>
-          <button className="linkish" onClick={() => setAbout(true)}>How to read this</button>
-        </nav>
-        <button className="relatebadge" onClick={() => setInspector(true)} title="Open the statement inspector (i)">
-          <span className={'dot ' + (boot ? 'live' : '')} />
-          {boot ? <>Relate {boot.version} · WASM · :memory: · <b>{count}</b> statements run</> : 'Starting Relate in this tab…'}
+        <div className="legend" aria-label="Legend">
+          <span className="lgh">LEGEND</span>
+          <span><i className="lg-box" />Entity</span>
+          <span><i className="lg-box cur" />Here</span>
+          <span><i className="lg-line ok" />VERIFIED</span>
+          <span><i className="lg-line ink" />OWNED_BY</span>
+          <span><i className="lg-line warn" />INTENDED</span>
+          <span><i className="lg-line bad" />REFUSED</span>
+          <span><i className="lg-line ghost" />LEGAL MOVE</span>
+        </div>
+        <span className="pill">Evidence <b className="mono">{verifiedHops}/{v?.trail.length ?? 0}</b> hops verified</span>
+        <span className="spacer" />
+        <button className="counter mono" onClick={() => { setPanelOpen(true); setPanel('console'); }} title="Open the Relate console (c)">
+          <i className={'dot' + (boot ? ' live' : '')} />{boot ? `RELATE ${boot.version} · WASM · ${count} stmts` : 'STARTING RELATE…'}
         </button>
+        <nav className="seg" aria-label="Views">
+          <a className={s.tab !== 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'walk' })}>Walk</a>
+          <a className={s.tab === 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'replay' })}>Agent replay</a>
+        </nav>
+        <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>
       </header>
 
       {s.tab === 'replay' ? <Replay /> : (
-        <main>
-          <section className="question">
-            <div className="chips" role="list">
-              {chips.map((c) => (
-                <button key={c.id} role="listitem" className={'chip' + (s.scenario === c.id ? ' on' : '')} onClick={() => pickScenario(c.id)}>{c.chip ?? c.label}</button>
-              ))}
-              <form className="search" onSubmit={(e) => { e.preventDefault(); doSearch(search); }}>
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search a company: Fox, CNN, Hulu…" aria-label="Search a company" />
-              </form>
-            </div>
-            {found && (
-              <div className="disambig">
-                <span className="muted">{found.length ? `“${search}” matches ${found.length}. Which one?` : `Nothing in the reviewed dataset matches “${search}”.`}</span>
-                {found.map((c) => <button key={c.id} className="chip small" onClick={() => choose(c.id)}>{c.name} <i>{c.kind}</i></button>)}
+        <section className="canvasarea">
+          <div className="qcard">
+            <div className="qkicker mono">{s.scenario ? `scenario · ${s.scenario}` : `question · ${s.qtype}`}</div>
+            <h1 className="qline">{boot ? questionText(s, nm) : 'Starting Relate…'}</h1>
+            {vinfo && (
+              <div className={'vline ' + verdict}>
+                <span className="vbadge">{vinfo.icon} {vinfo.label}</span>
+                <span className="vtext">
+                  {verdict === 'VERIFIED' && <><b>{v!.here.name}</b>{s.qtype === 'is_owned_by' ? ' is in the chain.' : s.qtype === 'direct_owner' ? ' was the direct owner.' : ' is at the top of the chain.'} {v!.trail.length} hop{v!.trail.length === 1 ? '' : 's'}, each backed by a filing.</>}
+                  {verdict === 'NO_QUALIFYING_PATH' && <>{human(v!.reason || v!.refusals.at(-1) || '')}{v!.ownerOnDate && <> Its owner that day: <b>{v!.ownerOnDate.name.replace(/\.$/, '')}</b>.</>}</>}
+                  {verdict === 'SEARCH_INCOMPLETE' && <>{human(v!.reason)}{v!.reason.includes('not a negative') ? '' : '. Not a negative answer: the walk stopped early.'}</>}
+                </span>
               </div>
             )}
-            <h2 className="qline">{boot ? questionText(s, nm) : 'Loading the question…'}</h2>
-            <div className="scrubber">
+            {!vinfo && v && <div className="vline pending"><span className="vbadge">… WALKING</span><span className="vtext">Pick a move or conclude. Hops {v.hops}/{v.budget}.</span></div>}
+            {extraRefusals.length > 0 && <div className="refusal">✗ Verifier refused: {extraRefusals.map(human).join('; ')}</div>}
+            {v?.invalidMove && <div className="refusal">✗ Move {v.invalidMove.index + 1} is not legal on {s.asOf}: the date change removed it.</div>}
+            {gt && verdict && s.qtype !== 'direct_owner' && <div className="xcheck mono">cross-check · SHORTEST 1 → {gt.top_name} ({gt.node_ids.length - 1} hop{gt.node_ids.length === 2 ? '' : 's'})</div>}
+            {!gt && verdict && boot && <div className="xcheck mono">cross-check · SHORTEST 1 → no controlling chain on this date</div>}
+            <div className="datebar">
               <button onClick={() => jump(-1)} title="Previous deal date ([)">⟨ deal</button>
               <button onClick={() => update({ asOf: addDays(s.asOf, -1) })} title="One day earlier (←)">−1d</button>
-              <input type="date" value={s.asOf} min={boot?.corpus[0]} max={boot?.corpus[1]} onChange={(e) => e.target.value && update({ asOf: e.target.value })} aria-label="As-of date" />
+              <input type="date" className="mono" value={s.asOf} min={boot?.corpus[0]} max={boot?.corpus[1]} onChange={(e) => e.target.value && update({ asOf: e.target.value })} aria-label="As-of date" />
               <button onClick={() => update({ asOf: addDays(s.asOf, 1) })} title="One day later (→)">+1d</button>
               <button onClick={() => jump(1)} title="Next deal date (])">deal ⟩</button>
-              <button className={playing ? 'on' : ''} onClick={() => { if (!playing && boot && s.asOf >= boot.corpus[1]) update({ asOf: boot.corpus[0] }); setPlaying(!playing); }}>{playing ? '❚❚ pause' : '▶ play time'}</button>
-              <span className="mode">
-                <button className={s.mode === 'guided' ? 'on' : ''} onClick={() => update({ mode: 'guided', moves: [], concluded: false }, true)}>Auto walk</button>
-                <button className={s.mode === 'manual' ? 'on' : ''} onClick={() => update({ mode: 'manual', moves: v?.trail.map((h) => h.edge_id) ?? [], concluded: false }, true)}>Walk it yourself</button>
-              </span>
+              {verdict === 'VERIFIED' && <button onClick={() => navigator.clipboard.writeText(citation).then(() => { setToast('Citation copied, with a link to this exact view'); setTimeout(() => setToast(''), 2500); })}>Copy citation</button>}
             </div>
-          </section>
+          </div>
 
-          <section className="stage">
-            <div className="mapcol">
-              {vinfo && (
-                <div className={'verdict ' + verdict} role="status">
-                  <div className="vicon">{vinfo.icon}</div>
-                  <div>
-                    <div className="vlabel">{vinfo.label}</div>
-                    <div className="vtext">
-                      {verdict === 'VERIFIED' && <>On {fmtDate(s.asOf)}, <b>{v!.here.name}</b>{s.qtype === 'is_owned_by' ? ' is in the chain: yes.' : s.qtype === 'direct_owner' ? ' was the direct owner.' : ' sat at the top of the chain.'} {v!.trail.length} hop{v!.trail.length === 1 ? '' : 's'}, each with a filing.</>}
-                      {verdict === 'NO_QUALIFYING_PATH' && <>{human(v!.reason || v!.refusals.at(-1) || '')}{v!.ownerOnDate && <> On that date its owner was <b>{v!.ownerOnDate.name.replace(/\.$/, '')}</b>.</>}</>}
-                      {verdict === 'SEARCH_INCOMPLETE' && <>{human(v!.reason)}{v!.reason.includes('not a negative') ? '' : '. This is not a negative answer: the walk stopped before it could finish.'}</>}
-                    </div>
-                    {gt && verdict && s.qtype !== 'direct_owner' && (
-                      <div className="crosscheck">Cross-check: Relate's <code>SHORTEST 1</code> path query reaches <b>{gt.top_name}</b> in {gt.node_ids.length - 1} hop{gt.node_ids.length === 2 ? '' : 's'}.</div>
-                    )}
-                    {!gt && verdict && boot && <div className="crosscheck">Cross-check: Relate's <code>SHORTEST 1</code> query finds no controlling chain on this date.</div>}
-                  </div>
-                  {verdict === 'VERIFIED' && <button className="copy" onClick={() => navigator.clipboard.writeText(citation).then(() => { setToast('Citation copied with a permalink'); setTimeout(() => setToast(''), 2500); })}>Copy citation</button>}
-                </div>
-              )}
-              {!vinfo && v && <div className="verdict pending"><div className="vicon">…</div><div><div className="vlabel">WALKING</div><div className="vtext">Pick the next move, or conclude here. Hops used {v.hops}/{v.budget}.</div></div></div>}
-              <div className="mapframe">
-                {v ? <PathCanvas start={s.start} startName={nm(s.start)} trail={v.trail} edges={v.edges} verdict={verdict} refusedHop={refusedHop >= 0 ? refusedHop : null}
-                  onStep={stepTo} onPickHop={setHopSel} selectedHop={hopSel} /> : <div className="skeleton">Hydrating Relate…</div>}
+          <div className="canvaswrap">
+          <div className="floating zoomctl">
+            <button onClick={() => setZoom((z) => Math.min(1.6, z + 0.15))} aria-label="Zoom in">+</button>
+            <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.15))} aria-label="Zoom out">−</button>
+            <button onClick={() => setZoom(1)} aria-label="Fit">⤢</button>
+          </div>
+
+          <div className="canvasscroll">
+            <div className="canvasinner" style={{ height: `${zoom * 100}%`, width: `${zoom * 100}%` }}>
+              {v ? <PathCanvas start={s.start} startName={nm(s.start)} trail={v.trail} edges={v.edges} verdict={verdict} refusedHop={refusedHop} asOf={s.asOf}
+                onStep={stepTo} onPickHop={(i) => { setHopSel(i); setPanel('evidence'); setPanelOpen(true); }} selectedHop={hopSel} /> : <div className="skeleton mono">hydrating relate :memory: …</div>}
+            </div>
+          </div>
+
+          <div className="floating movebar">
+            <span className="seg small">
+              <button className={s.mode === 'guided' ? 'on' : ''} onClick={() => update({ mode: 'guided', moves: [], concluded: false }, true)}>Auto walk</button>
+              <button className={s.mode === 'manual' ? 'on' : ''} onClick={() => update({ mode: 'manual', moves: v?.trail.map((h) => h.edge_id) ?? [], concluded: false }, true)}>Walk it yourself</button>
+            </span>
+            {verdict !== 'VERIFIED' && moves.slice(0, 5).map((m) => (
+              <button key={m.edge_id} className={'move ' + moveKind(m)} onClick={() => stepTo(m)}>{m.dir === 'out' ? '↑' : '↓ owns'} {m.to_name}{m.status !== 'completed' ? ' · intended' : ''}</button>
+            ))}
+            {s.mode === 'manual' && s.moves.length > 0 && <button onClick={back} title="b">← Back</button>}
+            {s.mode === 'manual' && !s.concluded && v && <button className="primary" onClick={() => update({ concluded: true }, true)}>Conclude: {v.here.name}</button>}
+          </div>
+
+          <div className="floating searchbox">
+            {found && (
+              <div className="disambig">
+                <div className="muted small">{found.length ? `“${search}” matches ${found.length}. Pick one:` : `Nothing in the reviewed dataset matches “${search}”.`}</div>
+                {found.map((c) => <button key={c.id} onClick={() => choose(c.id)}><span>{c.name}</span><span className="mono muted small">{c.kind}</span></button>)}
               </div>
-              {v && (
-                <ol className="hops">
-                  {v.trail.map((h, i) => (
-                    <li key={h.edge_id + i} className={(hopSel === i ? 'sel ' : '') + (refusedHop === i ? 'refused' : '')}>
-                      <button className="hoprow" onClick={() => setHopSel(i)}>
-                        <span className="hopn">{i + 1}</span>
-                        <span><b>{nm(h.from)}</b> <span className="muted">owned by</span> <b>{h.to_name}</b></span>
-                        <span className={'pill ' + (h.status === 'completed' ? '' : 'intended')}>{h.status === 'completed' ? h.control_type.replace('_', ' ') : 'intended'}</span>
-                        <span className="muted mono">{h.valid_from} → {h.valid_to ?? 'open'}</span>
-                        <span className="ms">{h.execute_ms != null ? `${h.execute_ms.toFixed(2)} ms` : ''}</span>
-                      </button>
-                      <button className="linkish small" onClick={() => setShowCypher(showCypher === i ? null : i)}>{showCypher === i ? 'hide Cypher' : 'Cypher'}</button>
-                      {showCypher === i && <pre className="cypher">{Q.step}{'\n\n// params ' + JSON.stringify({ id: h.from, edge_id: h.edge_id, as_of: s.asOf })}</pre>}
-                    </li>
-                  ))}
-                </ol>
-              )}
-              {v && v.refusals.filter((r) => !(v.reason || '').startsWith(r)).length > 0 && (
-                <div className="refusals"><b>Verifier refused:</b> {v.refusals.filter((r) => !(v.reason || '').startsWith(r)).map((r, i) => <div key={i}>✗ {human(r)}</div>)}</div>
-              )}
-              {v?.invalidMove && <div className="refusals">✗ Move {v.invalidMove.index + 1} ({v.invalidMove.edgeId}) is not a legal move on {s.asOf}. Moving the date changed what you could walk.</div>}
-              {v && (s.mode === 'manual' || verdict !== 'VERIFIED') && (
-                <div className="moves">
-                  {upMoves.length > 0 && !(verdict === 'VERIFIED') && <span className="muted">Legal moves from <b>{v.here.name}</b>:</span>}
-                  {verdict !== 'VERIFIED' && upMoves.map((m) => (
-                    <button key={m.edge_id} className={'move ' + moveKind(m)} onClick={() => stepTo(m)}>
-                      {m.dir === 'out' ? '↑ owned by' : '↓ owns'} {m.to_name}{m.status !== 'completed' ? ' (intended)' : ''}
-                    </button>
-                  ))}
-                  <span className="spacer" />
-                  {s.mode === 'manual' && s.moves.length > 0 && <button onClick={back}>← Back (b)</button>}
-                  {s.mode === 'manual' && !s.concluded && <button className="primary" onClick={() => update({ concluded: true }, true)}>Conclude: answer is {v.here.name}</button>}
-                  {s.mode === 'manual' && <button onClick={() => update({ mode: 'guided', moves: [], concluded: false }, true)}>Reset</button>}
-                </div>
-              )}
-            </div>
-            <Passage hop={v && hopSel != null ? v.trail[hopSel] ?? null : null} index={hopSel} walker={v?.walker ?? null}
-              tampered={!!v && hopSel != null && !!v.trail[hopSel] && s.tampered.includes(v.trail[hopSel].evidence_id)}
-              onTamper={() => v && hopSel != null && v.trail[hopSel] && toggleTamper(v.trail[hopSel].evidence_id)} />
-          </section>
+            )}
+            <form onSubmit={(e) => { e.preventDefault(); doSearch(search); }}>
+              <input ref={searchRef} value={search} onChange={(e) => { setSearch(e.target.value); if (!e.target.value) setFound(null); }} placeholder="Search companies: Fox, CNN, Hulu…" aria-label="Search companies" />
+              <kbd>/</kbd>
+            </form>
+          </div>
 
-          <section className="timeline">
-            <div className="timelinehead">
-              <h3>Ownership over time</h3>
-              <span className="muted">Each bar is one OWNED_BY interval from the graph, coloured by owner. Hatched = signed, not closed. Click a bar or a deal dot to jump there.</span>
-              {boot && !s.compare && <button className="linkish" onClick={() => update({ compare: s.start === 'ent_fx' ? 'ent_fox_news' : 'ent_fx' })}>+ compare {s.start === 'ent_fx' ? 'Fox News' : 'FX'}</button>}
+          </div>
+
+          <div className={'timelinedock' + (timelineOpen ? '' : ' closed')}>
+            <div className="dockhead">
+              <button className="ghostbtn" onClick={() => setTimelineOpen(!timelineOpen)}>{timelineOpen ? '▾' : '▸'} Ownership over time</button>
+              <button className={'ghostbtn' + (playing ? ' on' : '')} onClick={() => { if (!playing && boot && s.asOf >= boot.corpus[1]) update({ asOf: boot.corpus[0] }); setPlaying(!playing); }}>{playing ? '❚❚ pause' : '▶ play'}</button>
+              <span className="muted small">bars = OWNED_BY intervals, coloured by owner · hatched = signed, not closed</span>
+              <span className="spacer" />
+              {nearest && <span className="small muted">{nearest.name}: <button className="link" onClick={() => update({ asOf: addDays(nearest.effective_date, -1) })}>day before</button> · <button className="link" onClick={() => update({ asOf: nearest.effective_date })}>closing day</button></span>}
+              {boot && !s.compare && <button className="link small" onClick={() => update({ compare: s.start === 'ent_fx' ? 'ent_fox_news' : 'ent_fx' })}>+ compare {s.start === 'ent_fx' ? 'Fox News' : 'FX'}</button>}
             </div>
-            {boot && <Tracks corpus={boot.corpus} rows={tracks.rows} intervals={tracks.intervals} asOf={s.asOf} milestones={boot.milestones}
+            {timelineOpen && boot && <Tracks corpus={boot.corpus} rows={tracks.rows} intervals={tracks.intervals} asOf={s.asOf} milestones={boot.milestones}
               trailEdges={new Set(v?.trail.map((h) => h.edge_id) ?? [])} onPick={(d) => update({ asOf: d })} />}
-            {nearest && <div className="nearby muted">Nearest deal: {nearest.name}, closed {fmtDate(nearest.effective_date)}. Try{' '}
-              <button className="linkish small" onClick={() => update({ asOf: addDays(nearest.effective_date, -1) })}>the day before</button> and{' '}
-              <button className="linkish small" onClick={() => update({ asOf: nearest.effective_date })}>the closing day</button>.</div>}
-          </section>
-
-          <footer className="foot">
-            {boot && <span>Dataset: {boot.stats.entities} entities · {boot.stats.owned_by} ownership intervals · {boot.stats.evidence} filing passages · window {boot.corpus[0]} → {boot.corpus[1]}. Reviewed by hand; not a complete record of the world.</span>}
-            <span><a href="https://github.com/Genziitian/switchback">source</a> · keys: ← → day, [ ] deal, b back, i inspector</span>
-          </footer>
-        </main>
+          </div>
+        </section>
       )}
-      <Inspector open={inspector} onClose={() => setInspector(false)} />
-      {about && <About onClose={() => setAbout(false)} />}
+
+      {panelOpen && (
+        <aside className="panel">
+          <nav className="ptabs" role="tablist">
+            {([['evidence', 'Evidence'], ['questions', 'Questions'], ['console', 'Console'], ['about', 'About']] as [PanelTab, string][]).map(([k, l]) => (
+              <button key={k} role="tab" aria-selected={panel === k} className={panel === k ? 'on' : ''} onClick={() => setPanel(k)}>{l}</button>
+            ))}
+          </nav>
+          <div className="pbody">
+            {panel === 'evidence' && (
+              <>
+                <div className="sectionhead"><h3>Walk</h3><span className="muted small">Click a hop to read its filing.</span></div>
+                {v && v.trail.length === 0 && <p className="muted small">No hops yet. {s.mode === 'manual' ? 'Pick a legal move on the canvas.' : ''}</p>}
+                {v?.trail.map((h, i) => (
+                  <button key={h.edge_id + i} className={'card' + (hopSel === i ? ' sel' : '') + (refusedHop === i ? ' refused' : '')} onClick={() => setHopSel(i)}>
+                    <span className="mono muted small">hop {i + 1} · {h.edge_id} · {h.execute_ms != null ? `${h.execute_ms.toFixed(2)} ms` : ''}</span>
+                    <span className="ctitle">{nm(h.from)} → {h.to_name}</span>
+                    <span className="muted small">{h.status === 'completed' ? h.control_type.replace('_', ' ') : 'intended (signed, not closed)'} · {h.valid_from} → {h.valid_to ?? 'open'}</span>
+                  </button>
+                ))}
+                <Passage hop={hop} index={hopSel} walker={v?.walker ?? null}
+                  tampered={!!hop && s.tampered.includes(hop.evidence_id)} onTamper={() => hop && toggleTamper(hop.evidence_id)} />
+                {hop && (
+                  <div className="cypherbox">
+                    <button className="link small" onClick={() => setShowCypher(!showCypher)}>{showCypher ? 'hide' : 'show'} the Cypher Relate ran for this hop</button>
+                    {showCypher && <pre className="cypher">{Q.step}{'\n\n// params ' + JSON.stringify({ id: hop.from, edge_id: hop.edge_id, as_of: s.asOf })}</pre>}
+                  </div>
+                )}
+                <EvidenceTable trail={v?.trail ?? []} walker={v?.walker ?? null} refusedHop={refusedHop} verified={verdict === 'VERIFIED'} selected={hopSel}
+                  onPick={setHopSel} tampered={s.tampered} names={nm} />
+              </>
+            )}
+            {panel === 'questions' && (
+              <>
+                <div className="sectionhead"><h3>Questions</h3><span className="muted small">Each one is a shareable link.</span></div>
+                {SCENARIOS.filter((x) => x.chip).map((c) => (
+                  <button key={c.id} className={'card' + (s.scenario === c.id ? ' sel' : '')} onClick={() => pickScenario(c.id)}>
+                    <span className="mono muted small">{c.id} · {c.as_of}</span>
+                    <span className="ctitle">{c.chip}</span>
+                    <span className="muted small">{c.label} · expect {c.expect.replace(/_/g, ' ').toLowerCase()}</span>
+                  </button>
+                ))}
+              </>
+            )}
+            {panel === 'console' && <Inspector open inline />}
+            {panel === 'about' && <About boot={boot} />}
+          </div>
+        </aside>
+      )}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
@@ -322,23 +344,26 @@ function Replay() {
   return (
     <main className="replay">
       <h2>Agent replay</h2>
-      <p>This view will replay recorded runs of a language model walking the same graph through the same tools, side by side with a no-tool baseline,
-        from a frozen benchmark. Those runs are recorded offline: nothing on this page calls a model.</p>
-      <p className="muted">Not recorded yet. The walk you can do by hand on the <a href="#/walk">Walk the trail</a> tab runs the exact same statements and verifier the agent will use.</p>
+      <p>This view will replay recorded runs of a language model walking the same graph with the same tools, side by side with a no-tool baseline,
+        on a frozen benchmark. The runs are recorded offline: nothing on this page calls a model.</p>
+      <p className="muted">Not recorded yet. The <a href="#/walk">Walk</a> view runs the same statements and the same verifier the agent will use.</p>
     </main>
   );
 }
 
-function About({ onClose }: { onClose: () => void }) {
+function About({ boot }: { boot: Boot | null }) {
   return (
-    <div className="drawer about" role="dialog" aria-label="How to read this">
-      <div className="drawerhead"><strong>How to read this</strong><button onClick={onClose} aria-label="Close">✕</button></div>
-      <p><b>The question</b> names a company and a date. The answer is a walk up <code>OWNED_BY</code> edges, one hop at a time, drawn as a trail climbing a slope.</p>
-      <p><b>Every hop must be legal on that date.</b> An interval covers a day when <code>valid_from ≤ day &lt; valid_to</code>. On the closing day the new owner holds it, the old one does not.</p>
-      <p><b>Every hop must have evidence.</b> Each edge points at a passage from an SEC filing. The page recomputes the passage's SHA-256 and compares it with the hash committed to the repository.</p>
-      <p><b>Three verdicts.</b> ✓ VERIFIED: a full chain with evidence. ⚠ NO QUALIFYING PATH: the reviewed dataset has no legal chain, which is not the same as “never”. ⏸ SEARCH INCOMPLETE: the hop budget ran out, so no conclusion.</p>
-      <p><b>Traps on purpose.</b> Signed-but-not-closed deals (hatched, amber) are walkable but never verify. Minority stakes never answer “owner”.</p>
-      <p><b>Live, not canned.</b> Relate's WebAssembly build runs in a worker on this page. It loads <code>seed.cypher</code> into memory and answers every query read-only. Open the inspector to see each statement.</p>
+    <div className="about">
+      <div className="sectionhead"><h3>How to read this</h3></div>
+      <p><b>A question</b> names a company and a date. The answer is a walk up <code>OWNED_BY</code> edges, one hop at a time, drawn as a trail that zig-zags upward.</p>
+      <p><b>Each hop must be legal on that date.</b> An interval covers a day when <code>valid_from ≤ day &lt; valid_to</code>. On the closing day the new owner holds it.</p>
+      <p><b>Each hop must have evidence.</b> Every edge points at a passage from an SEC filing. Its SHA-256 is recomputed here and compared with the hash committed to the repository.</p>
+      <p><b>Three verdicts.</b> ✓ VERIFIED: a full chain with evidence. ⚠ NO QUALIFYING PATH: no legal chain in this reviewed dataset, which is not the same as “never”. ⏸ SEARCH INCOMPLETE: the hop budget ran out.</p>
+      <p><b>Traps.</b> Signed but unclosed deals (amber) can be walked but never verify. Minority stakes never answer “owner”.</p>
+      <p><b>Live, not canned.</b> Relate's WebAssembly build runs in a worker in this tab, loads <code>seed.cypher</code> into memory, and answers every query read-only. The Console tab shows each statement.</p>
+      <p className="muted small">Keys: ← → one day · [ ] deal dates · b back · / search · c console.</p>
+      {boot && <p className="mono small muted">{boot.stats.entities} entities · {boot.stats.owned_by} intervals · {boot.stats.evidence} filing passages · window {boot.corpus[0]} → {boot.corpus[1]}</p>}
+      <p className="small"><a href="https://github.com/Genziitian/switchback">Source on GitHub</a></p>
     </div>
   );
 }

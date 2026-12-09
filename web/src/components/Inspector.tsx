@@ -4,7 +4,7 @@ import { engine, log, onLog } from '../db';
 
 const classCache = new Map<string, string>();
 
-export function Inspector({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function Inspector({ open, onClose, inline = false }: { open: boolean; onClose?: () => void; inline?: boolean }) {
   const [, tick] = useState(0);
   const [openN, setOpenN] = useState<number | null>(null);
   useEffect(() => onLog(() => tick((x) => x + 1)) as () => void, []);
@@ -18,11 +18,11 @@ export function Inspector({ open, onClose }: { open: boolean; onClose: () => voi
   });
   if (!open) return null;
   return (
-    <div className="drawer" role="dialog" aria-label="Relate statement inspector">
+    <div className={inline ? 'console' : 'drawer'} role={inline ? undefined : 'dialog'} aria-label="Relate statement inspector">
       <div className="drawerhead">
-        <strong>Relate inspector</strong>
-        <span className="muted">{log.length ? `last ${Math.min(log.length, 30)} of ${log[0].n} statements` : 'no statements yet'}</span>
-        <button onClick={onClose} aria-label="Close inspector">✕</button>
+        <strong>Relate console</strong>
+        <span className="muted mono small">{log.length ? `last ${Math.min(log.length, 30)} of ${log[0].n} statements` : 'no statements yet'}</span>
+        {onClose && <button onClick={onClose} aria-label="Close inspector">✕</button>}
       </div>
       <p className="muted small">Every statement runs in Relate WebAssembly in a worker on this page with <code>readOnly: true</code>.
         The badge is Relate's own <code>classify()</code> answer: <b>r</b> means read-only.</p>
