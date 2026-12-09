@@ -1,5 +1,8 @@
-// Promise wrapper over the Relate worker.
-export type Envelope = { columns: string[]; rows: Record<string, unknown>[]; execute_ms?: number; elapsed_ms?: number; queryType?: string };
+// Promise wrapper over the Relate worker + a log of every statement run (shown in the Inspector).
+import type { Engine, RunResult } from './lib/engine';
+import { normRow } from './lib/engine';
+
+export type LogEntry = { n: number; name: string; stmt: string; params: Record<string, unknown>; rows: number; executeMs: number | null; at: number };
 
 const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 let next = 0;
@@ -10,6 +13,7 @@ worker.onmessage = (e) => {
   pending.delete(e.data.id);
   e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error));
 };
+worker.onerror = (e) => console.error('Relate worker error', e.message);
 function call(msg: object): Promise<any> {
   const id = next++;
   return new Promise((resolve, reject) => {
@@ -18,13 +22,30 @@ function call(msg: object): Promise<any> {
   });
 }
 
-export async function init(): Promise<{ hydrateMs: number }> {
+export const log: LogEntry[] = [];
+const listeners = new Set<() => void>();
+export const onLog = (fn: () => void) => (listeners.add(fn), () => listeners.delete(fn));
+let counter = 0;
+let currentName = 'statement';
+export const named = <T,>(name: string, f: () => Promise<T>) => { currentName = name; return f(); };
+
+export async function init(): Promise<{ hydrateMs: number; statements: number; version: string }> {
   const script = await (await fetch(`${import.meta.env.BASE_URL}seed.cypher`)).text();
   return call({ kind: 'init', script });
 }
-export async function run(stmt: string, params: Record<string, unknown> = {}): Promise<Envelope> {
-  return (await call({ kind: 'run', stmt, params })).env;
-}
-export async function classify(stmt: string, params: Record<string, unknown> = {}): Promise<Envelope> {
-  return (await call({ kind: 'classify', stmt, params })).env;
-}
+
+export const engine: Engine = {
+  async run(stmt, params = {}): Promise<RunResult> {
+    const { env } = await call({ kind: 'run', stmt, params });
+    const res = { rows: env.rows.map(normRow), executeMs: env.execute_ms ?? null };
+    log.unshift({ n: ++counter, name: currentName, stmt, params, rows: res.rows.length, executeMs: res.executeMs, at: Date.now() });
+    if (log.length > 200) log.pop();
+    listeners.forEach((f) => f());
+    return res;
+  },
+  async classify(stmt, params = {}) {
+    const { env } = await call({ kind: 'classify', stmt, params });
+    return env.queryType ?? null;
+  },
+};
+export const statementsRun = () => counter;

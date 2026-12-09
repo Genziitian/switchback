@@ -4,7 +4,19 @@
 
 > 🚧 Work in progress for the Relate by Neo4j Hackathon 2026. Video and results table land here before submission.
 
-**Live page (no install, no key):** https://genziitian.github.io/switchback/ — currently the Relate WASM smoke test; the workbench replaces it in Phase 5.
+**Live workbench (no install, no key, no login):** https://genziitian.github.io/switchback/
+
+It opens mid-answer. Every link below is a full, reproducible state:
+- [Did Disney get Fox News on 20 Mar 2019?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) No: Fox News moved to Fox Corporation the day before. Scrub to 18 Mar and the answer changes.
+- [Who owned CNN on 1 Jun 2020?](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) Three verified hops to AT&T.
+- [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) The verifier refuses a deal that was announced but not completed.
+- [Tamper with one character](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) FX to Disney verifies, until one character of the merger filing changes: the hash badge turns red and the verifier refuses the hop.
+
+What is on the page:
+- **Trail map.** The walk is drawn as a switchback climbing from the asset to its owner. Only the hops taken and the legal next moves from where you stand are drawn, never the whole graph. Click a ghost move to walk it yourself.
+- **Ownership over time.** One track per entity, one bar per `OWNED_BY` interval, coloured by owner; hatched bars are signed but not closed. Drag the date, jump between deal dates, or press play.
+- **The filing.** The verbatim SEC passage behind each hop, its accession number, a link to sec.gov, and a SHA-256 recomputed in your browser against the hash committed in this repo.
+- **Relate inspector.** Every statement the page sent to Relate, its `execute_ms`, row count, parameters, and Relate's own `classify()` result (`r`, read-only).
 
 Switchback inverts text-to-Cypher. The model never writes a query. Relate offers only the legal, date-valid moves from where you stand in a hand-curated ownership graph, the model picks one, and a plain-code verifier decides the verdict: `VERIFIED`, `NO_QUALIFYING_PATH` (in this reviewed dataset, on this date) or `SEARCH_INCOMPLETE`. Every hop is backed by a verbatim excerpt from an SEC filing.
 

@@ -62,3 +62,26 @@ MATCH p = SHORTEST 1 (a:Entity {id: $id})-[r:OWNED_BY WHERE r.status = 'complete
     AND r2.valid_from <= date($as_of) AND (r2.valid_to IS NULL OR date($as_of) < r2.valid_to)]->(:Entity) }
 RETURN top.id AS top_id, top.name AS top_name, [n IN nodes(p) | n.id] AS node_ids,
        [x IN relationships(p) | x.edge_id] AS edge_ids
+
+// @name stats
+RETURN COUNT { MATCH (e:Entity) } AS entities, COUNT { MATCH (t:Transaction) } AS transactions,
+       COUNT { MATCH (v:Evidence) } AS evidence, COUNT { MATCH (:Entity)-[r:OWNED_BY]->(:Entity) } AS owned_by,
+       COUNT { MATCH (:Entity)-[r:PARTICIPATED_IN]->(:Transaction) } AS participated_in
+
+// @name milestones
+MATCH (t:Transaction)
+RETURN t.id AS id, t.name AS name, t.tx_kind AS kind, t.announced_date AS announced_date, t.effective_date AS effective_date
+ORDER BY effective_date
+
+// @name lineage
+MATCH (a:Entity)-[:OWNED_BY*0..6]->(x:Entity)
+  WHERE a.id IN $ids
+RETURN DISTINCT x.id AS id, x.name AS name, x.entity_kind AS kind
+
+// @name intervals
+MATCH (a:Entity)-[r:OWNED_BY]->(p:Entity)
+  WHERE a.id IN $ids
+RETURN a.id AS from_id, a.name AS from_name, p.id AS to_id, p.name AS to_name, r.edge_id AS edge_id,
+       r.valid_from AS valid_from, r.valid_to AS valid_to, r.status AS status, r.control_type AS control_type,
+       r.evidence_id AS evidence_id
+ORDER BY from_id, valid_from

@@ -210,6 +210,12 @@ Phase 3 (done, ahead of schedule):
 
 Git layout: the public `main` starts from one squashed commit (the earlier local commits contained `docs/`, which the owner did not approve publishing; a history rewrite was blocked, so `local-history` keeps the old commits on the Mac only, **never push it**). `docs/` is git-ignored. Relate telemetry left at its default (owner did not answer).
 
+Phase 5 (core done, live): browser workbench in `web/`, following the winners review (`frontend_recommendations.md` from the coordinator).
+- No landing page: opens on the Fox News / Disney question mid-answer. URL hash holds the whole state (`#/walk?s=..&d=..&t=edge,..&c=1&b=..&x=ev,..`), so every view is a link.
+- `web/src/lib/`: TS ports `verify.ts`, `walker.ts`, `runWalk.ts`, plus `state.ts` (hash state) and `compute.ts` (rebuilds the view from state, live in Relate). `walker.cypher` gained `stats`, `milestones`, `lineage`, `intervals`.
+- Components: `PathCanvas` (walk drawn as a switchback trail; ghost legal moves; intended moves amber), `Tracks` (ownership timeline), `Passage` (excerpt, live SHA-256 vs committed hash, tamper toggle that freezes the trail so the refusal stays visible), `Inspector` (statement log, execute_ms, live `classify()`), About drawer, boot toast, play-time sweep, keys ← → [ ] b i.
+- Tests: 37 vitest (verifier vectors, 14 scenarios on WASM in Node, every statement classifies `r`, tamper, native↔WASM parity). CI runs vitest without the parity test (needs the Python venv).
+
 Not done / waiting:
 - Clusters 3 (Viacom/CBS/Paramount) and 4 (Comcast/NBCU/Sky/Hulu) not started. Hulu stake facts already seen: 21CF ~33% (FY2013 10-K); Disney 60% after 2019-03-20 and 67% in May 2019 (Disney FY2019 10-K, acc 0001744489-19-000225).
 
@@ -217,7 +223,7 @@ Not done / waiting:
 1. ✅ Repo + topics + Pages done. Pushing to `main` redeploys Pages automatically. Actions warns that checkout/setup-node v4 run on Node 24 (harmless; bump if a v5 is confirmed).
 2. Clusters 3–4 + Hulu (jv_minority/majority shares) + Comcast-as-Sky/21CF-bidder trap, only if verifiable (same EDGAR workflow via the browser: `efts.sec.gov/LATEST/search-index?q=...&forms=8-K&dateRange=custom&startdt=..&enddt=..`; add dates to NOTES_DATES first; add scenarios). Corpus freezes Thu 14:00 IST.
 3. Phase 4: `src/llm.py` (OpenAI first, Anthropic adapter; JSON replies), `src/agent.py` on top of `Walker` + `verify` (same verdict rules as `scenarios.run_walk`), baselines, 30 frozen questions (tag `bench-frozen`), `bench/run_eval.py`. Needs the owner's OpenAI key and model choice before any paid run.
-4. Phase 5 can start any time: browser workbench reusing `queries/walker.cypher` (?raw) and `queries/scenarios.json`.
+4. Phase 5 (core done 9 Dec): remaining polish only. Agent replay tab is an honest placeholder until Phase 4 records runs (`bench/` results → replay arena, results table). Optional: QR code to the live link, mobile pass.
 
 Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.venv/bin/python`; `cd web && npm ci` once. Rebuild the store with `.venv/bin/python -m src.build_graph` (never edit the `.rl`). The scratch generator used to write the first seed is not in the repo: edit `data/corpus_seed.json` directly from now on.
 
@@ -237,3 +243,4 @@ Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.v
 - **2026-12-09 ~15:45 IST** — Claude: Phase 2 for clusters 1+2 + WSJ trap: seed from SEC filings, NOTES_DATES.md, check_seed, build_graph, committed .rl; CLI gate passed; corpus window 2013-06-28 → 2024-12-31.
 - **2026-12-09 ~16:30 IST** — Claude: Phase 3 done: walker.cypher, verify.py (all §4b fixes), walker.py, scenarios, CLI, read-only classify tests (Python + CLI), verify.sh. 76 tests green, 14/14 scenarios.
 - **2026-12-09 ~15:35 IST** — Claude: owner approved publishing. Public repo + topics, squashed clean `main` (docs/ kept private), Pages enabled and deployed; hosted gate passed.
+- **2026-12-09 ~16:00 IST** — Claude: Phase 5 core: creative workbench (switchback trail map, ownership tracks, live hash + tamper, Relate inspector, deep links). 37 vitest + Python checks green; all chips checked in a local preview, then pushed.

@@ -13,7 +13,7 @@ from src.relate_client import open_store
 from src.seed_model import STORE_PATH
 from src.walker import Q
 
-PARAMS = {"id": "ent_cnn", "edge_id": "own_0001", "as_of": "2020-01-01", "q": "fox"}
+PARAMS = {"id": "ent_cnn", "edge_id": "own_0001", "as_of": "2020-01-01", "q": "fox", "ids": ["ent_fox_news", "ent_fx"]}
 
 
 def params_for(stmt: str) -> dict:

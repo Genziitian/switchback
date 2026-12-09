@@ -9,7 +9,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "smoke": "node scripts/smoke-node.mjs"
+    "smoke": "node scripts/smoke-node.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@relate/relate-wasm": "1.6.0",
@@ -21,6 +22,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
