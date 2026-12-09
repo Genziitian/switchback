@@ -75,3 +75,10 @@ def test_endless_wrong_conclusions_hit_the_turn_limit(store):
     llm = ScriptedLLM([mv("conclude", answer_entity_id="ent_att")] * 50)
     r = run_agent(store, llm, "Who owned CNN?", "ent_cnn", "2020-06-01", "ultimate_owner", budget=3)
     assert r["verdict"] == "SEARCH_INCOMPLETE" and "turn limit" in r["reason"]
+
+
+def test_signed_not_closed_deal_never_verifies(store):
+    llm = ScriptedLLM([mv("step", edge_id="own_0013", reason="Disney deal"), mv("conclude", answer_entity_id="ent_disney")])
+    r = run_agent(store, llm, "Did Disney own 21CF?", "ent_21cf", "2018-06-01", "is_owned_by", target="ent_disney")
+    assert r["verdict"] == "NO_QUALIFYING_PATH" and "intended" in r["refusals"][0]
+    assert llm.seen[0]["edges"][0]["status"] == "intended"     # the model saw the label and still fell for it
