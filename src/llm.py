@@ -73,3 +73,40 @@ class ScriptedLLM:
 
     def tell(self, message: str) -> None:
         self.told.append(message)
+
+
+class ChatLLM:
+    """Shared conversation handling. Adapters only implement _send(messages) -> (text, usage).
+
+    Notes from tell() are folded into the next user turn, so roles always alternate
+    (Anthropic requires it). Every call is logged with normalised token usage.
+    """
+
+    def __init__(self, model: str, max_history: int = 24):
+        self.model = model
+        self.max_history = max_history
+        self.messages: list[dict] = []
+        self.pending: list[str] = []
+        self.calls: list[dict] = []
+
+    def _send(self, messages: list[dict]) -> tuple[str, dict]:
+        raise NotImplementedError
+
+    def tell(self, message: str) -> None:
+        self.pending.append(message)
+
+    def next_move(self, state: dict) -> str:
+        content = "\n".join([*self.pending, json.dumps(state)])
+        self.pending.clear()
+        self.messages.append({"role": "user", "content": content})
+        self.messages = self.messages[-self.max_history:]
+        if self.messages[0]["role"] != "user":
+            self.messages.pop(0)
+        text, usage = self._send(self.messages)
+        self.messages.append({"role": "assistant", "content": text})
+        self.calls.append({"reply": text, "usage": normalise_usage(usage)})
+        return text
+
+    @property
+    def usage(self) -> dict:
+        return {k: sum(c["usage"][k] for c in self.calls) for k in ("input", "output")}

@@ -32,3 +32,21 @@ def test_system_prompt_names_every_action_and_the_date_rule():
     from src.llm import ACTIONS, SYSTEM_PROMPT
     assert all(f'"action": "{a}"' in SYSTEM_PROMPT for a in ACTIONS)
     assert "valid_from <= as_of < valid_to" in SYSTEM_PROMPT and "Cypher" not in SYSTEM_PROMPT
+
+
+def test_chat_folds_notes_into_next_user_turn_and_sums_usage():
+    from src.llm import ChatLLM
+
+    class Fake(ChatLLM):
+        def _send(self, messages):
+            self.last = [dict(m) for m in messages]
+            return '{"action":"abstain","reason":"x"}', {"prompt_tokens": 5, "completion_tokens": 1}
+
+    llm = Fake("m")
+    llm.next_move({"turn": 1})
+    llm.tell("Refused: bad edge.")
+    llm.next_move({"turn": 2})
+    roles = [m["role"] for m in llm.last]
+    assert roles == ["user", "assistant", "user"]
+    assert llm.last[-1]["content"].startswith("Refused: bad edge.\n{")
+    assert llm.usage == {"input": 10, "output": 2}
