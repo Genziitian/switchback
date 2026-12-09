@@ -82,3 +82,14 @@ def test_signed_not_closed_deal_never_verifies(store):
     r = run_agent(store, llm, "Did Disney own 21CF?", "ent_21cf", "2018-06-01", "is_owned_by", target="ent_disney")
     assert r["verdict"] == "NO_QUALIFYING_PATH" and "intended" in r["refusals"][0]
     assert llm.seen[0]["edges"][0]["status"] == "intended"     # the model saw the label and still fell for it
+
+
+def test_cli_agent_runs_with_a_scripted_model(monkeypatch, tmp_path, capsys):
+    from src import cli
+    llm = ScriptedLLM([mv("step", edge_id="own_0017", reason="up"), mv("conclude", answer_entity_id="ent_turner")])
+    llm.model, llm.calls, llm.usage = "scripted", [], {"input": 0, "output": 0}
+    monkeypatch.setattr(cli.llm_mod, "from_env", lambda: llm)
+    log = tmp_path / "run.json"
+    assert cli.main(["agent", "ent_cnn", "2020-06-01", "--owner", "ent_turner", "--brief", "--log", str(log)]) == 0
+    assert "VERIFIED" in capsys.readouterr().out
+    assert json.loads(log.read_text())["result"]["answer"] == "ent_turner"

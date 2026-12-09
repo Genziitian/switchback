@@ -6,6 +6,7 @@
   python -m src.cli ask ent_fx 2019-03-20              who owned it (ultimate owner) + filings
   python -m src.cli ask ent_fox_news 2019-03-20 --owner ent_disney
   python -m src.cli walk ent_cnn 2020-06-01            walk it yourself, one legal move at a time
+  python -m src.cli agent ent_cnn 2020-06-01           the model walks (needs a key, see README)
 """
 from __future__ import annotations
 
@@ -14,6 +15,8 @@ import json
 import sys
 import textwrap
 
+from src import llm as llm_mod
+from src.agent import run_agent
 from src.relate_client import open_store
 from src.scenarios import load_scenarios, run_walk
 from src.seed_model import STORE_PATH
@@ -129,6 +132,28 @@ def cmd_walk(store, args) -> int:
             return 0
 
 
+def cmd_agent(store, args) -> int:
+    llm_mod.load_dotenv()
+    model = llm_mod.from_env()
+    name = Walker(store, args.date).here(args.id)["name"]
+    qtype = "is_owned_by" if args.owner else "ultimate_owner"
+    question = f"Was {name} owned by {args.owner} on {args.date}?" if args.owner else f"Who ultimately owned {name} on {args.date}?"
+    print(c(f"{question}  [{type(model).__name__} {model.model}]", "1"))
+    r = run_agent(store, model, question, args.id, args.date, qtype, args.owner, args.budget)
+    for t in r["turns"]:
+        m = t.get("move") or {"action": "invalid", "reason": t.get("invalid")}
+        print(f"  @ {t['node']}: {m['action']} {m.get('edge_id') or m.get('answer_entity_id') or ''}  {c(m.get('reason') or '', '90')}")
+    print(banner(r["verdict"]), "—", r["answer"] or r["reason"])
+    if r["refusals"]:
+        print(c("  verifier refused: " + "; ".join(r["refusals"]), "33"))
+    print_trail(Walker(store, args.date), r["trail"], show_evidence=not args.brief)
+    print(c(f"  tokens in/out {model.usage['input']}/{model.usage['output']}, {len(model.calls)} model calls", "90"))
+    if args.log:
+        with open(args.log, "w", encoding="utf-8") as f:
+            json.dump({"question": question, "model": model.model, "result": r, "calls": model.calls}, f, indent=1, default=str)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m src.cli", description="Switchback: who owned this outlet on this date?")
     p.add_argument("--store", default=str(STORE_PATH))
@@ -136,14 +161,16 @@ def main(argv=None) -> int:
     sub.add_parser("check")
     f = sub.add_parser("find"); f.add_argument("text")
     e = sub.add_parser("edges"); e.add_argument("id"); e.add_argument("date")
-    for name in ("ask", "walk"):
+    for name in ("ask", "walk", "agent"):
         a = sub.add_parser(name); a.add_argument("id"); a.add_argument("date")
         a.add_argument("--owner", help="ask 'was it owned by OWNER?' instead of 'who owned it?'")
         a.add_argument("--budget", type=int, default=10)
         a.add_argument("--brief", action="store_true")
+        if name == "agent":
+            a.add_argument("--log", help="write the full run (moves, statements, tokens) as JSON")
     args = p.parse_args(argv)
     with open_store(args.store, read_only=True) as store:
-        return {"check": cmd_check, "find": cmd_find, "edges": cmd_edges, "ask": cmd_ask, "walk": cmd_walk}[args.cmd](store, args)
+        return {"check": cmd_check, "find": cmd_find, "edges": cmd_edges, "ask": cmd_ask, "walk": cmd_walk, "agent": cmd_agent}[args.cmd](store, args)
 
 
 if __name__ == "__main__":
