@@ -52,10 +52,10 @@ curl -sSfL https://relatedb.ai/install.sh | bash                      # Relate C
 | `verify_walk` | Replays a list of edge ids and runs the verifier: `VERIFIED` with per-hop evidence, or `REFUSED` with the reason. |
 | `evidence` | The verbatim SEC passage behind an edge. |
 
-The client picks the moves; the verifier decides the answer. Claude Code: `claude mcp add switchback -- /path/to/switchback/.venv/bin/python -m src.mcp_server` (run it from the repo folder). Claude Desktop, in `claude_desktop_config.json`:
+The client picks the moves; the verifier decides the answer. Claude Code: `claude mcp add switchback -- /path/to/switchback/.venv/bin/python /path/to/switchback/src/mcp_server.py`. Claude Desktop, in `claude_desktop_config.json`:
 
 ```json
-{"mcpServers": {"switchback": {"command": "/path/to/switchback/.venv/bin/python", "args": ["-m", "src.mcp_server"], "cwd": "/path/to/switchback"}}}
+{"mcpServers": {"switchback": {"command": "/path/to/switchback/.venv/bin/python", "args": ["/path/to/switchback/src/mcp_server.py"]}}}
 ```
 
 ## Bring your own key

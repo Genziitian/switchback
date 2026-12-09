@@ -5,12 +5,17 @@ same rules as the browser and the agent: it only sees legal, date-valid moves, a
 verifier, not the client, decides the verdict. The store is opened read-only.
 
   python -m src.mcp_server            # speaks MCP on stdin/stdout
+  python /path/to/repo/src/mcp_server.py   # same, from any working directory
 """
 from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 from typing import Any, Callable
+
+if __package__ in (None, ""):          # run as a script path: make `src` importable from any cwd
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.relate_client import open_store
 from src.seed_model import STORE_PATH
