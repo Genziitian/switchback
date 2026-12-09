@@ -225,6 +225,8 @@ Not done / waiting:
 3. Phase 4: `src/llm.py` (OpenAI first, Anthropic adapter; JSON replies), `src/agent.py` on top of `Walker` + `verify` (same verdict rules as `scenarios.run_walk`), baselines, 30 frozen questions (tag `bench-frozen`), `bench/run_eval.py`. Needs the owner's OpenAI key and model choice before any paid run.
 4. Phase 5 (core done 9 Dec): remaining polish only. Agent replay tab is an honest placeholder until Phase 4 records runs (`bench/` results → replay arena, results table). Optional: QR code to the live link, mobile pass.
 
+Commit style (owner, 9 Dec): aim for 100+ commits before submission, but every commit is a real unit of work (one feature/fix/test/doc), pushed to `main` as it lands. No filler.
+
 Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.venv/bin/python`; `cd web && npm ci` once. Rebuild the store with `.venv/bin/python -m src.build_graph` (never edit the `.rl`). The scratch generator used to write the first seed is not in the repo: edit `data/corpus_seed.json` directly from now on.
 
 ## 10. How to resume (for any agent)
