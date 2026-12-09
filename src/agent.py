@@ -5,7 +5,7 @@ The model never sees Cypher and never writes it. Each turn it gets a JSON state
 """
 from __future__ import annotations
 
-from src.llm import parse_move
+from src.llm import InvalidReply, parse_move
 from src.verify import NO_QUALIFYING_PATH, SEARCH_INCOMPLETE, VERIFIED, no_path_wording
 from src.walker import DEFAULT_BUDGET, BudgetExhausted, IllegalMove, Walker
 
@@ -37,7 +37,7 @@ def run_agent(store, llm, question: str, start: str, as_of: str, qtype: str,
     w = Walker(store, as_of, budget)
     turns: list[dict] = []
     refusals: list[str] = []
-    node = start
+    node, bad_replies = start, 0
 
     def result(verdict, answer=None, reason=""):
         return {"verdict": verdict, "answer": answer, "reason": reason, "refusals": refusals,
@@ -49,7 +49,19 @@ def run_agent(store, llm, question: str, start: str, as_of: str, qtype: str,
             return result(NO_QUALIFYING_PATH, reason=f"{here['name']} has no edges on {as_of}. " + no_path_wording(as_of))
         while True:
             state = model_state(question, as_of, w.here(node), w.edges(node), w.trail, budget - w.hops)
-            move = parse_move(llm.next_move(state))
+            try:
+                move = parse_move(llm.next_move(state))
+                bad_replies = 0
+            except InvalidReply as e:                       # costs a hop; retried once
+                if w.hops >= budget:
+                    raise BudgetExhausted(f"hop budget of {budget} reached") from e
+                w.hops += 1
+                bad_replies += 1
+                turns.append({"node": node, "invalid": str(e)})
+                if bad_replies > 1:
+                    return result(SEARCH_INCOMPLETE, reason=f"two invalid replies in a row: {e}")
+                llm.tell(f"Invalid reply: {e}. Reply with exactly one JSON move.")
+                continue
             turns.append({"node": node, "move": move})
             if move["action"] == "step":
                 try:

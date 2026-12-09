@@ -56,3 +56,16 @@ def test_invented_edge_is_refused_costs_a_hop_and_walk_goes_on(store):
     r = run_agent(store, llm, "Who owned CNN?", "ent_cnn", "2020-06-01", "ultimate_owner")
     assert r["verdict"] == "VERIFIED" and r["hops"] == 4
     assert "not a legal move" in llm.told[0]
+
+
+def test_one_invalid_reply_is_retried_and_costs_a_hop(store):
+    llm = ScriptedLLM(["sure! CNN is owned by AT&T", mv("step", edge_id="own_0017", reason="up"),
+                       mv("conclude", answer_entity_id="ent_turner")])
+    r = run_agent(store, llm, "Who directly owned CNN?", "ent_cnn", "2020-06-01", "direct_owner")
+    assert r["verdict"] == "VERIFIED" and r["hops"] == 2 and "Invalid reply" in llm.told[0]
+
+
+def test_two_invalid_replies_in_a_row_stop_the_search(store):
+    llm = ScriptedLLM(["nope", "{}"])
+    r = run_agent(store, llm, "Who owned CNN?", "ent_cnn", "2020-06-01", "ultimate_owner")
+    assert r["verdict"] == "SEARCH_INCOMPLETE" and r["hops"] == 2
