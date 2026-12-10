@@ -229,6 +229,8 @@ Not done / waiting:
 - Clusters 3 (Viacom/CBS/Paramount) and 4 (Comcast/NBCU/Sky/Hulu) not started. Hulu stake facts already seen: 21CF ~33% (FY2013 10-K); Disney 60% after 2019-03-20 and 67% in May 2019 (Disney FY2019 10-K, acc 0001744489-19-000225).
 
 ## 9. Next steps (in order)
+**10 Dec: the priority order is now `docs/WINNING_PLAN.md`** (private, on the Mac). It comes from reading past Neo4j winners and the official judging line: six equal criteria — creativity, usefulness, completeness, clarity, connected context, AI/agentic use. Summary: P0 = real model runs + results table, Agent replay arena (real run vs text-to-Cypher on a trap), judge-first README + JUDGES.md. P1 = "who owns CNN today" (Skydance 2025/2026, only with SEC accessions, 3 h box), MCP-in-Claude capture, video, Relate agent-feedback. Weakest today: AI (no runs yet) and clarity (README still WIP).
+
 1. ✅ Repo + topics + Pages done. Pushing to `main` redeploys Pages automatically. Actions warns that checkout/setup-node v4 run on Node 24 (harmless; bump if a v5 is confirmed).
 2. Clusters 3–4 + Hulu (jv_minority/majority shares) + Comcast-as-Sky/21CF-bidder trap, only if verifiable (same EDGAR workflow via the browser: `efts.sec.gov/LATEST/search-index?q=...&forms=8-K&dateRange=custom&startdt=..&enddt=..`; add dates to NOTES_DATES first; add scenarios). Corpus freezes Thu 14:00 IST.
 3. Phase 4 remaining: once the key has credits, `python -m bench.run_eval --limit 3` (smoke), then `python -m bench.run_eval` (full, ~0.75M tokens ≈ under $1 on gpt-4.1-mini), commit `bench/runs/` + `bench/results.md`, then feed a recorded walker run into the browser Agent replay tab.
@@ -261,3 +263,4 @@ Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.v
 - **2026-12-09 ~17:30 IST** — Claude: Phase 4 agent core in 15 small commits: agent state + loop, refusals told back, invalid-reply retry, turn cap, system prompt, chat base, OpenAI + Anthropic adapters, env/.env setup, CLI `agent`. 108 Python tests green.
 - **2026-12-09 ~18:00 IST** — Claude: benchmark built in small commits (30 questions frozen + tagged, scorer, two baselines, run_eval, clear no-credit error). Live run blocked: OpenAI key has no credits. 151 Python tests green.
 - **2026-12-09 ~23:55 IST** — Claude: key present but OpenAI still reports no credits (smoke run refused). Fixed run_eval silently ignoring unknown system names. Added `src/mcp_server.py` (stdlib MCP over stdio: find_entity, legal_moves, verify_walk, evidence; read-only) + 10 tests + README section. Web: phone layout, keyboard shortcuts overlay.
+- **2026-12-10** — Claude: researched past Neo4j hackathon winners + Relate judging; wrote docs/WINNING_PLAN.md (score now vs after, P0/P1/P2, video script, schedule).
