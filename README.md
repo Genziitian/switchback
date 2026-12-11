@@ -5,7 +5,7 @@
 <p align="center">
 <a href="https://relatedb.ai"><img src="https://img.shields.io/badge/Relate-1.6.0_·_CLI_·_Python_·_WASM-6d4aff" alt="Relate 1.6.0"></a>
 <a href="#run-the-agent-and-the-benchmark"><img src="https://img.shields.io/badge/model-Claude_Haiku_5.5-d97706" alt="Model: Claude Haiku 5.5"></a>
-<a href="#repository-map"><img src="https://img.shields.io/badge/tests-167_Python_·_38_web-16a34a" alt="Tests"></a>
+<a href="#repository-map"><img src="https://img.shields.io/badge/tests-186_Python_·_38_web-16a34a" alt="Tests"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-71717a" alt="License: MIT"></a>
 </p>
 
@@ -30,11 +30,11 @@
 ## In 30 seconds
 | Criterion | What Switchback does | See it |
 |---|---|---|
-| **Connected context** | Ownership is a path over dated `OWNED_BY` edges in a committed, read-only Relate file. The same statements run in the CLI, Python and the browser (WASM). | [How it uses Relate](#how-it-uses-relate) |
-| **AI and agents** | Claude walks the graph one legal move at a time; plain code, not the model, gives the verdict. Measured against text-to-Cypher and retrieval on the same model. | [Results](#results-the-same-model-three-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
-| **Usefulness** | Answers a question newsrooms get wrong, *who owned this outlet on that day?*, with the SEC filing behind each hop. | [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) |
+| **Connected context** | Ownership is a path over dated `OWNED_BY` edges in a committed, read-only Relate file of **1,093 nodes and 2,056 relationships**, including 1,042 subsidiaries from two SEC Exhibit 21 filings. The same statements run in the CLI, Python and the browser (WASM). | [How it uses Relate](#how-it-uses-relate) |
+| **AI and agents** | Claude reads plain-English questions (39/39 over 3 repeats), walks the graph one legal move at a time, and works through MCP tools. Plain code, not the model, gives the verdict. Measured against three baselines on the same model. | [Results](#results-the-same-model-three-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
+| **Usefulness** | Answers a question newsrooms get wrong, *who owned this outlet on that day?*, with the SEC filing behind each hop, and *who owns CNN today?* from the latest reviewed filing (Skydance, Nov 2026). | [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [SEC filings](https://genziitian.github.io/switchback/#/filings) |
 | **Creativity** | Turns text-to-Cypher around: the model never writes a query. A live tamper test shows the verifier refusing an edited filing. | [Tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
-| **Completeness** | Browser app, CLI, MCP server, agent, frozen benchmark. 167 Python and 38 web tests; one `./verify.sh`. | [Try it](#try-it) |
+| **Completeness** | Browser app, CLI, MCP server, agent, frozen benchmark, an EDGAR exhibit importer and a source audit. 186 Python and 38 web tests; one `./verify.sh`. | [Try it](#try-it) |
 | **Clarity** | Judge paths of 1, 5 and 15 minutes, diagrams, and honest limits. | [JUDGES.md](JUDGES.md) |
 
 ## What it is, and what it isn't
