@@ -29,9 +29,14 @@ let counter = 0;
 let currentName = 'statement';
 export const named = <T,>(name: string, f: () => Promise<T>) => { currentName = name; return f(); };
 
-export async function init(): Promise<{ hydrateMs: number; statements: number; version: string }> {
-  const script = await (await fetch(`${import.meta.env.BASE_URL}seed.cypher`)).text();
-  return call({ kind: 'init', script });
+// Hydrate once: the landing page starts Relate, and the app reuses the same in-memory store.
+let booting: Promise<{ hydrateMs: number; statements: number; version: string }> | null = null;
+export function init(): Promise<{ hydrateMs: number; statements: number; version: string }> {
+  booting ??= (async () => {
+    const script = await (await fetch(`${import.meta.env.BASE_URL}seed.cypher`)).text();
+    return call({ kind: 'init', script });
+  })();
+  return booting;
 }
 
 export const engine: Engine = {
