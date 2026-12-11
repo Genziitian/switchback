@@ -6,6 +6,7 @@ The model never sees Cypher and never writes it. Each turn it gets a JSON state
 from __future__ import annotations
 
 from src.llm import InvalidReply, parse_move
+from src.scenarios import run_walk
 from src.verify import NO_QUALIFYING_PATH, SEARCH_INCOMPLETE, VERIFIED, no_path_wording
 from src.walker import DEFAULT_BUDGET, BudgetExhausted, IllegalMove, Walker
 
@@ -77,6 +78,13 @@ def run_agent(store, llm, question: str, start: str, as_of: str, qtype: str,
                 refusals.append(check.reason)
                 llm.tell(f"Refused: {check.reason}. Keep walking or abstain.")
             else:
-                return result(NO_QUALIFYING_PATH, reason=f"model abstained: {move['reason']}. " + no_path_wording(as_of))
+                # A model giving up is not evidence of absence. Only the engine's own exhaustive
+                # search may report a negative; otherwise the honest verdict is SEARCH_INCOMPLETE.
+                engine = run_walk(store, start, as_of, qtype, target, budget=max(budget, 10))
+                if engine["verdict"] == NO_QUALIFYING_PATH:
+                    return result(NO_QUALIFYING_PATH, reason=f"model abstained ({move['reason']}); the engine's "
+                                  f"exhaustive search confirms it. " + no_path_wording(as_of))
+                return result(SEARCH_INCOMPLETE, reason=f"model abstained ({move['reason']}), but the engine did "
+                              "not confirm a negative, so this is not reported as one.")
     except BudgetExhausted as e:
         return result(SEARCH_INCOMPLETE, reason=str(e))

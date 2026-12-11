@@ -38,7 +38,7 @@ def test_good_walk_is_verified(store):
 def test_early_conclusion_is_refused_and_model_is_told(store):
     llm = ScriptedLLM([mv("step", edge_id="own_0017", reason="up"), mv("conclude", answer_entity_id="ent_turner")])
     r = run_agent(store, llm, "Who owned CNN?", "ent_cnn", "2020-06-01", "ultimate_owner")
-    assert r["verdict"] == "NO_QUALIFYING_PATH" and "chain stops early" in r["refusals"][0]
+    assert r["verdict"] == "SEARCH_INCOMPLETE" and "chain stops early" in r["refusals"][0]
     assert llm.told and "Refused" in llm.told[0]
 
 
@@ -93,3 +93,14 @@ def test_cli_agent_runs_with_a_scripted_model(monkeypatch, tmp_path, capsys):
     assert cli.main(["agent", "ent_cnn", "2020-06-01", "--owner", "ent_turner", "--brief", "--log", str(log)]) == 0
     assert "VERIFIED" in capsys.readouterr().out
     assert json.loads(log.read_text())["result"]["answer"] == "ent_turner"
+
+
+def test_giving_up_on_a_real_path_is_never_a_negative(store):
+    r = run_agent(store, ScriptedLLM([mv("abstain", reason="unsure")]), "Who owned CNN?", "ent_cnn", "2020-06-01", "ultimate_owner")
+    assert r["verdict"] == "SEARCH_INCOMPLETE" and r["answer"] is None
+
+
+def test_abstaining_when_no_path_exists_is_confirmed_by_the_engine(store):
+    r = run_agent(store, ScriptedLLM([mv("abstain", reason="no path")]), "Did Disney own Fox News?", "ent_fox_news",
+                  "2020-01-01", "is_owned_by", target="ent_disney")
+    assert r["verdict"] == "NO_QUALIFYING_PATH" and "confirms" in r["reason"]
