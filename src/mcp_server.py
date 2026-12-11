@@ -19,7 +19,7 @@ if __package__ in (None, ""):          # run as a script path: make `src` import
 
 from src.relate_client import open_store
 from src.seed_model import STORE_PATH
-from src.walker import BudgetExhausted, IllegalMove, Walker
+from src.walker import BudgetExhausted, IllegalMove, Walker, Q
 
 PROTOCOL_VERSION = "2025-06-18"
 SERVER_INFO = {"name": "switchback", "version": "0.1.0"}
@@ -34,6 +34,10 @@ def _tool(name: str, description: str, props: dict, required: list[str]) -> dict
 
 
 TOOLS = [
+    _tool("latest_disclosure", "Latest reviewed portfolio filing for an entity, with its filing date and SEC source.",
+          {"entity_id": {"type": "string"}}, ["entity_id"]),
+    _tool("filing_group", "Look up a legal name and year-end reporting date in Exhibit 21. Returns the reporting group and source.",
+          {"legal_name": {"type": "string"}, "period": DATE}, ["legal_name", "period"]),
     _tool("find_entity", "Search companies and outlets by name or alias. Returns candidate entity ids; "
           "if ambiguous, ask the user which one they mean.", {"text": {"type": "string"}}, ["text"]),
     _tool("legal_moves", "The ownership edges you may walk from an entity on a date (both directions). "
@@ -54,6 +58,12 @@ class Server:
         self.store = store or open_store(str(STORE_PATH), read_only=True)
 
     # ---- tools ---------------------------------------------------------------
+    def latest_disclosure(self, entity_id: str) -> dict:
+        return {"records": self.store.run(Q["latest_report"], {"id": entity_id}).rows}
+
+    def filing_group(self, legal_name: str, period: str) -> dict:
+        return {"records": self.store.run(Q["disclosed_group"], {"q": legal_name, "as_of": period}).rows}
+
     def find_entity(self, text: str) -> dict:
         r = Walker(self.store, "2020-01-01").find(text)
         return {"ambiguous": r["ambiguous"],
