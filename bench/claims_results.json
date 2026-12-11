@@ -1,0 +1,42 @@
+[
+ {
+  "model": "claude-haiku-5-5",
+  "system": "model_alone",
+  "claims": 50,
+  "correct": 48,
+  "wrong_verdicts": 1,
+  "true_claims_confirmed": "23/25",
+  "false_claims_caught": "25/25",
+  "tokens_per_paragraph": 575
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "system": "switchback",
+  "claims": 50,
+  "correct": 49,
+  "wrong_verdicts": 0,
+  "true_claims_confirmed": "25/25",
+  "false_claims_caught": "24/25",
+  "tokens_per_paragraph": 401
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "system": "model_alone",
+  "claims": 100,
+  "correct": 88,
+  "wrong_verdicts": 11,
+  "true_claims_confirmed": "40/50",
+  "false_claims_caught": "48/50",
+  "tokens_per_paragraph": 162
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "system": "switchback",
+  "claims": 100,
+  "correct": 100,
+  "wrong_verdicts": 0,
+  "true_claims_confirmed": "50/50",
+  "false_claims_caught": "50/50",
+  "tokens_per_paragraph": 225
+ }
+]

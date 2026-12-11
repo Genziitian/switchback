@@ -66,9 +66,11 @@ def write(case: dict) -> str:
 
 
 def match(planted: dict, found: list[dict]) -> dict | None:
+    """The planted pair, in either order: a reply may list the owner as the subject."""
     for f in found:
-        if (f.get("subject") or "").lower() == planted["brand"].lower() or same_group(f.get("subject"), planted["brand"]):
-            if same_group(f.get("owner"), planted["owner"]):
+        a, b = f.get("subject"), f.get("owner")
+        for subject, owner in ((a, b), (b, a)):
+            if same_group(subject, planted["brand"]) and same_group(owner, planted["owner"]):
                 return f
     return None
 
@@ -134,9 +136,14 @@ def run(system: str, repeat: int) -> None:
 
 
 def summary() -> None:
+    """Rescored from the logged replies every time, so a scoring fix applies to every run."""
+    data = {c["id"]: c for c in map(json.loads, CASES.read_text().splitlines())}
     out = {}
     for path in sorted(RUNS.glob("*.jsonl")):
         rows = [json.loads(l) for l in path.read_text().splitlines()]
+        for r in rows:
+            r["score"] = score(data[r["id"]], r["found"])
+        path.write_text("".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in rows))
         k = (rows[0]["model"], rows[0]["system"])
         t = out.setdefault(k, {"claims": 0, "correct": 0, "wrong": 0, "true_ok": 0, "false_ok": 0, "n_true": 0,
                                "n_false": 0, "tokens": 0, "paragraphs": 0})
