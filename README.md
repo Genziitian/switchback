@@ -103,7 +103,7 @@ Ownership is a **path over dated relationships**, and the answer lives in the pa
 | Did AT&T own Time Warner in 2017? | **No**: signed Oct 2016, closed 14 Jun 2018 | The October 2016 merger agreement already describes the deal. Only the edge's `intended` status and its dates say it hadn't closed. |
 | Who owned CNN on 1 Jun 2023? | **Warner Bros. Discovery** | One day, 8 Apr 2022, ends three edges and starts a new one. |
 
-The same facts as a timeline. Every bar is one dated `OWNED_BY` edge backed by a filing, and the answer depends on the day you ask:
+The same facts as a timeline. Each bar is the owner at the top of the chain, followed through dated `OWNED_BY` edges that each cite a filing. The answer depends on the day you ask:
 
 ```mermaid
 gantt
