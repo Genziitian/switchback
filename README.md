@@ -5,7 +5,7 @@
 <p align="center">
 <a href="https://relatedb.ai"><img src="https://img.shields.io/badge/Relate-1.6.0_·_CLI_·_Python_·_WASM-6d4aff" alt="Relate 1.6.0"></a>
 <a href="#run-the-agent-and-the-benchmark"><img src="https://img.shields.io/badge/models-Claude_Haiku_5.5_·_GPT--5.4_mini-d97706" alt="Models: Claude Haiku 5.5 and GPT-5.4 mini"></a>
-<a href="#repository-map"><img src="https://img.shields.io/badge/tests-268_Python_·_38_web-16a34a" alt="Tests"></a>
+<a href="#repository-map"><img src="https://img.shields.io/badge/tests-346_Python_·_55_web-16a34a" alt="Tests"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-71717a" alt="License: MIT"></a>
 </p>
 
@@ -20,7 +20,7 @@
 <a href="JUDGES.md"><img src="https://img.shields.io/badge/For%20judges-1%20%C2%B7%205%20%C2%B7%2015%20min-6d4aff?style=for-the-badge&labelColor=4c1d95" height="38" alt="For judges: 1, 5 or 15 minutes"></a>
 <br>
 <a href="https://genziitian.github.io/switchback/#/replay"><img src="https://img.shields.io/badge/Watch%20Claude%20walk-agent%20replay-d97706?style=for-the-badge&logo=claude&logoColor=white&labelColor=92400e" height="28" alt="Watch Claude walk: agent replay"></a>
-<a href="#results-at-scale-5183-companies-two-model-families"><img src="https://img.shields.io/badge/Benchmark-528%2F528%20%C2%B7%200%20false%20owners-0e7490?style=for-the-badge&labelColor=164e63" height="28" alt="Benchmark: 528/528, 0 false owners"></a>
+<a href="#results-at-scale-5183-companies-two-model-families"><img src="https://img.shields.io/badge/Benchmark-964%20answers%20%C2%B7%200%20false%20owners-0e7490?style=for-the-badge&labelColor=164e63" height="28" alt="Benchmark: 964 answers, 0 false owners"></a>
 <a href="#use-it-from-claude-mcp"><img src="https://img.shields.io/badge/Use%20it%20from%20Claude-MCP-52525b?style=for-the-badge&logo=anthropic&logoColor=white&labelColor=27272a" height="28" alt="Use it from Claude over MCP"></a>
 </p>
 <p align="center"><sub>Relate runs inside your browser tab (WebAssembly): nothing to install, no key, no login.</sub></p>
@@ -31,10 +31,10 @@
 | Criterion | What Switchback does | See it |
 |---|---|---|
 | **Connected context** | One committed, read-only Relate file of **5,310 nodes and 15,496 relationships** in two layers: hand-checked, dated `OWNED_BY` paths, and **5,183 companies** from **58 SEC Exhibit 21 filings by 20 media groups** (2015–2026), joined by a bridge. 1,125 of those companies changed groups, and Relate finds them in one query. The same statements run in the CLI, Python and the browser (WASM). | [How it uses Relate](#how-it-uses-relate) |
-| **AI and agents** | The model reads the question (or a whole draft), walks the graph one legal move at a time, and works through 8 MCP tools. Plain code, not the model, gives the verdict. **528/528 on 176 generated questions across two model families, with 0 false owners**; the same models on their own made up owners for invented companies. | [Results](#results-the-same-model-four-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
-| **Usefulness** | Answers *who owned this company on that day?* for any of 5,183 SEC-listed media companies, with the filing behind each answer, and **checks a draft's ownership claims** before it publishes. Also answers *who owns CNN today?* (Skydance, Nov 2026). | [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN) · [Check a draft](#check-a-draft-before-it-publishes) |
+| **AI and agents** | The model reads the question (or a whole draft), walks the graph one legal move at a time, and works through 8 MCP tools. Plain code, not the model, gives the verdict. **0 false owners in 964 answers on two model families**: 704/704 on generated questions, 257/260 on held-out brand questions in newsroom wording (all 3 misses are refusals), and 149/150 on planted claims in drafts. The same models on their own named wrong owners 2–17% of the time. | [Results](#results-the-same-model-four-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
+| **Usefulness** | Answers *who owned this company on that day?* for any of 5,183 SEC-listed media companies, with the filing behind each answer. It takes the names editors use (*CNN*, *ESPN*, *the New York Post*: 48 reviewed brands) and **checks a claim or a whole draft** before it publishes. | [Check a claim](https://genziitian.github.io/switchback/#/check) · [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN) |
 | **Creativity** | Turns text-to-Cypher around: the model never writes a query. A live tamper test shows the verifier refusing an edited filing. | [Tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
-| **Completeness** | Browser app with a company explorer, CLI, claim checker, MCP server, agent, two frozen benchmarks, an EDGAR importer (58 filings, SHA-256 checked) and a source audit. 268 Python and 38 web tests; one `./verify.sh`. | [Try it](#try-it) |
+| **Completeness** | Browser app with a company explorer, CLI, claim checker, MCP server, agent, three frozen benchmarks and a draft-check evaluation, an EDGAR importer (58 filings, SHA-256 checked) and a source audit. 346 Python and 55 web tests; one `./verify.sh`. | [Try it](#try-it) |
 | **Clarity** | Judge paths of 1, 5 and 15 minutes, diagrams, and honest limits. | [JUDGES.md](JUDGES.md) |
 
 ## What it is, and what it isn't
@@ -80,22 +80,19 @@ When the evidence isn't there, Switchback says so, and says how sure it is:
 | ⏸ `SEARCH_INCOMPLETE` | The walk stopped early (budget, timeout, or the model gave up). Never reported as a negative. |
 
 ## Results at scale: 5,183 companies, two model families
-176 questions generated by code from the Exhibit 21 layer ([`bench/gen_v2.py`](bench/gen_v2.py), fixed seed), frozen at git tag `bench-v2-frozen` before any model run. They ask who owned a company on a date, whether a group owned it (true and false claims), who owned a company that **changed groups**, and who owns **companies that don't exist**. Every reply is logged in [`bench/v2_runs/`](bench/v2_runs/).
+Three frozen question sets, generated by code with truth decided by code, two model families, and every reply logged. **Across 964 answers, Switchback asserted no false owner.** Each owner it names comes with an accession number and a hash.
 
-| Model | System | Accuracy (95% CI) | False owners | Cites the right filing | Tokens / q |
-|---|---|---|---|---|---|
-| GPT-5.4 mini | **Switchback** | **352/352** [98.9–100%] | **0** | **100%** | 259 |
-| GPT-5.4 mini | Text-to-Cypher | 92.9% [89.7–95.1] | 0 | 100% | 373 |
-| GPT-5.4 mini | Model alone | 65.3% [60.2–70.1] | 16.8% | none | 126 |
-| Claude Haiku 5.5 | **Switchback** | **176/176** [97.9–100%] | **0** | **100%** | 423 |
-| Claude Haiku 5.5 | Text-to-Cypher | 98.9% [96.0–99.7] | 1 | 92.4% | 1,227 |
-| Claude Haiku 5.5 | Model alone | 63.1% [55.7–69.8] | 5.1% | none | 420 |
+| Set | What it asks | Switchback | Text-to-Cypher | Model alone |
+|---|---|---|---|---|
+| [**v2**](bench/v2_results.md): 176 legal names from Exhibit 21, frozen `bench-v2-frozen` | owner on a date, true and false claims, companies that **changed groups**, **invented** companies | GPT **528/528** (3 repeats) · Claude **176/176** · **0 false owners** | 92.9% · 98.9%, 1 false owner | 65.3% · 63.6%, **16.8% · 4.5% false owners** |
+| [**v3, held out**](bench/v3_results.md): 130 brands and outlets, reworded by a model, frozen `bench-v3-frozen` | *"Hey, who owned CNN back on March 18, 2018?"* | GPT **129/130** · Claude **128/130** · **0 false owners**; the 3 misses are refusals | 33.1% · 91.5% (5,608 tokens/q) | 88.5% · 96.9%, **9.2% · 2.3% false owners** |
+| [**Drafts**](bench/v3_results.md#checking-drafts): 25 paragraphs, 50 planted claims, frozen `bench-claims-frozen` | is each ownership claim in the paragraph true? | GPT **100/100** (2 repeats) · Claude **49/50** · **0 wrong verdicts** | — | 88/100 · 48/50, **11 · 1 wrong verdicts** |
 
-- **Text-to-Cypher's errors depend on the model, and you can't tell which ones you'll get.** GPT-5.4 mini wrote 25 queries with a relationship backwards, got no rows, and called true claims false. Claude Haiku got the edges right but fell into the time trap: asked who owned *New Line Theatricals, Inc.* in November 2024, it took each group's latest list, found Time Warner's last one from 2017, and answered **Time Warner** with a real accession number. Switchback answers **Warner Bros. Discovery**, because it checks whether a group filed a later list without the company.
-- **On their own, both models make up owners.** *Copper Ridge Networks, Inc.* doesn't exist; GPT-5.4 mini said Cisco owned it. Switchback says the name isn't in any filing it holds.
-- **The benchmark found two Switchback bugs, and we kept the run.** The first OpenAI run scored 341/352. All 11 misses were refusals (no false owners): names with parentheses crashed full-text search, and *"on 3 July 2024"* wasn't parsed as a date. Both are fixed and tested, and the pre-fix logs are in [`bench/v2_runs/before-fix/`](bench/v2_runs/before-fix/).
+- **On famous brands, a model alone is often right, and that is the problem.** Claude Haiku scored 96.9% on v3 with no tools, but it still said *FedEx* owned TNT in 2018 and *Liberty Media* owned SiriusXM after the split-off, and it can't show a filing for any answer. GPT-5.4 mini named owners for companies that don't exist (*Northfield Pictures → Disney*) and gave Disney FX a year before the deal closed.
+- **Text-to-Cypher's errors depend on the model.** On v2, GPT-5.4 mini wrote relationships backwards and called 25 true claims false. Claude Haiku fell into the time trap: asked who owned *New Line Theatricals, Inc.* in November 2024, it found Time Warner's last list from 2017 and answered **Time Warner** with a real accession number. On v3 brands, GPT's queries matched "CNN" literally and found nothing (33%).
+- **Both held-out sets found Switchback bugs, and we kept the runs.** On v2: names with parentheses and *"on 3 July 2024"* (341/352 before the fix). On v3: *"Feb. 2, 2024"* and *"the New York Post"* (127/130 and 126/130 before). Every miss was a refusal. We allowed one disclosed fix round on v3, so *"Back on December 27, 2025"* still gets `CLARIFY`. The pre-fix logs are in `before-fix/`.
 
-Full tables by question family, the exact misses and the scoring notes: [`bench/v2_results.md`](bench/v2_results.md).
+Full tables by question family, the exact misses and the scoring notes are in [`bench/v2_results.md`](bench/v2_results.md) and [`bench/v3_results.md`](bench/v3_results.md).
 
 ## Results: the same model, four ways
 The first benchmark is hand-written and walks the verified ownership layer hop by hop. 30 questions frozen at git tag `bench-frozen` **before** any model run · same model (Claude Haiku 5.5) · same scorer ([`bench/score.py`](bench/score.py)) · every reply logged in [`bench/runs/`](bench/runs/).
@@ -363,7 +360,7 @@ Claude Code: `claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_se
 | `src/filings.py`, `src/audit_sources.py`, [`data/source_audit.json`](data/source_audit.json) | Exhibit 21 loader and checker; the audit of every excerpt against sec.gov |
 | `bench/` | Four frozen sets: v1 hand-written, [v2](bench/v2_results.md) generated, [v3](bench/v3_results.md) held out (brands, newsroom wording), and the [draft-checker eval](bench/v3_results.md#checking-drafts). Baselines, scorers, every run, replay export, newsroom and MCP trials |
 | `web/` | The browser workbench (Vite + React + `@relate/relate-wasm`) |
-| `tests/` | 268 Python tests; `web/src/**/*.test.ts`: 38 more, including native/WASM parity |
+| `tests/` | 346 Python tests; `web/src/**/*.test.ts`: 55 more, including native/WASM parity |
 
 ## Honest limits
 - **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges) are hand-checked and verified hop by hop: `VERIFIED`. The 5,183 Exhibit 21 companies are imported automatically and only prove that a group *listed* the name at a year end: `LISTED`, never `VERIFIED`. A listing says the company was in the group, not which subsidiary held it or since when.

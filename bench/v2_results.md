@@ -15,7 +15,7 @@ Accuracy with a 95% Wilson interval. A false owner is an owner asserted when it 
 
 | Model | System | n | Accuracy | False owners | Cites the right filing | Tokens / question |
 |---|---|---|---|---|---|---|
-| gpt-5.4-mini | **Switchback** | 352 (2 repeats) | **100%** [98.9, 100] | **0** | **100%** | 259 |
+| gpt-5.4-mini | **Switchback** | 528 (3 repeats) | **100%** [99.3, 100] | **0** | **100%** | 259 |
 | gpt-5.4-mini | Text-to-Cypher | 352 | 92.9% [89.7, 95.1] | 0 | 100% | 373 |
 | gpt-5.4-mini | Model alone | 352 | 65.3% [60.2, 70.1] | 16.8% | none | 126 |
 | claude-haiku-5-5 | **Switchback** | 176 | **100%** [97.9, 100] | **0** | **100%** | 423 |
@@ -26,7 +26,7 @@ By family (correct / asked):
 
 | Model | System | L | T | F | M | N |
 |---|---|---|---|---|---|---|
-| gpt-5.4-mini | Switchback | 144/144 | 72/72 | 72/72 | 40/40 | 24/24 |
+| gpt-5.4-mini | Switchback | 216/216 | 108/108 | 108/108 | 60/60 | 36/36 |
 | gpt-5.4-mini | Text-to-Cypher | 144/144 | **47/72** | 72/72 | 40/40 | 24/24 |
 | gpt-5.4-mini | Model alone | 90/144 | 55/72 | 55/72 | 16/40 | 14/24 |
 | claude-haiku-5-5 | Switchback | 72/72 | 36/36 | 36/36 | 20/20 | 12/12 |
@@ -44,6 +44,8 @@ The first OpenAI run of Switchback scored **341/352 (96.9%), with no false owner
 - **3 `CLARIFY` answers** on *"on 3 July 2024"*: the leading "on" stopped date parsing. Fixed in `parse_day`.
 
 Both fixes are covered by tests. The questions did not change. The pre-fix logs are kept in [`v2_runs/before-fix/`](v2_runs/before-fix/), and the table above is the re-run.
+
+The third GPT repeat (r3) was run later, after listed walks with `NOT_LISTED` answers and listing windows were added, to check they changed no answer: 176/176.
 
 ## Scoring notes
 - **Same group:** owner names are compared by their tokens, without legal suffixes (*Comcast* = *Comcast Corporation*). An intermediate parent counts as correct if the expected group lists it, so *AMC Networks Inc.* is right where the group is AMC.
