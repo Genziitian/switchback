@@ -236,6 +236,7 @@ export default function App() {
             <div className="qkicker mono">{s.scenario ? `scenario · ${s.scenario}` : `question · ${s.qtype}`}</div>
             <h1 className="qline">{boot ? questionText(s, nm) : 'Starting Relate…'}</h1>
             {answerLine && <p className={'answer' + (notOwner ? ' no' : ok ? ' yes' : '')}>{answerLine}</p>}
+            {!v && <div className="ph" aria-hidden="true"><p className="answer">&nbsp;</p><div className="vline"><span className="vbadge">&nbsp;</span><span className="vtext">&nbsp;<br />&nbsp;</span></div></div>}
             {vinfo && (
               <div className={'vline ' + (notOwner ? 'NOT_OWNER' : verdict)}>
                 <span className="vbadge">{notOwner ? '✗ NOT THE OWNER' : verdict === 'NO_QUALIFYING_PATH' && v?.reason.includes('is at the top of the chain') ? '▲ TOP OF CHAIN' : `${vinfo.icon} ${vinfo.label}`}</span>
