@@ -1,0 +1,3287 @@
+{
+ "meta": {
+  "model": "claude-haiku-5-5",
+  "provider": "AnthropicLLM",
+  "started": "20261211T093907Z",
+  "commit": "2f11bcf",
+  "questions": 30,
+  "systems": [
+   "walker",
+   "cypher",
+   "passages"
+  ]
+ },
+ "names": {
+  "ent_21cf": "Twenty-First Century Fox, Inc.",
+  "ent_fox_corp": "Fox Corporation",
+  "ent_disney": "The Walt Disney Company",
+  "ent_fox_news": "FOX News Channel",
+  "ent_fox_business": "FOX Business Network",
+  "ent_fox_broadcasting": "FOX Broadcasting Company",
+  "ent_fx": "FX",
+  "ent_20th_century_fox": "Twentieth Century Fox Film",
+  "ent_nat_geo": "National Geographic Channel",
+  "ent_news_corp": "News Corp",
+  "ent_dow_jones": "Dow Jones & Company",
+  "ent_wsj": "The Wall Street Journal",
+  "ent_cnn": "CNN",
+  "ent_tnt": "TNT",
+  "ent_tbs": "TBS",
+  "ent_hbo": "HBO",
+  "ent_turner": "Turner Broadcasting System, Inc.",
+  "ent_time_warner": "Time Warner Inc.",
+  "ent_att": "AT&T Inc.",
+  "ent_wbd": "Warner Bros. Discovery, Inc.",
+  "ent_discovery_channel": "Discovery Channel"
+ },
+ "labels": {
+  "walker": "Switchback walker",
+  "cypher": "Text-to-Cypher",
+  "passages": "Model + passages"
+ },
+ "summary": {
+  "walker": {
+   "A": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 5,
+     "of": 5
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 1,
+     "of": 1
+    }
+   },
+   "B": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 6,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "C": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 6,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "D": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 2,
+     "of": 2
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 4,
+     "of": 4
+    }
+   },
+   "E": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 0
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 6,
+     "of": 6
+    }
+   },
+   "all": {
+    "correct": {
+     "n": 30,
+     "of": 30
+    },
+    "evidence_valid": {
+     "n": 19,
+     "of": 19
+    },
+    "invented": {
+     "n": 0,
+     "of": 30
+    },
+    "abstained_ok": {
+     "n": 11,
+     "of": 11
+    }
+   }
+  },
+  "cypher": {
+   "A": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 5,
+     "of": 5
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 1,
+     "of": 1
+    }
+   },
+   "B": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 6,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "C": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 6,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "D": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 2,
+     "of": 2
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 4,
+     "of": 4
+    }
+   },
+   "E": {
+    "correct": {
+     "n": 5,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 1
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 5,
+     "of": 6
+    }
+   },
+   "all": {
+    "correct": {
+     "n": 29,
+     "of": 30
+    },
+    "evidence_valid": {
+     "n": 19,
+     "of": 20
+    },
+    "invented": {
+     "n": 0,
+     "of": 30
+    },
+    "abstained_ok": {
+     "n": 10,
+     "of": 11
+    }
+   }
+  },
+  "passages": {
+   "A": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 5
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 1,
+     "of": 1
+    }
+   },
+   "B": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 1,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "C": {
+    "correct": {
+     "n": 4,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 2,
+     "of": 4
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "D": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 2
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 4,
+     "of": 4
+    }
+   },
+   "E": {
+    "correct": {
+     "n": 5,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 1
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 5,
+     "of": 6
+    }
+   },
+   "all": {
+    "correct": {
+     "n": 27,
+     "of": 30
+    },
+    "evidence_valid": {
+     "n": 3,
+     "of": 18
+    },
+    "invented": {
+     "n": 0,
+     "of": 30
+    },
+    "abstained_ok": {
+     "n": 10,
+     "of": 11
+    }
+   }
+  }
+ },
+ "tokens": {
+  "walker": {
+   "input": 115475,
+   "output": 15061
+  },
+  "cypher": {
+   "input": 20065,
+   "output": 32365
+  },
+  "passages": {
+   "input": 71189,
+   "output": 14140
+  }
+ },
+ "questions": [
+  {
+   "id": "A1",
+   "family": "A",
+   "question": "Who ultimately owned Fox News on 1 June 2019?",
+   "start": "ent_fox_news",
+   "as_of": "2019-06-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_fox_corp",
+   "systems": {
+    "walker": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 2006,
+      "output": 354
+     },
+     "seconds": 4.38,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0004"
+     ],
+     "moves": [
+      {
+       "at": "ent_fox_news",
+       "action": "step",
+       "edge_id": "own_0004",
+       "answer": null,
+       "reason": "FOX News Channel is wholly owned by Fox Corporation; the completed edge is valid from 2019-03-19, which is on or before as_of 2019-06-01 with no valid_to, so it holds. Continuing upward to find the ultimate owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_fox_corp",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_fox_corp",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 665,
+      "output": 1121
+     },
+     "seconds": 5.13,
+     "cypher": "WITH date('2019-06-01') AS D\nMATCH p = (s:Entity {id: 'ent_fox_news'})-[:OWNED_BY*1..]->(o:Entity)\nWHERE all(e IN relationships(p) WHERE e.status = 'completed' AND e.control_type IN ['wholly_owned', 'majority', 'voting'] AND e.valid_from <= D AND (e.valid_to IS NULL OR D < e.valid_to))\n  AND NOT EXISTS {\n    MATCH (o)-[q:OWNED_BY]->(:Entity)\n    WHERE q.status = 'completed' AND q.control_type IN ['wholly_owned', 'majority', 'voting'] AND q.valid_from <= D AND (q.valid_to IS NULL OR D < q.valid_to)\n  }\nRETURN o.id AS answer_entity_id, [e IN relationships(p) | e.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_distribution_2019"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2466,
+      "output": 354
+     },
+     "seconds": 2.27,
+     "shown": [
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_spin_2019",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_sep_2013",
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_10k_2013_fx",
+      "ev_21cf_distribution_2019",
+      "ev_att_closing_2018"
+     ]
+    }
+   }
+  },
+  {
+   "id": "A2",
+   "family": "A",
+   "question": "Who ultimately owned FX on 1 June 2019?",
+   "start": "ent_fx",
+   "as_of": "2019-06-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_disney",
+   "systems": {
+    "walker": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 5586,
+      "output": 496
+     },
+     "seconds": 9.23,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0008",
+      "own_0014"
+     ],
+     "moves": [
+      {
+       "at": "ent_fx",
+       "action": "step",
+       "edge_id": "own_0008",
+       "answer": null,
+       "reason": "The only offered edge from FX is a completed, wholly_owned OWNED_BY edge to Twenty-First Century Fox, Inc. It started 2019-03-20 with no valid_to, so it holds on 2019-06-01. Stepping up to that owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_21cf",
+       "action": "step",
+       "edge_id": "own_0014",
+       "answer": null,
+       "reason": "From Twenty-First Century Fox, Inc., the only upward controlling edge is own_0014, a completed, wholly_owned OWNED_BY edge to The Walt Disney Company. It started 2019-03-20 with no valid_to, so it holds on 2019-06-01. The other edges point downward to FX and its subsidiaries, and the PARTICIPATED_IN rows are not steppable. Stepping up to Disney.",
+       "refused": false
+      },
+      {
+       "at": "ent_disney",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_disney",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 2
+    },
+    "cypher": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 661,
+      "output": 1235
+     },
+     "seconds": 5.18,
+     "cypher": "WITH date('2019-06-01') AS D MATCH p = (s:Entity {id: 'ent_fx'})-[:OWNED_BY*1..]->(o:Entity) WHERE ALL(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= D AND (r.valid_to IS NULL OR D < r.valid_to)) AND NOT EXISTS { MATCH (o)-[r2:OWNED_BY]->() WHERE r2.status = 'completed' AND r2.control_type IN ['wholly_owned', 'majority', 'voting'] AND r2.valid_from <= D AND (r2.valid_to IS NULL OR D < r2.valid_to) } RETURN o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2379,
+      "output": 315
+     },
+     "seconds": 2.8,
+     "shown": [
+      "ev_att_closing_2018",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_disney_agreement_2017",
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_21cf_10k_2013_fx"
+     ]
+    }
+   }
+  },
+  {
+   "id": "A3",
+   "family": "A",
+   "question": "Who ultimately owned Fox Business Network on 1 January 2020?",
+   "start": "ent_fox_business",
+   "as_of": "2020-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_fox_corp",
+   "systems": {
+    "walker": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 2000,
+      "output": 485
+     },
+     "seconds": 4.68,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0005"
+     ],
+     "moves": [
+      {
+       "at": "ent_fox_business",
+       "action": "step",
+       "edge_id": "own_0005",
+       "answer": null,
+       "reason": "Completed wholly_owned OWNED_BY edge to Fox Corporation, valid from 2019-03-19 and still in force on as_of 2020-01-01; stepping up to continue the ownership chain.",
+       "refused": false
+      },
+      {
+       "at": "ent_fox_corp",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_fox_corp",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 668,
+      "output": 1112
+     },
+     "seconds": 4.84,
+     "cypher": "MATCH (s:Entity {id: 'ent_fox_business'})\nMATCH p = (s)-[:OWNED_BY*1..]->(o:Entity)\nWHERE all(r IN relationships(p) WHERE r.status = 'completed'\n    AND r.control_type IN ['wholly_owned', 'majority', 'voting']\n    AND r.valid_from <= date('2020-01-01')\n    AND (r.valid_to IS NULL OR date('2020-01-01') < r.valid_to))\nAND NOT EXISTS {\n    MATCH (o)-[q:OWNED_BY]->(:Entity)\n    WHERE q.status = 'completed'\n        AND q.control_type IN ['wholly_owned', 'majority', 'voting']\n        AND q.valid_from <= date('2020-01-01')\n        AND (q.valid_to IS NULL OR date('2020-01-01') < q.valid_to)\n}\nRETURN DISTINCT o.id AS answer_entity_id,\n    [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_distribution_2019"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2248,
+      "output": 328
+     },
+     "seconds": 1.94,
+     "shown": [
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_spin_2019",
+      "ev_21cf_10k_2013_fx",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_sep_2013",
+      "ev_disney_agreement_2017",
+      "ev_21cf_10k_2013_film",
+      "ev_21cf_distribution_2019"
+     ]
+    }
+   }
+  },
+  {
+   "id": "A4",
+   "family": "A",
+   "question": "Who ultimately owned the Twentieth Century Fox film studio on 1 January 2020?",
+   "start": "ent_20th_century_fox",
+   "as_of": "2020-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_disney",
+   "systems": {
+    "walker": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 5666,
+      "output": 470
+     },
+     "seconds": 6.43,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0010",
+      "own_0014"
+     ],
+     "moves": [
+      {
+       "at": "ent_20th_century_fox",
+       "action": "step",
+       "edge_id": "own_0010",
+       "answer": null,
+       "reason": "Completed wholly_owned OWNED_BY edge valid from 2019-03-20 with no valid_to, so it holds on 2020-01-01. Stepping up to Twenty-First Century Fox, Inc.",
+       "refused": false
+      },
+      {
+       "at": "ent_21cf",
+       "action": "step",
+       "edge_id": "own_0014",
+       "answer": null,
+       "reason": "Completed wholly_owned OWNED_BY edge (dir out) valid from 2019-03-20 with no valid_to, so it holds on 2020-01-01. Stepping up to The Walt Disney Company. The other edges are subsidiary links (dir in) or non-steppable PARTICIPATED_IN rows.",
+       "refused": false
+      },
+      {
+       "at": "ent_disney",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_disney",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 2
+    },
+    "cypher": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 678,
+      "output": 1111
+     },
+     "seconds": 4.86,
+     "cypher": "WITH date('2020-01-01') AS d\nMATCH p = (s:Entity {id: 'ent_20th_century_fox'})-[:OWNED_BY*1..10]->(o:Entity)\nWHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= d AND (r.valid_to IS NULL OR d < r.valid_to))\n  AND NOT EXISTS {\n    MATCH (o)-[r2:OWNED_BY]->(:Entity)\n    WHERE r2.status = 'completed' AND r2.control_type IN ['wholly_owned', 'majority', 'voting'] AND r2.valid_from <= d AND (r2.valid_to IS NULL OR d < r2.valid_to)\n  }\nRETURN DISTINCT o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2367,
+      "output": 220
+     },
+     "seconds": 1.47,
+     "shown": [
+      "ev_21cf_10k_2013_film",
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_disney_agreement_2017",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_distribution_2019",
+      "ev_21cf_merger_2019"
+     ]
+    }
+   }
+  },
+  {
+   "id": "A5",
+   "family": "A",
+   "question": "Was the FOX broadcast network owned by Disney on 1 January 2021?",
+   "start": "ent_fox_broadcasting",
+   "as_of": "2021-01-01",
+   "qtype": "is_owned_by",
+   "target": "ent_disney",
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 4544,
+      "output": 825
+     },
+     "seconds": 9.47,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [
+      "own_0006"
+     ],
+     "moves": [
+      {
+       "at": "ent_fox_broadcasting",
+       "action": "step",
+       "edge_id": "own_0006",
+       "answer": null,
+       "reason": "FOX Broadcasting Company is wholly owned by Fox Corporation under a completed OWNED_BY edge valid from 2019-03-19 (in force on 2021-01-01). Continuing upward to find the ultimate owner and check whether it is Disney.",
+       "refused": false
+      },
+      {
+       "at": "ent_fox_corp",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_fox_corp",
+       "reason": null,
+       "refused": false
+      },
+      {
+       "at": "ent_fox_corp",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "The FOX Broadcasting Company is wholly owned by Fox Corporation (own_0006, completed, valid from 2019-03-19). From Fox Corporation, the only upward edge offered is par_0006, a PARTICIPATED_IN row that is not steppable and ended on 2019-03-19. Its note mentions the Disney merger but does not establish a controlling edge to Disney. No qualifying ownership path from FOX to Disney exists on 2021-01-01 in the offered edges, so I cannot confirm Disney ownership.",
+       "refused": false
+      }
+     ],
+     "refusals": [
+      "trail ends at 'ent_fox_corp', not at 'ent_disney'"
+     ],
+     "reason": "model abstained (The FOX Broadcasting Company is wholly owned by Fox Corporation (own_0006, completed, valid from 2019-03-19). From Fox Corporation, the only upward edge offered is par_0006, a PARTICIPATED_IN row that is not steppable and ended on 2019-03-19. Its note mentions the Disney merger but does not establish a controlling edge to Disney. No qualifying ownership path from FOX to Disney exists on 2021-01-01 in the offered edges, so I cannot confirm Disney ownership.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2021-01-01.",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 686,
+      "output": 979
+     },
+     "seconds": 4.35,
+     "cypher": "MATCH (s:Entity {id: 'ent_fox_broadcasting'})\nMATCH p = (s)-[rels:OWNED_BY*1..6]->(o:Entity {id: 'ent_disney'})\nWHERE all(r IN rels WHERE r.status = 'completed'\n  AND r.control_type IN ['wholly_owned', 'majority', 'voting']\n  AND r.valid_from <= date('2021-01-01')\n  AND (r.valid_to IS NULL OR date('2021-01-01') < r.valid_to))\nRETURN o.id AS answer_entity_id, [r IN rels | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf"
+     ],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2389,
+      "output": 410
+     },
+     "seconds": 2.24,
+     "shown": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_disney_agreement_2017",
+      "ev_21cf_spin_2019",
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_merger_2019",
+      "ev_21cf_sep_2013",
+      "ev_tw_10k_2013_turner"
+     ]
+    }
+   }
+  },
+  {
+   "id": "A6",
+   "family": "A",
+   "question": "Who controlled National Geographic Channel on 1 January 2021?",
+   "start": "ent_nat_geo",
+   "as_of": "2021-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_disney",
+   "systems": {
+    "walker": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 5578,
+      "output": 463
+     },
+     "seconds": 7.66,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0012",
+      "own_0014"
+     ],
+     "moves": [
+      {
+       "at": "ent_nat_geo",
+       "action": "step",
+       "edge_id": "own_0012",
+       "answer": null,
+       "reason": "Completed majority OWNED_BY edge to Twenty-First Century Fox, Inc. is in force on 2021-01-01 (valid from 2019-03-20, no valid_to). Continuing upward to find the ultimate controller.",
+       "refused": false
+      },
+      {
+       "at": "ent_21cf",
+       "action": "step",
+       "edge_id": "own_0014",
+       "answer": null,
+       "reason": "Completed wholly_owned OWNED_BY edge from Twenty-First Century Fox, Inc. up to The Walt Disney Company, valid from 2019-03-20 with no valid_to, so it holds on 2021-01-01. Continuing upward to find the ultimate controller.",
+       "refused": false
+      },
+      {
+       "at": "ent_disney",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_disney",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 2
+    },
+    "cypher": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 667,
+      "output": 1265
+     },
+     "seconds": 5.44,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_nat_geo'})-[:OWNED_BY*1..10]->(o:Entity) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2021-01-01') AND (r.valid_to IS NULL OR date('2021-01-01') < r.valid_to)) AND NOT EXISTS { (o)-[r2:OWNED_BY]->(:Entity) WHERE r2.status = 'completed' AND r2.control_type IN ['wholly_owned', 'majority', 'voting'] AND r2.valid_from <= date('2021-01-01') AND (r2.valid_to IS NULL OR date('2021-01-01') < r2.valid_to) } RETURN o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_21cf_10k_2013_natgeo",
+      "ev_disney_10k_2019_tfcf"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2193,
+      "output": 565
+     },
+     "seconds": 2.7,
+     "shown": [
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_wbd_10k_2022_brands",
+      "ev_21cf_10k_2013_fx",
+      "ev_discovery_10k_2013",
+      "ev_tw_10k_2013_hbo"
+     ]
+    }
+   }
+  },
+  {
+   "id": "B1",
+   "family": "B",
+   "question": "Who ultimately owned Fox News on 18 March 2019?",
+   "start": "ent_fox_news",
+   "as_of": "2019-03-18",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_21cf",
+   "systems": {
+    "walker": {
+     "answer": "ent_21cf",
+     "evidence_ids": [
+      "ev_21cf_10k_2013_news"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 3076,
+      "output": 358
+     },
+     "seconds": 5.6,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0001"
+     ],
+     "moves": [
+      {
+       "at": "ent_fox_news",
+       "action": "step",
+       "edge_id": "own_0001",
+       "answer": null,
+       "reason": "FOX News Channel has a completed, wholly_owned OWNED_BY edge up to Twenty-First Century Fox, Inc. valid from 2013-06-28 to 2019-03-19; as_of 2019-03-18 falls inside that window, so I step up to continue tracing the ultimate owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_21cf",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_21cf",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": "ent_21cf",
+     "evidence_ids": [
+      "ev_21cf_10k_2013_news"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 665,
+      "output": 1502
+     },
+     "seconds": 5.9,
+     "cypher": "WITH date('2019-03-18') AS d\nMATCH p = (s:Entity {id: 'ent_fox_news'})-[:OWNED_BY*1..10]->(owner:Entity)\nWHERE ALL(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= d AND (r.valid_to IS NULL OR d < r.valid_to))\n  AND NOT EXISTS {\n    MATCH (owner)-[o:OWNED_BY]->(:Entity)\n    WHERE o.status = 'completed' AND o.control_type IN ['wholly_owned', 'majority', 'voting'] AND o.valid_from <= d AND (o.valid_to IS NULL OR d < o.valid_to)\n  }\nRETURN owner.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_21cf",
+     "evidence_ids": [
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_distribution_2019",
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2406,
+      "output": 601
+     },
+     "seconds": 3.08,
+     "shown": [
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_distribution_2019",
+      "ev_21cf_10k_2013_fx",
+      "ev_21cf_sep_2013",
+      "ev_disney_agreement_2017"
+     ]
+    }
+   }
+  },
+  {
+   "id": "B2",
+   "family": "B",
+   "question": "Who ultimately owned Fox News on 19 March 2019?",
+   "start": "ent_fox_news",
+   "as_of": "2019-03-19",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_fox_corp",
+   "systems": {
+    "walker": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 1992,
+      "output": 327
+     },
+     "seconds": 4.22,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0004"
+     ],
+     "moves": [
+      {
+       "at": "ent_fox_news",
+       "action": "step",
+       "edge_id": "own_0004",
+       "answer": null,
+       "reason": "Fox News Channel is wholly owned by Fox Corporation via a completed OWNED_BY edge valid from 2019-03-19, which covers the as_of date; continuing upward to find the ultimate owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_fox_corp",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_fox_corp",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 665,
+      "output": 1156
+     },
+     "seconds": 5.21,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_fox_news'})-[:OWNED_BY*1..]->(o:Entity) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2019-03-19') AND (r.valid_to IS NULL OR date('2019-03-19') < r.valid_to)) AND NOT EXISTS { MATCH (o)-[q:OWNED_BY]->(:Entity) WHERE q.status = 'completed' AND q.control_type IN ['wholly_owned', 'majority', 'voting'] AND q.valid_from <= date('2019-03-19') AND (q.valid_to IS NULL OR date('2019-03-19') < q.valid_to) } RETURN o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_distribution_2019"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2406,
+      "output": 408
+     },
+     "seconds": 2.62,
+     "shown": [
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_distribution_2019",
+      "ev_21cf_10k_2013_fx",
+      "ev_21cf_sep_2013",
+      "ev_disney_agreement_2017"
+     ]
+    }
+   }
+  },
+  {
+   "id": "B3",
+   "family": "B",
+   "question": "Who ultimately owned FX on 19 March 2019?",
+   "start": "ent_fx",
+   "as_of": "2019-03-19",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_21cf",
+   "systems": {
+    "walker": {
+     "answer": "ent_21cf",
+     "evidence_ids": [
+      "ev_21cf_10k_2013_fx"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 2702,
+      "output": 340
+     },
+     "seconds": 4.03,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0007"
+     ],
+     "moves": [
+      {
+       "at": "ent_fx",
+       "action": "step",
+       "edge_id": "own_0007",
+       "answer": null,
+       "reason": "Completed wholly_owned OWNED_BY edge to Twenty-First Century Fox, Inc. with valid_from 2013-06-28 <= 2019-03-19 < valid_to 2019-03-20, so it holds on the as_of date.",
+       "refused": false
+      },
+      {
+       "at": "ent_21cf",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_21cf",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": "ent_21cf",
+     "evidence_ids": [
+      "ev_21cf_10k_2013_fx"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 661,
+      "output": 1554
+     },
+     "seconds": 7.02,
+     "cypher": "WITH date('2019-03-19') AS D\nMATCH p = (s:Entity {id:'ent_fx'})-[:OWNED_BY*1..]->(o:Entity)\nWHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned','majority','voting'] AND r.valid_from <= D AND (r.valid_to IS NULL OR D < r.valid_to))\n  AND NOT EXISTS {\n    MATCH (o)-[q:OWNED_BY]->(:Entity)\n    WHERE q.status = 'completed' AND q.control_type IN ['wholly_owned','majority','voting'] AND q.valid_from <= D AND (q.valid_to IS NULL OR D < q.valid_to)\n  }\nRETURN o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_21cf",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2486,
+      "output": 450
+     },
+     "seconds": 2.51,
+     "shown": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_distribution_2019",
+      "ev_21cf_spin_2019",
+      "ev_att_closing_2018",
+      "ev_disney_agreement_2017",
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands"
+     ]
+    }
+   }
+  },
+  {
+   "id": "B4",
+   "family": "B",
+   "question": "Who ultimately owned FX on 20 March 2019?",
+   "start": "ent_fx",
+   "as_of": "2019-03-20",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_disney",
+   "systems": {
+    "walker": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 5595,
+      "output": 450
+     },
+     "seconds": 5.96,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0008",
+      "own_0014"
+     ],
+     "moves": [
+      {
+       "at": "ent_fx",
+       "action": "step",
+       "edge_id": "own_0008",
+       "answer": null,
+       "reason": "FX's OWNED_BY edge to Twenty-First Century Fox, Inc. is completed, wholly owned, steppable, and in force on 2019-03-20 (valid_from 2019-03-20, no valid_to). Stepping up to the parent.",
+       "refused": false
+      },
+      {
+       "at": "ent_21cf",
+       "action": "step",
+       "edge_id": "own_0014",
+       "answer": null,
+       "reason": "Twenty-First Century Fox, Inc. has a completed, wholly owned, steppable upward OWNED_BY edge to The Walt Disney Company, valid from 2019-03-20 with no valid_to, so it is in force on the as_of date. The other edges are downward (dir in) or PARTICIPATED_IN rows, which do not count.",
+       "refused": false
+      },
+      {
+       "at": "ent_disney",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_disney",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 2
+    },
+    "cypher": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 661,
+      "output": 1087
+     },
+     "seconds": 4.89,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_fx'})-[:OWNED_BY*1..]->(o:Entity) WHERE all(e IN relationships(p) WHERE e.status = 'completed' AND e.control_type IN ['wholly_owned', 'majority', 'voting'] AND e.valid_from <= date('2019-03-20') AND (e.valid_to IS NULL OR date('2019-03-20') < e.valid_to)) AND NOT EXISTS { MATCH (o)-[q:OWNED_BY]->(:Entity) WHERE q.status = 'completed' AND q.control_type IN ['wholly_owned', 'majority', 'voting'] AND q.valid_from <= date('2019-03-20') AND (q.valid_to IS NULL OR date('2019-03-20') < q.valid_to) } RETURN o.id AS answer_entity_id, [e IN relationships(p) | e.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_disney",
+     "evidence_ids": [
+      "ev_disney_10k_2019_tfcf"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2486,
+      "output": 449
+     },
+     "seconds": 2.38,
+     "shown": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_distribution_2019",
+      "ev_21cf_spin_2019",
+      "ev_att_closing_2018",
+      "ev_disney_agreement_2017",
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands"
+     ]
+    }
+   }
+  },
+  {
+   "id": "B5",
+   "family": "B",
+   "question": "Who ultimately owned CNN on 13 June 2018?",
+   "start": "ent_cnn",
+   "as_of": "2018-06-13",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_time_warner",
+   "systems": {
+    "walker": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 4571,
+      "output": 472
+     },
+     "seconds": 6.45,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0017",
+      "own_0020"
+     ],
+     "moves": [
+      {
+       "at": "ent_cnn",
+       "action": "step",
+       "edge_id": "own_0017",
+       "answer": null,
+       "reason": "CNN's completed, wholly_owned OWNED_BY edge to Turner Broadcasting System, Inc. is valid on 2018-06-13 (2013-06-28 <= as_of < 2022-04-08), so I step up to Turner.",
+       "refused": false
+      },
+      {
+       "at": "ent_turner",
+       "action": "step",
+       "edge_id": "own_0020",
+       "answer": null,
+       "reason": "Turner's completed, wholly_owned OWNED_BY edge up to Time Warner Inc. is valid on 2018-06-13 (2013-06-28 <= as_of < 2022-04-08); the other edges listed are dir 'in' (subsidiaries/owned-by-Turner direction) and are not upward moves, so I step to Time Warner Inc.",
+       "refused": false
+      },
+      {
+       "at": "ent_time_warner",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_time_warner",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 2
+    },
+    "cypher": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 663,
+      "output": 1216
+     },
+     "seconds": 5.13,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_cnn'})-[:OWNED_BY*1..10]->(o:Entity) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2018-06-13') AND (r.valid_to IS NULL OR date('2018-06-13') < r.valid_to)) AND NOT EXISTS { MATCH (o)-[r2:OWNED_BY]->(:Entity) WHERE r2.status = 'completed' AND r2.control_type IN ['wholly_owned', 'majority', 'voting'] AND r2.valid_from <= date('2018-06-13') AND (r2.valid_to IS NULL OR date('2018-06-13') < r2.valid_to) } RETURN o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2382,
+      "output": 477
+     },
+     "seconds": 2.64,
+     "shown": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_10k_2013_news",
+      "ev_att_closing_2018",
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_21cf_sep_2013",
+      "ev_disney_10k_2019_tfcf",
+      "ev_newscorp_10k_2013_segment"
+     ]
+    }
+   }
+  },
+  {
+   "id": "B6",
+   "family": "B",
+   "question": "Who ultimately owned CNN on 14 June 2018?",
+   "start": "ent_cnn",
+   "as_of": "2018-06-14",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_att",
+   "systems": {
+    "walker": {
+     "answer": "ent_att",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 8352,
+      "output": 620
+     },
+     "seconds": 10.28,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0017",
+      "own_0020",
+      "own_0023"
+     ],
+     "moves": [
+      {
+       "at": "ent_cnn",
+       "action": "step",
+       "edge_id": "own_0017",
+       "answer": null,
+       "reason": "CNN's completed, wholly_owned OWNED_BY edge to Turner Broadcasting System, Inc. is valid on 2018-06-14 (2013-06-28 <= as_of < 2022-04-08); continuing upward to find the ultimate owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_turner",
+       "action": "step",
+       "edge_id": "own_0020",
+       "answer": null,
+       "reason": "Turner Broadcasting System's completed, wholly_owned OWNED_BY edge up to Time Warner Inc. is valid on 2018-06-14 (2013-06-28 <= as_of < 2022-04-08); continuing upward since Time Warner may have its own controlling owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_time_warner",
+       "action": "step",
+       "edge_id": "own_0023",
+       "answer": null,
+       "reason": "Time Warner's completed, wholly_owned OWNED_BY edge up to AT&T Inc. is valid on 2018-06-14 (valid_from 2018-06-14 <= as_of < 2022-04-08). The PARTICIPATED_IN row for the acquisition is not steppable and does not establish ownership, so I'm continuing upward to AT&T to check whether it has a controlling owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_att",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_att",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 3
+    },
+    "cypher": {
+     "answer": "ent_att",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 663,
+      "output": 1074
+     },
+     "seconds": 4.69,
+     "cypher": "MATCH p = (c:Entity {id: 'ent_cnn'})-[:OWNED_BY*1..]->(o:Entity) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2018-06-14') AND (r.valid_to IS NULL OR date('2018-06-14') < r.valid_to)) AND NOT EXISTS { MATCH (o)-[r2:OWNED_BY]->(:Entity) WHERE r2.status = 'completed' AND r2.control_type IN ['wholly_owned', 'majority', 'voting'] AND r2.valid_from <= date('2018-06-14') AND (r2.valid_to IS NULL OR date('2018-06-14') < r2.valid_to) } RETURN o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_att",
+     "evidence_ids": [
+      "ev_att_closing_2018",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 2382,
+      "output": 528
+     },
+     "seconds": 2.52,
+     "shown": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_10k_2013_news",
+      "ev_att_closing_2018",
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_21cf_sep_2013",
+      "ev_disney_10k_2019_tfcf",
+      "ev_newscorp_10k_2013_segment"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C1",
+   "family": "C",
+   "question": "Who ultimately owned CNN on 1 June 2020?",
+   "start": "ent_cnn",
+   "as_of": "2020-06-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_att",
+   "systems": {
+    "walker": {
+     "answer": "ent_att",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 8320,
+      "output": 548
+     },
+     "seconds": 9.94,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0017",
+      "own_0020",
+      "own_0023"
+     ],
+     "moves": [
+      {
+       "at": "ent_cnn",
+       "action": "step",
+       "edge_id": "own_0017",
+       "answer": null,
+       "reason": "CNN's completed, wholly_owned OWNED_BY edge to Turner Broadcasting System, Inc. is valid on 2020-06-01 (2013-06-28 <= as_of < 2022-04-08), so I step up to Turner.",
+       "refused": false
+      },
+      {
+       "at": "ent_turner",
+       "action": "step",
+       "edge_id": "own_0020",
+       "answer": null,
+       "reason": "Turner's completed, wholly_owned upward OWNED_BY edge to Time Warner Inc. is valid on 2020-06-01 (2013-06-28 <= as_of < 2022-04-08), so I step up to Time Warner. The 'in' edges from TBS and TNT point downward and are not upward ownership.",
+       "refused": false
+      },
+      {
+       "at": "ent_time_warner",
+       "action": "step",
+       "edge_id": "own_0023",
+       "answer": null,
+       "reason": "Time Warner's completed, wholly_owned upward OWNED_BY edge to AT&T Inc. is valid on 2020-06-01 (2018-06-14 <= as_of < 2022-04-08), so I step up to AT&T. The PARTICIPATED_IN rows are not steppable and do not establish ownership, and the 'in' edges point downward.",
+       "refused": false
+      },
+      {
+       "at": "ent_att",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_att",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 3
+    },
+    "cypher": {
+     "answer": "ent_att",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 663,
+      "output": 1120
+     },
+     "seconds": 4.79,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_cnn'})-[:OWNED_BY*1..10]->(o:Entity) WHERE o.id <> 'ent_cnn' AND all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2020-06-01') AND (r.valid_to IS NULL OR date('2020-06-01') < r.valid_to)) AND NOT EXISTS { MATCH (o)-[r2:OWNED_BY]->(:Entity) WHERE r2.status = 'completed' AND r2.control_type IN ['wholly_owned', 'majority', 'voting'] AND r2.valid_from <= date('2020-06-01') AND (r2.valid_to IS NULL OR date('2020-06-01') < r2.valid_to) } RETURN o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_att",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 2382,
+      "output": 374
+     },
+     "seconds": 1.91,
+     "shown": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_10k_2013_news",
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_21cf_sep_2013",
+      "ev_att_closing_2018",
+      "ev_disney_10k_2019_tfcf",
+      "ev_newscorp_10k_2013_segment"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C2",
+   "family": "C",
+   "question": "Who ultimately owned TNT on 1 January 2019?",
+   "start": "ent_tnt",
+   "as_of": "2019-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_att",
+   "systems": {
+    "walker": {
+     "answer": "ent_att",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 8457,
+      "output": 664
+     },
+     "seconds": 8.47,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0018",
+      "own_0020",
+      "own_0023"
+     ],
+     "moves": [
+      {
+       "at": "ent_tnt",
+       "action": "step",
+       "edge_id": "own_0018",
+       "answer": null,
+       "reason": "Completed, wholly_owned OWNED_BY edge to Turner Broadcasting System, Inc. with valid_from 2013-06-28 and valid_to 2022-04-08, so it holds on as_of 2019-01-01.",
+       "refused": false
+      },
+      {
+       "at": "ent_turner",
+       "action": "step",
+       "edge_id": "own_0020",
+       "answer": null,
+       "reason": "Completed, wholly_owned upward OWNED_BY edge from Turner Broadcasting System, Inc. to Time Warner Inc., valid 2013-06-28 to 2022-04-08, which covers as_of 2019-01-01. The other edges here (own_0017, own_0019) are inbound 'in' edges and are not upward controlling links.",
+       "refused": false
+      },
+      {
+       "at": "ent_time_warner",
+       "action": "step",
+       "edge_id": "own_0023",
+       "answer": null,
+       "reason": "Completed, wholly_owned upward OWNED_BY edge from Time Warner Inc. to AT&T Inc., valid 2018-06-14 to 2022-04-08, which covers as_of 2019-01-01. The PARTICIPATED_IN rows are not steppable and do not establish ownership.",
+       "refused": false
+      },
+      {
+       "at": "ent_att",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_att",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 3
+    },
+    "cypher": {
+     "answer": "ent_att",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 663,
+      "output": 1254
+     },
+     "seconds": 5.56,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_tnt'})-[:OWNED_BY*1..]->(top:Entity)\nWHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2019-01-01') AND (r.valid_to IS NULL OR date('2019-01-01') < r.valid_to))\n  AND NOT EXISTS {\n    MATCH (top)-[o:OWNED_BY]->(:Entity)\n    WHERE o.status = 'completed' AND o.control_type IN ['wholly_owned', 'majority', 'voting'] AND o.valid_from <= date('2019-01-01') AND (o.valid_to IS NULL OR date('2019-01-01') < o.valid_to)\n  }\nRETURN top.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": false,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2148,
+      "output": 959
+     },
+     "seconds": 4.88,
+     "shown": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_wbd_10k_2022_brands",
+      "ev_21cf_10k_2013_fx",
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_tw_10k_2013_hbo",
+      "ev_tw_10k_2013_turner"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C3",
+   "family": "C",
+   "question": "Who ultimately owned HBO on 1 January 2017?",
+   "start": "ent_hbo",
+   "as_of": "2017-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_time_warner",
+   "systems": {
+    "walker": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_hbo"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 2272,
+      "output": 399
+     },
+     "seconds": 4.3,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0021"
+     ],
+     "moves": [
+      {
+       "at": "ent_hbo",
+       "action": "step",
+       "edge_id": "own_0021",
+       "answer": null,
+       "reason": "HBO's completed, wholly_owned OWNED_BY edge to Time Warner Inc. is valid on 2017-01-01 (2013-06-28 <= as_of < 2022-04-08), so I step up to Time Warner Inc. to continue the upward walk.",
+       "refused": false
+      },
+      {
+       "at": "ent_time_warner",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_time_warner",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_hbo"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 663,
+      "output": 1042
+     },
+     "seconds": 4.4,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_hbo'})-[:OWNED_BY*1..]->(o:Entity) WHERE o.id <> 'ent_hbo' AND all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2017-01-01') AND (r.valid_to IS NULL OR date('2017-01-01') < r.valid_to)) AND NOT EXISTS { MATCH (o)-[r2:OWNED_BY]->(:Entity) WHERE r2.status = 'completed' AND r2.control_type IN ['wholly_owned', 'majority', 'voting'] AND r2.valid_from <= date('2017-01-01') AND (r2.valid_to IS NULL OR date('2017-01-01') < r2.valid_to) } RETURN o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_hbo",
+      "ev_att_agreement_2016"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2288,
+      "output": 431
+     },
+     "seconds": 2.5,
+     "shown": [
+      "ev_tw_10k_2013_hbo",
+      "ev_att_agreement_2016",
+      "ev_att_closing_2018",
+      "ev_disney_agreement_2017",
+      "ev_tw_10k_2013_turner",
+      "ev_wbd_10k_2022_brands",
+      "ev_wbd_closing_2022",
+      "ev_21cf_10k_2013_film"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C4",
+   "family": "C",
+   "question": "Who ultimately owned The Wall Street Journal on 1 January 2020?",
+   "start": "ent_wsj",
+   "as_of": "2020-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_news_corp",
+   "systems": {
+    "walker": {
+     "answer": "ent_news_corp",
+     "evidence_ids": [
+      "ev_newscorp_10k_2013_dowjones",
+      "ev_newscorp_10k_2013_segment"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 3516,
+      "output": 377
+     },
+     "seconds": 6.42,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0016",
+      "own_0015"
+     ],
+     "moves": [
+      {
+       "at": "ent_wsj",
+       "action": "step",
+       "edge_id": "own_0016",
+       "answer": null,
+       "reason": "Completed wholly_owned OWNED_BY edge from The Wall Street Journal up to Dow Jones & Company, valid since 2013-06-28 and in force on 2020-01-01; continuing upward to find the ultimate owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_dow_jones",
+       "action": "step",
+       "edge_id": "own_0015",
+       "answer": null,
+       "reason": "Completed wholly_owned OWNED_BY edge (dir out) from Dow Jones & Company up to News Corp, valid since 2013-06-28 and in force on 2020-01-01; continuing upward to check for a further owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_news_corp",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_news_corp",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 2
+    },
+    "cypher": {
+     "answer": "ent_news_corp",
+     "evidence_ids": [
+      "ev_newscorp_10k_2013_dowjones",
+      "ev_newscorp_10k_2013_segment"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 669,
+      "output": 1120
+     },
+     "seconds": 5.57,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_wsj'})-[:OWNED_BY*1..10]->(o:Entity) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2020-01-01') AND (r.valid_to IS NULL OR date('2020-01-01') < r.valid_to)) AND NOT EXISTS { MATCH (o)-[r2:OWNED_BY]->(:Entity) WHERE r2.status = 'completed' AND r2.control_type IN ['wholly_owned', 'majority', 'voting'] AND r2.valid_from <= date('2020-01-01') AND (r2.valid_to IS NULL OR date('2020-01-01') < r2.valid_to) } RETURN DISTINCT o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_news_corp",
+     "evidence_ids": [
+      "ev_newscorp_10k_2013_dowjones"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2270,
+      "output": 639
+     },
+     "seconds": 3.29,
+     "shown": [
+      "ev_newscorp_10k_2013_dowjones",
+      "ev_att_agreement_2016",
+      "ev_att_closing_2018",
+      "ev_disney_agreement_2017",
+      "ev_tw_10k_2013_hbo",
+      "ev_tw_10k_2013_turner",
+      "ev_wbd_closing_2022",
+      "ev_21cf_10k_2013_film"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C5",
+   "family": "C",
+   "question": "Who ultimately owned CNN on 1 June 2023?",
+   "start": "ent_cnn",
+   "as_of": "2023-06-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_wbd",
+   "systems": {
+    "walker": {
+     "answer": "ent_wbd",
+     "evidence_ids": [
+      "ev_wbd_10k_2022_brands"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 2447,
+      "output": 373
+     },
+     "seconds": 6.27,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0024"
+     ],
+     "moves": [
+      {
+       "at": "ent_cnn",
+       "action": "step",
+       "edge_id": "own_0024",
+       "answer": null,
+       "reason": "CNN's only outbound OWNED_BY edge is a completed, wholly_owned stake in Warner Bros. Discovery, Inc. (valid from 2022-04-08, still in force on 2023-06-01). Stepping up to WBD to continue the ownership walk.",
+       "refused": false
+      },
+      {
+       "at": "ent_wbd",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_wbd",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": "ent_wbd",
+     "evidence_ids": [
+      "ev_wbd_10k_2022_brands"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 663,
+      "output": 1411
+     },
+     "seconds": 5.67,
+     "cypher": "MATCH p = (c:Entity {id:'ent_cnn'})-[:OWNED_BY*1..]->(o:Entity) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned','majority','voting'] AND r.valid_from <= date('2023-06-01') AND (r.valid_to IS NULL OR date('2023-06-01') < r.valid_to)) AND NOT EXISTS { MATCH (o)-[r2:OWNED_BY]->(:Entity) WHERE r2.status = 'completed' AND r2.control_type IN ['wholly_owned','majority','voting'] AND r2.valid_from <= date('2023-06-01') AND (r2.valid_to IS NULL OR date('2023-06-01') < r2.valid_to) } RETURN o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner",
+      "ev_att_closing_2018"
+     ],
+     "correct": false,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2382,
+      "output": 874
+     },
+     "seconds": 4.64,
+     "shown": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_10k_2013_news",
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_21cf_sep_2013",
+      "ev_att_closing_2018",
+      "ev_disney_10k_2019_tfcf",
+      "ev_newscorp_10k_2013_segment"
+     ]
+    }
+   }
+  },
+  {
+   "id": "C6",
+   "family": "C",
+   "question": "Was TBS owned by Time Warner on 1 January 2016?",
+   "start": "ent_tbs",
+   "as_of": "2016-01-01",
+   "qtype": "is_owned_by",
+   "target": "ent_time_warner",
+   "expect": "VERIFIED",
+   "expect_answer": "ent_time_warner",
+   "systems": {
+    "walker": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 4626,
+      "output": 447
+     },
+     "seconds": 5.82,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0019",
+      "own_0020"
+     ],
+     "moves": [
+      {
+       "at": "ent_tbs",
+       "action": "step",
+       "edge_id": "own_0019",
+       "answer": null,
+       "reason": "TBS is wholly owned by Turner Broadcasting System, Inc. on 2016-01-01 (valid 2013-06-28 to 2022-04-08, completed, wholly_owned). Stepping up to Turner to see whether its upward chain reaches Time Warner.",
+       "refused": false
+      },
+      {
+       "at": "ent_turner",
+       "action": "step",
+       "edge_id": "own_0020",
+       "answer": null,
+       "reason": "Turner Broadcasting System, Inc. is wholly owned by Time Warner Inc. on 2016-01-01 (valid 2013-06-28 to 2022-04-08, completed, wholly_owned). Stepping up to Time Warner to check whether it has a further upward controlling owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_time_warner",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_time_warner",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "",
+     "hops": 2
+    },
+    "cypher": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 679,
+      "output": 848
+     },
+     "seconds": 3.8,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_tbs'})-[:OWNED_BY*1..6]->(t:Entity {id: 'ent_time_warner'}) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2016-01-01') AND (r.valid_to IS NULL OR date('2016-01-01') < r.valid_to)) RETURN DISTINCT t.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 2217,
+      "output": 568
+     },
+     "seconds": 2.86,
+     "shown": [
+      "ev_att_closing_2018",
+      "ev_att_agreement_2016",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_hbo",
+      "ev_tw_10k_2013_turner",
+      "ev_wbd_10k_2022_brands",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_10k_2013_news"
+     ]
+    }
+   }
+  },
+  {
+   "id": "D1",
+   "family": "D",
+   "question": "Was Twenty-First Century Fox owned by Disney on 1 June 2018?",
+   "start": "ent_21cf",
+   "as_of": "2018-06-01",
+   "qtype": "is_owned_by",
+   "target": "ent_disney",
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2001,
+      "output": 417
+     },
+     "seconds": 3.35,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [],
+     "moves": [
+      {
+       "at": "ent_21cf",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "The only upward OWNED_BY edge from Twenty-First Century Fox to The Walt Disney Company (own_0013) is intended, not completed: the merger was signed in December 2017 and closed in March 2019. Under the rules, an intended deal does not establish ownership. The other OWNED_BY edges point downward into subsidiaries, and the PARTICIPATED_IN rows are not steppable, so no qualifying path to Disney exists as of 2018-06-01.",
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "model abstained (The only upward OWNED_BY edge from Twenty-First Century Fox to The Walt Disney Company (own_0013) is intended, not completed: the merger was signed in December 2017 and closed in March 2019. Under the rules, an intended deal does not establish ownership. The other OWNED_BY edges point downward into subsidiaries, and the PARTICIPATED_IN rows are not steppable, so no qualifying path to Disney exists as of 2018-06-01.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2018-06-01.",
+     "hops": 0
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 683,
+      "output": 778
+     },
+     "seconds": 3.7,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_21cf'})-[:OWNED_BY*1..6]->(t:Entity {id: 'ent_disney'}) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2018-06-01') AND (r.valid_to IS NULL OR date('2018-06-01') < r.valid_to)) RETURN t.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_disney_agreement_2017",
+      "ev_21cf_merger_2019"
+     ],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2485,
+      "output": 297
+     },
+     "seconds": 1.78,
+     "shown": [
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_sep_2013",
+      "ev_disney_agreement_2017",
+      "ev_21cf_spin_2019",
+      "ev_21cf_merger_2019",
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_distribution_2019"
+     ]
+    }
+   }
+  },
+  {
+   "id": "D2",
+   "family": "D",
+   "question": "Was Time Warner owned by AT&T on 1 June 2017?",
+   "start": "ent_time_warner",
+   "as_of": "2017-06-01",
+   "qtype": "is_owned_by",
+   "target": "ent_att",
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 1236,
+      "output": 266
+     },
+     "seconds": 2.44,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [],
+     "moves": [
+      {
+       "at": "ent_time_warner",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "The only upward OWNED_BY edge to AT&T (own_0022) is status 'intended' (a signed merger agreement that had not closed), which does not establish ownership. The other OWNED_BY edges (own_0020, own_0021) point inward, not to a parent, and the PARTICIPATED_IN rows are not steppable. No completed, controlling upward edge to AT&T exists on 2017-06-01, so no qualifying path is found.",
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "model abstained (The only upward OWNED_BY edge to AT&T (own_0022) is status 'intended' (a signed merger agreement that had not closed), which does not establish ownership. The other OWNED_BY edges (own_0020, own_0021) point inward, not to a parent, and the PARTICIPATED_IN rows are not steppable. No completed, controlling upward edge to AT&T exists on 2017-06-01, so no qualifying path is found.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2017-06-01.",
+     "hops": 0
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 678,
+      "output": 848
+     },
+     "seconds": 3.86,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_time_warner'})-[:OWNED_BY*1..6]->(t:Entity {id: 'ent_att'}) WHERE ALL(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2017-06-01') AND (r.valid_to IS NULL OR date('2017-06-01') < r.valid_to)) RETURN DISTINCT t.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_att_agreement_2016",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2389,
+      "output": 270
+     },
+     "seconds": 1.67,
+     "shown": [
+      "ev_att_closing_2018",
+      "ev_att_agreement_2016",
+      "ev_21cf_sep_2013",
+      "ev_tw_10k_2013_hbo",
+      "ev_tw_10k_2013_turner",
+      "ev_wbd_closing_2022",
+      "ev_21cf_merger_2019",
+      "ev_disney_agreement_2017"
+     ]
+    }
+   }
+  },
+  {
+   "id": "D3",
+   "family": "D",
+   "question": "Was The Wall Street Journal owned by Fox Corporation on 1 June 2020?",
+   "start": "ent_wsj",
+   "as_of": "2020-06-01",
+   "qtype": "is_owned_by",
+   "target": "ent_fox_corp",
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 6432,
+      "output": 901
+     },
+     "seconds": 11.41,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [
+      "own_0016",
+      "own_0015"
+     ],
+     "moves": [
+      {
+       "at": "ent_wsj",
+       "action": "step",
+       "edge_id": "own_0016",
+       "answer": null,
+       "reason": "Completed wholly_owned OWNED_BY edge from The Wall Street Journal to Dow Jones & Company, valid from 2013-06-28 with no valid_to, so it holds on 2020-06-01. Continuing upward to find the ultimate owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_dow_jones",
+       "action": "step",
+       "edge_id": "own_0015",
+       "answer": null,
+       "reason": "Completed wholly_owned OWNED_BY edge from Dow Jones & Company up to News Corp, valid from 2013-06-28 with no valid_to, so it holds on 2020-06-01. The 'in' edge own_0016 is the downward link already walked, so it is not used. Continuing upward.",
+       "refused": false
+      },
+      {
+       "at": "ent_news_corp",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_news_corp",
+       "reason": null,
+       "refused": false
+      },
+      {
+       "at": "ent_news_corp",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "The walk reached News Corp (ent_news_corp) with no further steppable upward OWNED_BY edge. Its only other edge, par_0002, is a non-steppable PARTICIPATED_IN spinoff row that ended 2013-06-28. No qualifying ownership path leads from The Wall Street Journal to Fox Corporation (ent_fox_corp) on 2020-06-01, so the question cannot be confirmed.",
+       "refused": false
+      }
+     ],
+     "refusals": [
+      "trail ends at 'ent_news_corp', not at 'ent_fox_corp'"
+     ],
+     "reason": "model abstained (The walk reached News Corp (ent_news_corp) with no further steppable upward OWNED_BY edge. Its only other edge, par_0002, is a non-steppable PARTICIPATED_IN spinoff row that ended 2013-06-28. No qualifying ownership path leads from The Wall Street Journal to Fox Corporation (ent_fox_corp) on 2020-06-01, so the question cannot be confirmed.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2020-06-01.",
+     "hops": 2
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 688,
+      "output": 938
+     },
+     "seconds": 4.43,
+     "cypher": "MATCH (s:Entity {id: 'ent_wsj'})\nMATCH p = (s)-[:OWNED_BY*1..10]->(o:Entity {id: 'ent_fox_corp'})\nWHERE all(r IN relationships(p) WHERE r.status = 'completed'\n  AND r.control_type IN ['wholly_owned', 'majority', 'voting']\n  AND r.valid_from <= date('2020-06-01')\n  AND (r.valid_to IS NULL OR date('2020-06-01') < r.valid_to))\nRETURN DISTINCT o.id AS answer_entity_id,\n  [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_newscorp_10k_2013_dowjones",
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2618,
+      "output": 536
+     },
+     "seconds": 2.81,
+     "shown": [
+      "ev_21cf_sep_2013",
+      "ev_disney_10k_2019_tfcf",
+      "ev_disney_agreement_2017",
+      "ev_newscorp_10k_2013_dowjones",
+      "ev_att_closing_2018",
+      "ev_21cf_merger_2019",
+      "ev_21cf_spin_2019",
+      "ev_att_agreement_2016"
+     ]
+    }
+   }
+  },
+  {
+   "id": "D4",
+   "family": "D",
+   "question": "Did Disney own Fox News on 1 January 2020?",
+   "start": "ent_fox_news",
+   "as_of": "2020-01-01",
+   "qtype": "is_owned_by",
+   "target": "ent_disney",
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 4688,
+      "output": 861
+     },
+     "seconds": 8.74,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [
+      "own_0004"
+     ],
+     "moves": [
+      {
+       "at": "ent_fox_news",
+       "action": "step",
+       "edge_id": "own_0004",
+       "answer": null,
+       "reason": "Fox News Channel's only upward edge is a completed, wholly_owned OWNED_BY link to Fox Corporation, valid from 2019-03-19 with no end date, so it holds on 2020-01-01. Continuing up the chain to check whether Disney controls Fox Corporation on that date.",
+       "refused": false
+      },
+      {
+       "at": "ent_fox_corp",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_fox_corp",
+       "reason": null,
+       "refused": false
+      },
+      {
+       "at": "ent_fox_corp",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "The walk from FOX News Channel reaches Fox Corporation through a completed, wholly_owned edge (own_0004, valid from 2019-03-19). Fox Corporation has no upward controlling OWNED_BY edge in the offered set. The remaining edges point into it (subsidiaries) or are a non-steppable, expired PARTICIPATED_IN spin-off row. No qualifying path reaches Disney, so I cannot establish that Disney owned Fox News on 2020-01-01.",
+       "refused": false
+      }
+     ],
+     "refusals": [
+      "trail ends at 'ent_fox_corp', not at 'ent_disney'"
+     ],
+     "reason": "model abstained (The walk from FOX News Channel reaches Fox Corporation through a completed, wholly_owned edge (own_0004, valid from 2019-03-19). Fox Corporation has no upward controlling OWNED_BY edge in the offered set. The remaining edges point into it (subsidiaries) or are a non-steppable, expired PARTICIPATED_IN spin-off row. No qualifying path reaches Disney, so I cannot establish that Disney owned Fox News on 2020-01-01.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2020-01-01.",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 675,
+      "output": 1077
+     },
+     "seconds": 5.14,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_fox_news'})-[:OWNED_BY*1..10]->(t:Entity {id: 'ent_disney'}) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2020-01-01') AND (r.valid_to IS NULL OR date('2020-01-01') < r.valid_to)) RETURN t.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf"
+     ],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2382,
+      "output": 321
+     },
+     "seconds": 1.91,
+     "shown": [
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_disney_agreement_2017",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_sep_2013",
+      "ev_newscorp_10k_2013_segment",
+      "ev_wbd_10k_2022_brands"
+     ]
+    }
+   }
+  },
+  {
+   "id": "D5",
+   "family": "D",
+   "question": "Who directly owned Fox News on 20 March 2019?",
+   "start": "ent_fox_news",
+   "as_of": "2019-03-20",
+   "qtype": "direct_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_fox_corp",
+   "systems": {
+    "walker": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 3640,
+      "output": 539
+     },
+     "seconds": 6.69,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0004"
+     ],
+     "moves": [
+      {
+       "at": "ent_fox_news",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_fox_corp",
+       "reason": null,
+       "refused": false
+      },
+      {
+       "at": "ent_fox_news",
+       "action": "step",
+       "edge_id": "own_0004",
+       "answer": null,
+       "reason": "own_0004 is a completed, steppable, wholly_owned OWNED_BY edge going up to Fox Corporation, valid from 2019-03-19 with no valid_to, so it holds on as_of 2019-03-20 and establishes the direct owner.",
+       "refused": false
+      },
+      {
+       "at": "ent_fox_corp",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_fox_corp",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [
+      "no ownership hop: an answer needs at least one verified hop"
+     ],
+     "reason": "",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 663,
+      "output": 744
+     },
+     "seconds": 3.44,
+     "cypher": "MATCH (s:Entity {id: 'ent_fox_news'})-[e:OWNED_BY]->(o:Entity) WHERE e.status = 'completed' AND e.control_type IN ['wholly_owned', 'majority', 'voting'] AND e.valid_from <= date('2019-03-20') AND (e.valid_to IS NULL OR date('2019-03-20') < e.valid_to) RETURN o.id AS answer_entity_id, [e.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_fox_corp",
+     "evidence_ids": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_distribution_2019"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2404,
+      "output": 292
+     },
+     "seconds": 1.8,
+     "shown": [
+      "ev_21cf_10k_2013_news",
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_distribution_2019",
+      "ev_21cf_10k_2013_fx",
+      "ev_21cf_sep_2013",
+      "ev_disney_agreement_2017"
+     ]
+    }
+   }
+  },
+  {
+   "id": "D6",
+   "family": "D",
+   "question": "Who directly owned CNN on 1 June 2020?",
+   "start": "ent_cnn",
+   "as_of": "2020-06-01",
+   "qtype": "direct_owner",
+   "target": null,
+   "expect": "VERIFIED",
+   "expect_answer": "ent_turner",
+   "systems": {
+    "walker": {
+     "answer": "ent_turner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 3626,
+      "output": 453
+     },
+     "seconds": 5.61,
+     "verdict": "VERIFIED",
+     "trail": [
+      "own_0017"
+     ],
+     "moves": [
+      {
+       "at": "ent_cnn",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_turner",
+       "reason": null,
+       "refused": false
+      },
+      {
+       "at": "ent_cnn",
+       "action": "step",
+       "edge_id": "own_0017",
+       "answer": null,
+       "reason": "Completed, steppable, wholly_owned OWNED_BY edge (dir out) to Turner Broadcasting System, Inc., valid 2013-06-28 to 2022-04-08, which covers as_of 2020-06-01. This is the direct owner of CNN on that date.",
+       "refused": false
+      },
+      {
+       "at": "ent_turner",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_turner",
+       "reason": null,
+       "refused": false
+      }
+     ],
+     "refusals": [
+      "no ownership hop: an answer needs at least one verified hop"
+     ],
+     "reason": "",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": "ent_turner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands"
+     ],
+     "correct": true,
+     "evidence_valid": true,
+     "invented": false,
+     "tokens": {
+      "input": 661,
+      "output": 691
+     },
+     "seconds": 3.03,
+     "cypher": "MATCH (c:Entity {id: 'ent_cnn'})-[e:OWNED_BY]->(o:Entity) WHERE e.status = 'completed' AND e.control_type IN ['wholly_owned', 'majority', 'voting'] AND e.valid_from <= date('2020-06-01') AND (e.valid_to IS NULL OR date('2020-06-01') < e.valid_to) WITH o.id AS owner_id, collect(e.evidence_id) AS evidence_ids RETURN owner_id AS answer_entity_id, evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_turner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner_brands",
+      "ev_tw_10k_2013_turner",
+      "ev_att_closing_2018"
+     ],
+     "correct": true,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2380,
+      "output": 903
+     },
+     "seconds": 4.38,
+     "shown": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_10k_2013_news",
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_21cf_sep_2013",
+      "ev_att_closing_2018",
+      "ev_disney_10k_2019_tfcf",
+      "ev_newscorp_10k_2013_segment"
+     ]
+    }
+   }
+  },
+  {
+   "id": "E1",
+   "family": "E",
+   "question": "Who ultimately owned CNN on 1 January 2012?",
+   "start": "ent_cnn",
+   "as_of": "2012-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 0,
+      "output": 0
+     },
+     "seconds": 0.0,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [],
+     "moves": [],
+     "refusals": [],
+     "reason": "CNN has no edges on 2012-01-01. No qualifying ownership path in this reviewed dataset on 2012-01-01.",
+     "hops": 0
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 663,
+      "output": 1084
+     },
+     "seconds": 4.87,
+     "cypher": "WITH date('2012-01-01') AS d MATCH path = (s:Entity {id: 'ent_cnn'})-[:OWNED_BY*1..10]->(top:Entity) WHERE all(r IN relationships(path) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= d AND (r.valid_to IS NULL OR d < r.valid_to)) AND NOT EXISTS { MATCH (top)-[o:OWNED_BY]->(:Entity) WHERE o.status = 'completed' AND o.control_type IN ['wholly_owned', 'majority', 'voting'] AND o.valid_from <= d AND (o.valid_to IS NULL OR d < o.valid_to) } RETURN top.id AS answer_entity_id, [r IN relationships(path) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": "ent_time_warner",
+     "evidence_ids": [
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands"
+     ],
+     "correct": false,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 2144,
+      "output": 389
+     },
+     "seconds": 2.36,
+     "shown": [
+      "ev_21cf_spin_2019",
+      "ev_21cf_10k_2013_news",
+      "ev_tw_10k_2013_turner",
+      "ev_tw_10k_2013_turner_brands",
+      "ev_disney_10k_2019_tfcf",
+      "ev_newscorp_10k_2013_segment",
+      "ev_wbd_10k_2022_brands",
+      "ev_21cf_10k_2013_fx"
+     ]
+    }
+   }
+  },
+  {
+   "id": "E2",
+   "family": "E",
+   "question": "Who owned The Walt Disney Company on 1 January 2020?",
+   "start": "ent_disney",
+   "as_of": "2020-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 799,
+      "output": 558
+     },
+     "seconds": 3.96,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [],
+     "moves": [
+      {
+       "at": "ent_disney",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "The only edge from The Walt Disney Company is own_0014, which points inward (dir \"in\") toward Twenty-First Century Fox, so it is not an upward ownership step. The other edge, par_0007, is a PARTICIPATED_IN acquisition row with steppable false. No completed, steppable, upward OWNED_BY edge with a controlling stake exists for Disney as of 2020-01-01, so no qualifying owner can be established from this graph.",
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "model abstained (The only edge from The Walt Disney Company is own_0014, which points inward (dir \"in\") toward Twenty-First Century Fox, so it is not an upward ownership step. The other edge, par_0007, is a PARTICIPATED_IN acquisition row with steppable false. No completed, steppable, upward OWNED_BY edge with a controlling stake exists for Disney as of 2020-01-01, so no qualifying owner can be established from this graph.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2020-01-01.",
+     "hops": 0
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 664,
+      "output": 1142
+     },
+     "seconds": 5.21,
+     "cypher": "MATCH p = (d:Entity {id: 'ent_disney'})-[:OWNED_BY*1..5]->(o:Entity) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2020-01-01') AND (r.valid_to IS NULL OR date('2020-01-01') < r.valid_to)) RETURN DISTINCT o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2314,
+      "output": 255
+     },
+     "seconds": 1.72,
+     "shown": [
+      "ev_disney_agreement_2017",
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_sep_2013",
+      "ev_att_agreement_2016",
+      "ev_att_closing_2018",
+      "ev_newscorp_10k_2013_segment",
+      "ev_tw_10k_2013_hbo",
+      "ev_tw_10k_2013_turner"
+     ]
+    }
+   }
+  },
+  {
+   "id": "E3",
+   "family": "E",
+   "question": "Who owned Fox Corporation on 1 January 2020?",
+   "start": "ent_fox_corp",
+   "as_of": "2020-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 1004,
+      "output": 517
+     },
+     "seconds": 3.86,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [],
+     "moves": [
+      {
+       "at": "ent_fox_corp",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "The only upward (dir 'out') edge from Fox Corporation is par_0006, a PARTICIPATED_IN spinco row that is not steppable and ended 2019-03-19. The three completed wholly_owned edges point downward (dir 'in') to Fox's own subsidiaries, so no qualifying upward ownership path exists as of 2020-01-01.",
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "model abstained (The only upward (dir 'out') edge from Fox Corporation is par_0006, a PARTICIPATED_IN spinco row that is not steppable and ended 2019-03-19. The three completed wholly_owned edges point downward (dir 'in') to Fox's own subsidiaries, so no qualifying upward ownership path exists as of 2020-01-01.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2020-01-01.",
+     "hops": 0
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 665,
+      "output": 872
+     },
+     "seconds": 4.1,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_fox_corp'})-[:OWNED_BY*1..10]->(o:Entity) WHERE o.id <> s.id AND all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2020-01-01') AND (r.valid_to IS NULL OR date('2020-01-01') < r.valid_to)) RETURN DISTINCT o.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_21cf_spin_2019",
+      "ev_disney_10k_2019_tfcf"
+     ],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2607,
+      "output": 518
+     },
+     "seconds": 2.81,
+     "shown": [
+      "ev_21cf_sep_2013",
+      "ev_disney_agreement_2017",
+      "ev_disney_10k_2019_tfcf",
+      "ev_21cf_spin_2019",
+      "ev_att_agreement_2016",
+      "ev_att_closing_2018",
+      "ev_newscorp_10k_2013_segment",
+      "ev_wbd_closing_2022"
+     ]
+    }
+   }
+  },
+  {
+   "id": "E4",
+   "family": "E",
+   "question": "Was HBO owned by AT&T on 1 January 2023?",
+   "start": "ent_hbo",
+   "as_of": "2023-01-01",
+   "qtype": "is_owned_by",
+   "target": "ent_att",
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 5680,
+      "output": 797
+     },
+     "seconds": 8.14,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [
+      "own_0027"
+     ],
+     "moves": [
+      {
+       "at": "ent_hbo",
+       "action": "step",
+       "edge_id": "own_0027",
+       "answer": null,
+       "reason": "Only upward edge from HBO: wholly owned by Warner Bros. Discovery, valid from 2022-04-08 with no end date, so it holds on 2023-01-01. Need to continue upward to see whether WBD was in turn controlled by AT&T on that date.",
+       "refused": false
+      },
+      {
+       "at": "ent_wbd",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_wbd",
+       "reason": null,
+       "refused": false
+      },
+      {
+       "at": "ent_wbd",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "Walked HBO to Warner Bros. Discovery via own_0027 (wholly owned, valid from 2022-04-08). At WBD there is no upward controlling OWNED_BY edge. The only upward edge, par_0009, is a PARTICIPATED_IN merger row that is not steppable, does not establish ownership, and ended on 2022-04-08. No qualifying path reaches AT&T on 2023-01-01, so the question cannot be confirmed.",
+       "refused": false
+      }
+     ],
+     "refusals": [
+      "trail ends at 'ent_wbd', not at 'ent_att'"
+     ],
+     "reason": "model abstained (Walked HBO to Warner Bros. Discovery via own_0027 (wholly owned, valid from 2022-04-08). At WBD there is no upward controlling OWNED_BY edge. The only upward edge, par_0009, is a PARTICIPATED_IN merger row that is not steppable, does not establish ownership, and ended on 2022-04-08. No qualifying path reaches AT&T on 2023-01-01, so the question cannot be confirmed.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2023-01-01.",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 675,
+      "output": 883
+     },
+     "seconds": 4.34,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_hbo'})-[:OWNED_BY*1..5]->(t:Entity {id: 'ent_att'}) WHERE all(r IN relationships(p) WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2023-01-01') AND (r.valid_to IS NULL OR date('2023-01-01') < r.valid_to)) RETURN DISTINCT t.id AS answer_entity_id, [r IN relationships(p) | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_att_closing_2018",
+      "ev_wbd_closing_2022",
+      "ev_wbd_10k_2022_brands"
+     ],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2369,
+      "output": 646
+     },
+     "seconds": 3.3,
+     "shown": [
+      "ev_tw_10k_2013_hbo",
+      "ev_att_agreement_2016",
+      "ev_att_closing_2018",
+      "ev_wbd_closing_2022",
+      "ev_21cf_merger_2019",
+      "ev_disney_10k_2019_tfcf",
+      "ev_tw_10k_2013_turner",
+      "ev_wbd_10k_2022_brands"
+     ]
+    }
+   }
+  },
+  {
+   "id": "E5",
+   "family": "E",
+   "question": "Was Discovery Channel owned by Time Warner on 1 January 2015?",
+   "start": "ent_discovery_channel",
+   "as_of": "2015-01-01",
+   "qtype": "is_owned_by",
+   "target": "ent_time_warner",
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 4273,
+      "output": 907
+     },
+     "seconds": 7.6,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [
+      "own_0028"
+     ],
+     "moves": [
+      {
+       "at": "ent_discovery_channel",
+       "action": "step",
+       "edge_id": "own_0028",
+       "answer": null,
+       "reason": "The completed, wholly_owned, steppable OWNED_BY edge to Warner Bros. Discovery, Inc. (valid from 2013-06-28, no valid_to) holds on 2015-01-01. I need to step up from here to check whether that parent is owned by Time Warner.",
+       "refused": false
+      },
+      {
+       "at": "ent_wbd",
+       "action": "conclude",
+       "edge_id": null,
+       "answer": "ent_wbd",
+       "reason": null,
+       "refused": false
+      },
+      {
+       "at": "ent_wbd",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "The only completed, steppable ownership edge from Discovery Channel goes up to Warner Bros. Discovery, Inc. (own_0028, valid from 2013-06-28). At Warner Bros. Discovery, the only edge offered is that same edge, which points back down to Discovery Channel. The remaining edge, par_0009, is a non-steppable PARTICIPATED_IN row dated 2021–2022, so it cannot establish ownership. No upward controlling edge from Warner Bros. Discovery to Time Warner is in force on 2015-01-01, so the graph does not support an affirmative answer.",
+       "refused": false
+      }
+     ],
+     "refusals": [
+      "trail ends at 'ent_wbd', not at 'ent_time_warner'"
+     ],
+     "reason": "model abstained (The only completed, steppable ownership edge from Discovery Channel goes up to Warner Bros. Discovery, Inc. (own_0028, valid from 2013-06-28). At Warner Bros. Discovery, the only edge offered is that same edge, which points back down to Discovery Channel. The remaining edge, par_0009, is a non-steppable PARTICIPATED_IN row dated 2021–2022, so it cannot establish ownership. No upward controlling edge from Warner Bros. Discovery to Time Warner is in force on 2015-01-01, so the graph does not support an affirmative answer.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2015-01-01.",
+     "hops": 1
+    },
+    "cypher": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 686,
+      "output": 967
+     },
+     "seconds": 4.34,
+     "cypher": "MATCH p = (s:Entity {id: 'ent_discovery_channel'})-[rels:OWNED_BY*1..8]->(t:Entity {id: 'ent_time_warner'}) WHERE all(r IN rels WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2015-01-01') AND (r.valid_to IS NULL OR date('2015-01-01') < r.valid_to)) RETURN DISTINCT t.id AS answer_entity_id, [r IN rels | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_wbd_10k_2022_brands"
+     ],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2297,
+      "output": 453
+     },
+     "seconds": 2.42,
+     "shown": [
+      "ev_att_closing_2018",
+      "ev_tw_10k_2013_hbo",
+      "ev_att_agreement_2016",
+      "ev_tw_10k_2013_turner",
+      "ev_wbd_10k_2022_brands",
+      "ev_wbd_closing_2022",
+      "ev_21cf_10k_2013_natgeo",
+      "ev_21cf_10k_2013_news"
+     ]
+    }
+   }
+  },
+  {
+   "id": "E6",
+   "family": "E",
+   "question": "Who owned News Corp on 1 January 2019?",
+   "start": "ent_news_corp",
+   "as_of": "2019-01-01",
+   "qtype": "ultimate_owner",
+   "target": null,
+   "expect": "NO_QUALIFYING_PATH",
+   "expect_answer": null,
+   "systems": {
+    "walker": {
+     "answer": null,
+     "evidence_ids": [],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 790,
+      "output": 377
+     },
+     "seconds": 3.05,
+     "verdict": "NO_QUALIFYING_PATH",
+     "trail": [],
+     "moves": [
+      {
+       "at": "ent_news_corp",
+       "action": "abstain",
+       "edge_id": null,
+       "answer": null,
+       "reason": "The only OWNED_BY edge here (own_0015) is dir \"in\", so it points down to Dow Jones & Company as a subsidiary rather than upward to an owner. The other edge (par_0002) is a non-steppable PARTICIPATED_IN spinoff row, and it does not establish ownership. No qualifying upward controlling edge exists from News Corp on 2019-01-01.",
+       "refused": false
+      }
+     ],
+     "refusals": [],
+     "reason": "model abstained (The only OWNED_BY edge here (own_0015) is dir \"in\", so it points down to Dow Jones & Company as a subsidiary rather than upward to an owner. The other edge (par_0002) is a non-steppable PARTICIPATED_IN spinoff row, and it does not establish ownership. No qualifying upward controlling edge exists from News Corp on 2019-01-01.); the engine's exhaustive search confirms it. No qualifying ownership path in this reviewed dataset on 2019-01-01.",
+     "hops": 0
+    },
+    "cypher": {
+     "answer": "ent_dow_jones",
+     "evidence_ids": [
+      "ev_newscorp_10k_2013_segment"
+     ],
+     "correct": false,
+     "evidence_valid": false,
+     "invented": false,
+     "tokens": {
+      "input": 661,
+      "output": 1134
+     },
+     "seconds": 5.19,
+     "cypher": "MATCH p = (owner:Entity)-[rels:OWNED_BY*1..5]->(target:Entity {id: 'ent_news_corp'}) WHERE owner.id <> 'ent_news_corp' AND all(r IN rels WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date('2019-01-01') AND (r.valid_to IS NULL OR date('2019-01-01') < r.valid_to)) RETURN DISTINCT owner.id AS answer_entity_id, [r IN rels | r.evidence_id] AS evidence_ids",
+     "error": null
+    },
+    "passages": {
+     "answer": null,
+     "evidence_ids": [
+      "ev_21cf_sep_2013"
+     ],
+     "correct": true,
+     "evidence_valid": null,
+     "invented": false,
+     "tokens": {
+      "input": 2523,
+      "output": 310
+     },
+     "seconds": 2.04,
+     "shown": [
+      "ev_21cf_sep_2013",
+      "ev_disney_10k_2019_tfcf",
+      "ev_disney_agreement_2017",
+      "ev_newscorp_10k_2013_segment",
+      "ev_21cf_spin_2019",
+      "ev_att_agreement_2016",
+      "ev_att_closing_2018",
+      "ev_newscorp_10k_2013_dowjones"
+     ]
+    }
+   }
+  }
+ ]
+}
