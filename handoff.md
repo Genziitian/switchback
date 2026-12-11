@@ -272,3 +272,9 @@ Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.v
 - Fixed the strict-review gaps: 1,093-node store (1,042 WBD Exhibit 21 names), "who owns CNN today" from Skydance's Nov 2026 10-Q (`LATEST_DISCLOSURE`), plain-English questions (`src/question.py`, 39/39 over 3 repeats), full-context baseline (29/30, exact filings 5-6/20), live MCP trial (2/2), source audit of all 22 excerpts against sec.gov.
 - README and JUDGES updated; site redeployed; 186 Python + 38 web tests green.
 - Left for the owner: record the 2-minute video, then submit on Devpost using `docs/DEVPOST.md` (private, git-ignored).
+
+## Status, 11 Dec ~17:20 IST
+- SEC layer at scale: `src/edgar.py` imported 58 Exhibit 21 filings from 20 media groups (2015–2026): 5,183 companies, 1,125 changed groups. Store is 5,310 nodes / 15,496 rels. New verdicts LISTED / NOT_LISTED / CONTRADICTED; claim checker (`src/claims.py`, CLI `claims`, MCP `check_claim`); MCP `company_history`; browser company explorer at `#/filings`.
+- Benchmark v2 (176 generated questions, tag `bench-v2-frozen`): Switchback 352/352 on gpt-5.4-mini and 176/176 on Claude Haiku 5.5, 0 false owners; text-to-Cypher 92.9% / 98.9%; the model alone 65.3% / 63.1%. Pre-fix run (341/352) kept in `bench/v2_runs/before-fix/`. Details in `bench/v2_results.md`.
+- README, JUDGES and docs/DEVPOST.md updated; site redeployed and checked; 268 Python + 38 web tests green; 123 commits.
+- Left for the owner: record the video, then submit on Devpost from `docs/DEVPOST.md`.
