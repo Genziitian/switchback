@@ -73,6 +73,9 @@ When the evidence isn't there, Switchback says so, and says how sure it is:
 | Verdict | Means |
 |---|---|
 | ✓ `VERIFIED` | A connected path of completed ownership links, each valid on the date, each with an SEC passage whose hash matches the repository. |
+| ≡ `LISTED` | The path opens with a group's own Exhibit 21, current on that date (exhibit hash checked), then any verified hops. Proves the company was in the group, not which subsidiary held it. |
+| ✗ `CONTRADICTED` | A claim names an owner that is not on the path the verifier accepts; the reply names the real one. |
+| `NOT_LISTED` | The group's later list no longer names the company, or its last list stopped being current. |
 | ⚠ `NO_QUALIFYING_PATH` | No such path *in this reviewed dataset, on this date*. Reported only when the engine's own exhaustive search confirms it. |
 | ⏸ `SEARCH_INCOMPLETE` | The walk stopped early (budget, timeout, or the model gave up). Never reported as a negative. |
 
@@ -118,10 +121,12 @@ The frozen benchmark hands every system a resolved company and date. Two more ru
 | Run | Result | What it shows |
 |---|---|---|
 | **13 newsroom questions in plain English**, 3 repeats ([`bench/newsroom-results.jsonl`](bench/newsroom-results.jsonl)) | **39/39** | One model call extracts the outlet, owner and date, copied word for word from the question; Relate and the verifier answer. Vague input (*"Fox"*, *"in 2020"*, an unknown paper) gets `CLARIFY` instead of a guess. |
-| **Claude with the MCP tools**, live tool use ([`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl)) | **2/2** | Claude finds CNN, walks it, has the walk verified and cites the filings; then finds *CNN America, Inc.* in WBD's 2025 Exhibit 21. |
+| **Claude with the MCP tools**, live tool use ([`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl)) | **4/4 right answers** | Claude walks CNN and has the walk verified; finds *CNN America, Inc.* in WBD's 2025 Exhibit 21; calls `check_claim` on a draft and reports it contradicted, citing AT&T's 8-K; and walks *Fox News Network, LLC* in 2018 to 21st Century Fox. On that last one it first asked for the *direct* owner, and the verifier refused, because a listing never names the immediate parent. It answered from the `LISTED` check instead. |
 
 ### Check a draft before it publishes
-Paste a passage; every ownership claim in it is checked. The model only splits the text into claims, copying names and dates word for word. Each verdict comes from Relate and the verifier:
+**In the browser, no model:** [Check a claim](https://genziitian.github.io/switchback/#/check) takes a company (or brand), the claimed owner and a date, walks it in Relate, and shows each hop with its tier and filing.
+
+**On a whole paragraph** (CLI, or the MCP tool `check_claim`): every ownership claim in it is checked. The model only splits the text into claims, copying names and dates word for word. Each verdict comes from Relate and the verifier:
 
 ```console
 $ .venv/bin/python -m src.cli claims "CNN, which Comcast owned in June 2020, cut staff. Meanwhile Fox News, \
@@ -251,14 +256,15 @@ sequenceDiagram
 **The graph: 5,310 nodes, 15,496 relationships, two layers.**
 - **Ownership layer, hand-checked:** 21 entities and 28 dated `OWNED_BY` edges, each citing a verbatim SEC passage. Dates and status live on the relationship, so one query can ask "valid on this day?". This layer gives `VERIFIED` answers.
 - **Disclosure layer, imported:** every row of **58 SEC Exhibit 21 subsidiary lists** filed by **20 media groups** from 2015 to 2026, fetched and parsed by code ([`src/edgar.py`](src/edgar.py); no model reads a filing). That is **5,183 legal companies**, one node per legal name, so a company listed by Time Warner in 2017 and by Warner Bros. Discovery in 2023 is the *same node*. **1,125 companies changed groups.** This layer gives `LISTED` answers.
-- **The bridge:** `(:Group)-[:SAME_AS]->(:Entity)` joins the two layers. A walk can start at any listed company and continue up the verified chain: *Cable News Network, Inc.* → Time Warner (Exhibit 21, 2017) → AT&T (verified, 2020).
+- **Walking the lists:** any of the 5,183 companies is a walk start. Its one legal move is `LISTED_IN`, to the group whose Exhibit 21 is **current** on the date: from the list's own date until the group's next list, one year, or the group's next reviewed merger or spin-off, whichever is first. So a 2018 list from 21st Century Fox stops at the Fox spin-off, and *Fox News Network, LLC* is never walked into Disney. The verifier checks the window and the exhibit's SHA-256, and labels the path `LISTED`, never `VERIFIED`.
+- **The bridge:** `(:Group)-[:SAME_AS]->(:Entity)` lands a listed walk on the hand-checked entity, where it continues up verified `OWNED_BY` edges. On 1 Mar 2018, *CNN America, Inc.* walks to Time Warner, and stops there: the AT&T deal is signed, not closed.
 
 ```mermaid
 flowchart LR
   A["(:Entity)<br/>21 · name, aliases"] -- "[:OWNED_BY] × 28<br/>valid_from · valid_to<br/>status · control_type<br/>evidence_id · indirect" --> B["(:Entity)<br/>owner"]
   A -- "[:PARTICIPATED_IN] × 11<br/>role" --> T["(:Transaction)<br/>5 · tx_kind · effective_date"]
   B -. "each OWNED_BY cites one<br/>by evidence_id" .-> EV["(:Evidence)<br/>20 · accession · filing_date<br/>excerpt · sec.gov url"]
-  L["(:ListedName)<br/>5,183 legal companies"] -- "[:LISTED_IN {country}] × 15,391" --> D["(:Disclosure)<br/>58 Exhibit 21 lists<br/>period · accession · sha256"]
+  L["(:ListedName)<br/>5,183 legal companies"] -- "[:LISTED_IN {country}] × 15,391" --> D["(:Disclosure)<br/>58 Exhibit 21 lists<br/>period · valid_to<br/>accession · sha256"]
   D -- "[:FILED_BY]" --> G["(:Group)<br/>20 media groups"]
   G -- "[:SAME_AS] × 6" --> B
   A -- "[:REPORTED_IN]" --> PF["(:PortfolioFiling)<br/>2 · latest filing · excerpt"]
@@ -282,13 +288,14 @@ flowchart LR
 | Full-text index `SEARCH` | Two indexes: outlet names and aliases (flags "Fox" as ambiguous), and 5,183 legal company names (ranks "Cable News Network" candidates). Query syntax in names like *Spacial (Mauritius) Ltd.* is escaped |
 | `CALL { … UNION … }`, `NOT (n)-[:LISTED_IN]->(a)` | Year-on-year diff of a group's subsidiaries: who joined, who left |
 | Aggregation over paths | `changed_hands`: legal names listed by more than one group, with each group's first and last year |
+| Strings and `date()` in one predicate | A listed move is legal when `d.period <= $as_of AND date($as_of) < d.valid_to`: five statements (`listed_here`, `listed_edges`, `listed_step`, `group_here`, `disclosure`) let the same walker and verifier run over all 5,183 companies, in Python and in the browser |
 | Statement timeouts, `execute_ms` | A timeout becomes `SEARCH_INCOMPLETE`; `execute_ms` is shown on every hop |
 
 One file of named statements ([`queries/walker.cypher`](queries/walker.cypher), split on `// @name`) is imported by Python and TypeScript alike. Relate **1.6.0** everywhere. What we learned about its API by running it: [`NOTES_API.md`](NOTES_API.md).
 
 ## Try it
 
-**1 minute, in the browser:** [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [CNN in 2020](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) · [Tamper](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [SEC filings and CNN today](https://genziitian.github.io/switchback/#/filings)
+**1 minute, in the browser:** [Check a claim](https://genziitian.github.io/switchback/#/check) · [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [CNN in 2020](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) · [Tamper](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [SEC filings and CNN today](https://genziitian.github.io/switchback/#/filings)
 
 **5 minutes, on your machine, no key:**
 ```bash
@@ -334,7 +341,7 @@ ANTHROPIC_API_KEY=...                  # or OPENAI_API_KEY with openai
 | `evidence` | The verbatim SEC passage behind an edge. |
 | `latest_disclosure` | The newest reviewed filing for an entity (for *"who owns it today?"*), with its date and SEC link. |
 | `filing_group` | Which group listed an exact legal name in its year-end Exhibit 21. |
-| `company_history` | Any of the 5,183 listed companies: every group that listed it, year by year, with the 10-K links. |
+| `company_history` | Any of the 5,183 listed companies: every group that listed it, year by year, with the 10-K links, and an id to walk from (`legal_moves` then offers `LISTED_IN`). |
 | `check_claim` | *"X was owned by Y on D"*: `VERIFIED`, `LISTED`, `CONTRADICTED` (naming the real owner) or `NOT_LISTED`, with the citation. |
 
 Claude Code: `claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_server.py`, then ask *"who owned CNN on 1 June 2020?"*. Claude Desktop (`claude_desktop_config.json`):
@@ -351,15 +358,17 @@ Claude Code: `claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_se
 | `src/walker.py`, `src/verify.py` | The legal-moves engine and the verifier |
 | `src/agent.py`, `src/llm.py`, `src/llm_anthropic.py` | The agent loop; Anthropic and OpenAI adapters |
 | `src/cli.py`, `src/mcp_server.py` | Terminal and MCP front ends |
-| `src/question.py`, `src/claims.py` | Plain-English questions and the draft claim checker: the model extracts fields, Relate answers |
+| `src/question.py`, `src/claims.py`, [`data/brands.json`](data/brands.json) | Plain-English questions and the draft claim checker: the model extracts fields, Relate answers. 48 reviewed brands (ESPN, Hulu, CNBC…) map to the legal names their companies use in the lists |
 | `src/edgar.py`, [`data/exhibit21/`](data/exhibit21/), [`data/edgar_manifest.json`](data/edgar_manifest.json) | The EDGAR importer: 58 Exhibit 21 filings from 20 groups, parsed rows, accession and SHA-256 per filing |
 | `src/filings.py`, `src/audit_sources.py`, [`data/source_audit.json`](data/source_audit.json) | Exhibit 21 loader and checker; the audit of every excerpt against sec.gov |
-| `bench/` | Two frozen benchmarks (v1 hand-written, [v2](bench/v2_results.md) generated), baselines, scorers, every run, replay export, newsroom and MCP trials |
+| `bench/` | Four frozen sets: v1 hand-written, [v2](bench/v2_results.md) generated, [v3](bench/v3_results.md) held out (brands, newsroom wording), and the [draft-checker eval](bench/v3_results.md#checking-drafts). Baselines, scorers, every run, replay export, newsroom and MCP trials |
 | `web/` | The browser workbench (Vite + React + `@relate/relate-wasm`) |
 | `tests/` | 268 Python tests; `web/src/**/*.test.ts`: 38 more, including native/WASM parity |
 
 ## Honest limits
 - **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges) are hand-checked and verified hop by hop: `VERIFIED`. The 5,183 Exhibit 21 companies are imported automatically and only prove that a group *listed* the name at a year end: `LISTED`, never `VERIFIED`. A listing says the company was in the group, not which subsidiary held it or since when.
+- **A list is current for at most a year.** A listing stays current until the group's next list, one year, or the group's next reviewed merger or spin-off. A group that stops filing (Time Warner after AT&T) stops answering; the verified layer takes over where it exists.
+- **Brands are a reviewed table, not a model.** 48 brands map to the legal names in the lists. A brand outside the table needs its legal name, and the reply suggests the closest ones.
 - **Exhibit 21 is the group's own list.** Some groups list only significant subsidiaries, so a missing name is `NOT_LISTED`, not "not owned". Names match exactly (case and punctuation ignored); near misses get suggestions, not guesses. Lee Enterprises was left out because its exhibit is an officers' table.
 - **Reviewed walks end on 31 December 2024.** After that, *"who owns it today?"* is answered from the latest reviewed filing and labelled `LATEST_DISCLOSURE`, never `VERIFIED`. Dates past coverage get `OUTSIDE_COVERAGE`. A negative never means "nobody owned it".
 - **Provenance is audited, not live.** On 11 Dec 2026 all 22 excerpts and both exhibits were matched against the SEC's HTML ([`data/source_audit.json`](data/source_audit.json)); `python -m src.audit_sources` repeats the check. At query time the hash only proves the excerpt is the one that was audited.
