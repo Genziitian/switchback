@@ -102,3 +102,15 @@ def test_a_company_that_left_its_group_is_not_listed(store):
     m = Fields(subject=gone, target=None, date_text="1 March 2026", kind="ultimate_owner")
     r = interpret(store, m, f"Who owned {gone} on 1 March 2026?")
     assert r["verdict"] == "NOT_LISTED"
+
+
+def test_an_invented_company_is_not_given_an_owner(store):
+    m = Fields(subject="Copper Ridge Networks, Inc.", target=None, date_text="15 March 2025", kind="ultimate_owner")
+    r = interpret(store, m, "Which company owned Copper Ridge Networks, Inc. on 15 March 2025?")
+    assert r["verdict"] == "CLARIFY" and "No company named" in r["reason"] and "answer" not in r
+
+
+def test_a_near_miss_suggests_the_listed_name(store):
+    m = Fields(subject="CNN Americ", target=None, date_text="1 June 2020", kind="ultimate_owner")
+    r = interpret(store, m, "Who owned CNN Americ on 1 June 2020?")
+    assert r["verdict"] == "CLARIFY" and r["candidates"][0] == "CNN America, Inc."

@@ -119,8 +119,12 @@ def resolve(store, fields, question):
             if hit:
                 ids['listed'] = hit
                 continue
-            return {'verdict': 'CLARIFY', 'reason': f'Use a full legal name for {term}.',
-                    'candidates': [r['name'] for r in options] + near}
+            if len(exact) > 1:
+                return {'verdict': 'CLARIFY', 'reason': f'"{term}" names more than one company.',
+                        'candidates': [r['name'] for r in exact]}
+            return {'verdict': 'CLARIFY', 'candidates': near[:5],
+                    'reason': f'No company named "{term}" in the reviewed graph or in any imported Exhibit 21 list. '
+                              'Check the exact legal name' + ('; closest listed names are below.' if near else '.')}
         if len(exact) != 1:
             ids[role + '_name'] = term
             continue
