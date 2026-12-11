@@ -3,17 +3,17 @@
   "model": "claude-haiku-5-5",
   "system": "closed_book",
   "n": 176,
-  "accuracy": 0.631,
+  "accuracy": 0.636,
   "ci95": [
-   0.557,
-   0.698
+   0.563,
+   0.704
   ],
-  "false_owner_rate": 0.051,
+  "false_owner_rate": 0.045,
   "cited_right_filing": 0.0,
   "tokens_per_question": 420,
   "families": {
    "F": "28/36",
-   "L": "38/72",
+   "L": "39/72",
    "M": "8/20",
    "N": "12/12",
    "T": "25/36"

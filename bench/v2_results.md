@@ -20,7 +20,7 @@ Accuracy with a 95% Wilson interval. A false owner is an owner asserted when it 
 | gpt-5.4-mini | Model alone | 352 | 65.3% [60.2, 70.1] | 16.8% | none | 126 |
 | claude-haiku-5-5 | **Switchback** | 176 | **100%** [97.9, 100] | **0** | **100%** | 423 |
 | claude-haiku-5-5 | Text-to-Cypher | 176 | 98.9% [96.0, 99.7] | 1 (0.6%) | 92.4% | 1,227 |
-| claude-haiku-5-5 | Model alone | 176 | 63.1% [55.7, 69.8] | 5.1% | none | 420 |
+| claude-haiku-5-5 | Model alone | 176 | 63.6% [56.3, 70.4] | 4.5% | none | 420 |
 
 By family (correct / asked):
 
@@ -31,7 +31,7 @@ By family (correct / asked):
 | gpt-5.4-mini | Model alone | 90/144 | 55/72 | 55/72 | 16/40 | 14/24 |
 | claude-haiku-5-5 | Switchback | 72/72 | 36/36 | 36/36 | 20/20 | 12/12 |
 | claude-haiku-5-5 | Text-to-Cypher | 71/72 | 36/36 | 36/36 | **19/20** | 12/12 |
-| claude-haiku-5-5 | Model alone | 38/72 | 25/36 | 28/36 | 8/20 | 12/12 |
+| claude-haiku-5-5 | Model alone | 39/72 | 25/36 | 28/36 | 8/20 | 12/12 |
 
 ## What the misses were
 - **Text-to-Cypher, OpenAI, T 47/72.** Every one of the 25 missed true claims had a relationship backwards: 24 wrote `(g:Group)-[:FILED_BY]->(d)` and one wrote `(d)-[:LISTED_IN]->(n)`. It got no rows and answered "no", so true claims came back false. The schema in its prompt gives the right direction.
@@ -48,5 +48,6 @@ Both fixes are covered by tests. The questions did not change. The pre-fix logs 
 ## Scoring notes
 - **Same group:** owner names are compared by their tokens, without legal suffixes (*Comcast* = *Comcast Corporation*). An intermediate parent counts as correct if the expected group lists it, so *AMC Networks Inc.* is right where the group is AMC.
 - **No owner claimed:** a reply of `null`, `unknown` or the company's own name counts as no owner claimed. It is not a false owner, and it is not a correct answer for a real company. This rule was settled after the runs, and `--rescore` applies it to every logged reply. It moved the "model alone" rows in both directions, and no other row changed.
+- **Intermediate parents, re-scored with v3:** the v3 scorer credits an owner on the hand-checked chain, a name the group lists exactly, or an alias of the group, and refuses a token-only match to another group. One v2 reply changed: Claude alone said *NBCUniversal* for a Comcast company (L007), now correct. See [v3 scoring notes](v3_results.md#scoring-notes).
 
 Reproduce: `python -m bench.run_v2 --systems switchback --repeats 1` (set `SWITCHBACK_PROVIDER` and `SWITCHBACK_MODEL`), then `python -m bench.run_v2 --summary`.

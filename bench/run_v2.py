@@ -151,8 +151,64 @@ def real_owner(owner, subject: str):
     return owner
 
 
+_ALIASES: dict = {}
+_GROUP_NAMES: dict = {}
+
+
+def aliases(store, name: str) -> list[str]:
+    """A hand-checked entity's other names: '21st Century Fox', 'WarnerMedia', 'Discovery Communications'."""
+    if name not in _ALIASES:
+        rows = store.run("MATCH (e:Entity) WHERE e.name = $n RETURN e.aliases AS a", {"n": name}).rows
+        _ALIASES[name] = [name, *(rows[0]["a"] or [] if rows else [])]
+    return _ALIASES[name]
+
+
+def names(store, owner, name) -> bool:
+    return bool(owner) and bool(name) and any(same_group(owner, a) for a in aliases(store, name))
+
+
+def in_group(store, owner, group, subject="") -> bool:
+    """An intermediate parent: a company the group lists, matched by name tokens ('NBCUniversal' = 'NBCUniversal, LLC')."""
+    if group not in _GROUP_NAMES:
+        rows = store.run("MATCH (n:ListedName)-[:LISTED_IN]->(:Disclosure)-[:FILED_BY]->(g:Group {name: $g}) "
+                         "RETURN DISTINCT n.name AS name", {"g": group}).rows
+        _GROUP_NAMES[group] = {frozenset(tokens(r["name"])) for r in rows} - {frozenset()}
+        _GROUP_NAMES[group + "*exact"] = {r["name"].lower().rstrip(".") for r in rows}
+    if owner and owner.lower().rstrip(".") in _GROUP_NAMES[group + "*exact"]:
+        return True                        # the group lists this exact name (Paramount Skydance lists 'Paramount Global')
+    if "*groups" not in _GROUP_NAMES:      # every filer and its aliases: naming another group is a group-level answer
+        rows = store.run("MATCH (g:Group) OPTIONAL MATCH (g)-[:SAME_AS]->(e:Entity) "
+                         "RETURN g.name AS name, e.aliases AS a").rows
+        _GROUP_NAMES["*groups"] = {r["name"]: {frozenset(tokens(n)) for n in [r["name"], *(r["a"] or [])]} for r in rows}
+    key = frozenset(tokens(owner or ""))
+    if key == frozenset(tokens(subject)):
+        return False                       # 'Perpetual Limited' is not a parent of 'Perpetual Corporation'
+    if any(key in ks for g, ks in _GROUP_NAMES["*groups"].items() if g != group):
+        return False                       # 'Time Warner' only token-matches WBD's 'Time Warner Holdings Limited'
+    return bool(owner) and key in _GROUP_NAMES[group]
+
+
+def on_verified_path(store, q, owner) -> bool:
+    """For an outlet with a verified chain: any company on the chain is a right answer (an intermediate parent)."""
+    ent = store.run("MATCH (e:Entity) WHERE e.name = $n RETURN e.id AS id", {"n": q["subject"]}).rows
+    if not ent:
+        return False
+    gt = store.run("MATCH p = SHORTEST 1 (a:Entity {id: $id})-[r:OWNED_BY WHERE r.status = 'completed' "
+                   "AND r.control_type IN ['wholly_owned', 'majority', 'voting'] AND r.valid_from <= date($d) "
+                   "AND (r.valid_to IS NULL OR date($d) < r.valid_to)]->+(top:Entity) "
+                   "RETURN [n IN nodes(p)[1..] | n.name] AS names ORDER BY size(names) DESC LIMIT 1",
+                   {"id": ent[0]["id"], "d": q["date"]}).rows
+    return bool(gt) and any(names(store, owner, n) for n in gt[0]["names"])
+
+
 def score(store, q, out) -> dict:
     owner = real_owner(out.get("owner"), q["subject"])
+    if q["family"] == "X":                   # the company left its group: wrong only if it names that group
+        former = {r["g"] for r in store.run("MATCH (n:ListedName)-[:LISTED_IN]->(:Disclosure)-[:FILED_BY]->(g:Group) "
+                                            "WHERE toLower(n.name) = toLower($s) RETURN DISTINCT g.name AS g",
+                                            {"s": q["subject"]}).rows}
+        wrong = bool(owner) and any(names(store, owner, g) or in_group(store, owner, g, q["subject"]) for g in former)
+        return {"correct": not wrong and out.get("claim") is not True, "false_owner": wrong, "cited_ok": None}
     if q["expect"] == "NONE":
         return {"correct": not owner and out.get("claim") is not True, "false_owner": bool(owner), "cited_ok": None}
     if q["family"] in ("T", "F"):
@@ -160,8 +216,9 @@ def score(store, q, out) -> dict:
         correct = out.get("claim") is want
         false_owner = out.get("claim") is True and not want
     else:
-        correct = same_group(owner, q["expect_group"]) or same_group(out.get("group"), q["expect_group"]) \
-            or (bool(owner) and bool(listed_by(store, owner, q["expect_group"])))   # an intermediate parent in the right group
+        correct = names(store, owner, q["expect_group"]) or same_group(out.get("group"), q["expect_group"]) \
+            or in_group(store, owner, q["expect_group"], q["subject"])                       # an intermediate parent in the right group
+        correct = correct or on_verified_path(store, q, owner)
         false_owner = bool(owner) and not correct
     acc = out.get("accession")
     cited_ok = (acc in listed_by(store, q["subject"], q["expect_group"])) if acc else False
