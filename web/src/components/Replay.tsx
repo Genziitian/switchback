@@ -154,7 +154,9 @@ function SystemCard({ id, label, q, r, name }: { id: string; label: string; q: Q
             ))}
           </ol>
           {(r.refusals ?? []).map((x, i) => <div key={i} className="refusal">✗ Verifier refused: {x}</div>)}
-          <a className="livebtn" href={liveLink(q, r.trail ?? [])}>Re-verify this walk live in Relate →</a>
+          {r.trail?.length
+            ? <a className="livebtn" href={liveLink(q, r.trail)}>Re-verify this walk live in Relate →</a>
+            : r.verdict === 'NO_QUALIFYING_PATH' && <p className="small muted">The model abstained; the engine's exhaustive search confirmed no qualifying path before this was reported.</p>}
         </>
       )}
       {id === 'cypher' && (
