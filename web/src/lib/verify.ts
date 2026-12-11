@@ -5,7 +5,7 @@ export type Verdict = 'VERIFIED' | 'NO_QUALIFYING_PATH' | 'SEARCH_INCOMPLETE';
 
 export type Hop = {
   from: string; edge_id: string; type: string; dir: string; to: string; status: string; control_type: string;
-  valid_from: string | null; valid_to: string | null; evidence_id: string; to_name?: string; tx_id?: string | null; execute_ms?: number;
+  valid_from: string | null; valid_to: string | null; evidence_id: string; to_name?: string; tx_id?: string | null; execute_ms?: number; indirect?: boolean;
 };
 export type Evidence = { id: string; excerpt: string; sha256: string; [k: string]: unknown };
 export type Check = { ok: boolean; reason: string; hop: number | null };
@@ -48,6 +48,7 @@ export async function verify(args: {
   const last = trail[trail.length - 1].to;
   if (answer !== last) return fail(`answer '${answer}' is not where the trail ends ('${last}')`);
   if (qtype === 'direct_owner' && trail.length !== 1) return fail('direct owner must be exactly one hop');
+  if (qtype === 'direct_owner' && trail[0].indirect) return fail('the filing names the parent group, not the immediate legal owner (held through subsidiaries)', 0);
   if (qtype === 'ultimate_owner' && (await hasValidParent(last))) return fail('chain stops early: the answer has its own owner on this date');
   if (qtype === 'is_owned_by' && last !== target) return fail(`trail ends at '${last}', not at '${target}'`);
   return { ok: true, reason: 'ok', hop: null };

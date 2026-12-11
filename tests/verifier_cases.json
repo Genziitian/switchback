@@ -1008,6 +1008,48 @@
    "name": "unknown question type",
    "expect_ok": false,
    "expect_reason": "unknown question type"
+  },
+  {
+   "qtype": "direct_owner",
+   "as_of": "2019-06-01",
+   "start": "ent_fx",
+   "answer": "ent_21cf",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_fx",
+     "edge_id": "own_a",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_21cf",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2013-06-28",
+     "valid_to": null,
+     "evidence_id": "ev_2",
+     "indirect": true
+    }
+   ],
+   "evidence": {
+    "ev_1": {
+     "id": "ev_1",
+     "excerpt": "On March 20, 2019, Disney became the ultimate parent of 21CF.",
+     "sha256": "ddfd002de16d7b5d57f795ddd36d6a2c919528f94aedc936869e73e14cf7f6b8"
+    },
+    "ev_2": {
+     "id": "ev_2",
+     "excerpt": "FX is a general entertainment network.",
+     "sha256": "ac5f26bb99863183b20b9bbb746dcf242789622dceee65f8c09496dd987fd1c5"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "direct owner refused on a group-level (indirect) link",
+   "expect_ok": false,
+   "expect_reason": "immediate legal owner"
   }
  ]
 }

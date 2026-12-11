@@ -4,7 +4,8 @@ Mirrored in web/src/verify.ts; both run the vectors in tests/verifier_cases.json
 
 A trail is a list of hops: {from, edge_id, type, dir, to, status, control_type,
 valid_from, valid_to, evidence_id}. Question types:
-  direct_owner    exactly one hop; the answer is that hop's parent
+  direct_owner    exactly one hop; the answer is that hop's parent, and the hop must not be
+                  an indirect (group-level, held-through-subsidiaries) link
   ultimate_owner  a contiguous chain whose last node has no valid controlling parent
   is_owned_by     a contiguous chain from the asset that ends at the named owner
 Ownership means a completed OWNED_BY edge, walked upward (dir 'out'), valid on the date
@@ -92,6 +93,8 @@ def verify(
         return Check(False, f"answer {answer!r} is not where the trail ends ({last!r})")
     if qtype == "direct_owner" and len(trail) != 1:
         return Check(False, "direct owner must be exactly one hop")
+    if qtype == "direct_owner" and trail[0].get("indirect"):
+        return Check(False, "the filing names the parent group, not the immediate legal owner (held through subsidiaries)", 0)
     if qtype == "ultimate_owner" and has_valid_parent(last):
         return Check(False, "chain stops early: the answer has its own owner on this date")
     if qtype == "is_owned_by" and last != target:
