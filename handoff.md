@@ -267,3 +267,8 @@ Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.v
 - **2026-12-09 ~23:55 IST** — Claude: key present but OpenAI still reports no credits (smoke run refused). Fixed run_eval silently ignoring unknown system names. Added `src/mcp_server.py` (stdlib MCP over stdio: find_entity, legal_moves, verify_walk, evidence; read-only) + 10 tests + README section. Web: phone layout, keyboard shortcuts overlay.
 - **2026-12-10** — Claude: researched past Neo4j hackathon winners + Relate judging; wrote docs/WINNING_PLAN.md (score now vs after, P0/P1/P2, video script, schedule).
 - **2026-12-11 ~16:00 IST** — Claude: full benchmark on Claude Haiku 5.5, replay arena live, README/JUDGES.md, two correctness fixes (abstain confirmation, direct-owner on indirect links). 167 Python + 38 web tests green; 56 commits pushed.
+
+## Status, 11 Dec 16:50 IST
+- Fixed the strict-review gaps: 1,093-node store (1,042 WBD Exhibit 21 names), "who owns CNN today" from Skydance's Nov 2026 10-Q (`LATEST_DISCLOSURE`), plain-English questions (`src/question.py`, 39/39 over 3 repeats), full-context baseline (29/30, exact filings 5-6/20), live MCP trial (2/2), source audit of all 22 excerpts against sec.gov.
+- README and JUDGES updated; site redeployed; 186 Python + 38 web tests green.
+- Left for the owner: record the 2-minute video, then submit on Devpost using `docs/DEVPOST.md` (private, git-ignored).
