@@ -1,12 +1,13 @@
-<h1>Switchback</h1>
+<h1 align="center">Switchback</h1>
 
-**Ask who owned a media outlet on any date, and get the path and the SEC filing behind every step. Never a guess.**
+<p align="center"><b>Ask who owned a media outlet on any date, and get the path and the SEC filing behind every step. Never a guess.</b></p>
 
-[![Live demo](https://img.shields.io/badge/live_demo-no_install,_no_key-16a34a)](https://genziitian.github.io/switchback/)
-[![Relate](https://img.shields.io/badge/Relate-1.6.0_·_CLI_·_Python_·_WASM-6d4aff)](https://relatedb.ai)
-[![Benchmark](https://img.shields.io/badge/benchmark-30%2F30_·_0_invented-16a34a)](bench/results.md)
-[![Model](https://img.shields.io/badge/model-Claude_Haiku_5.5-d97706)](#run-the-agent-and-the-benchmark)
-[![License: MIT](https://img.shields.io/badge/license-MIT-71717a)](LICENSE)
+<p align="center">
+<a href="https://relatedb.ai"><img src="https://img.shields.io/badge/Relate-1.6.0_·_CLI_·_Python_·_WASM-6d4aff" alt="Relate 1.6.0"></a>
+<a href="#run-the-agent-and-the-benchmark"><img src="https://img.shields.io/badge/model-Claude_Haiku_5.5-d97706" alt="Model: Claude Haiku 5.5"></a>
+<a href="#repository-map"><img src="https://img.shields.io/badge/tests-167_Python_·_38_web-16a34a" alt="Tests"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-71717a" alt="License: MIT"></a>
+</p>
 
 > *"Did Disney get Fox News when it bought 21st Century Fox?"*
 >
@@ -14,7 +15,15 @@
 
 <p align="center"><img src="assets/date-flip.gif" alt="The answer changes with the date: Fox News goes to Fox Corporation on 19 March 2019, FX goes to Disney on 20 March 2019" width="900"></p>
 
-**[▶ Try it in your browser](https://genziitian.github.io/switchback/)**: Relate runs in the tab (WebAssembly), nothing to install, no key, no login. **[Judges: 1, 5 or 15 minutes →](JUDGES.md)**
+<p align="center">
+<a href="https://genziitian.github.io/switchback/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20Try%20it%20in%20your%20browser-no%20install%20%C2%B7%20no%20key-16a34a?style=for-the-badge&labelColor=15803d" height="38" alt="Try it in your browser"></a>
+<a href="JUDGES.md"><img src="https://img.shields.io/badge/For%20judges-1%20%C2%B7%205%20%C2%B7%2015%20min-6d4aff?style=for-the-badge&labelColor=4c1d95" height="38" alt="For judges: 1, 5 or 15 minutes"></a>
+<br>
+<a href="https://genziitian.github.io/switchback/#/replay"><img src="https://img.shields.io/badge/Watch%20Claude%20walk-agent%20replay-d97706?style=for-the-badge&logo=claude&logoColor=white&labelColor=92400e" height="28" alt="Watch Claude walk: agent replay"></a>
+<a href="#results-the-same-model-three-ways"><img src="https://img.shields.io/badge/Benchmark-30%2F30%20%C2%B7%200%20invented-0e7490?style=for-the-badge&labelColor=164e63" height="28" alt="Benchmark: 30/30, 0 invented"></a>
+<a href="#use-it-from-claude-mcp"><img src="https://img.shields.io/badge/Use%20it%20from%20Claude-MCP-52525b?style=for-the-badge&logo=anthropic&logoColor=white&labelColor=27272a" height="28" alt="Use it from Claude over MCP"></a>
+</p>
+<p align="center"><sub>Relate runs inside your browser tab (WebAssembly): nothing to install, no key, no login.</sub></p>
 
 ---
 
