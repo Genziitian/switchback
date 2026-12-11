@@ -5,7 +5,7 @@
 <p align="center">
 <a href="https://relatedb.ai"><img src="https://img.shields.io/badge/Relate-1.6.0_·_CLI_·_Python_·_WASM-6d4aff" alt="Relate 1.6.0"></a>
 <a href="#run-the-agent-and-the-benchmark"><img src="https://img.shields.io/badge/models-Claude_Haiku_5.5_·_GPT--5.4_mini-d97706" alt="Models: Claude Haiku 5.5 and GPT-5.4 mini"></a>
-<a href="#repository-map"><img src="https://img.shields.io/badge/tests-266_Python_·_38_web-16a34a" alt="Tests"></a>
+<a href="#repository-map"><img src="https://img.shields.io/badge/tests-268_Python_·_38_web-16a34a" alt="Tests"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-71717a" alt="License: MIT"></a>
 </p>
 
@@ -34,7 +34,7 @@
 | **AI and agents** | The model reads the question (or a whole draft), walks the graph one legal move at a time, and works through 8 MCP tools. Plain code, not the model, gives the verdict. **528/528 on 176 generated questions across two model families, with 0 false owners**; the same models on their own made up owners for invented companies. | [Results](#results-the-same-model-four-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
 | **Usefulness** | Answers *who owned this company on that day?* for any of 5,183 SEC-listed media companies, with the filing behind each answer, and **checks a draft's ownership claims** before it publishes. Also answers *who owns CNN today?* (Skydance, Nov 2026). | [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN) · [Check a draft](#check-a-draft-before-it-publishes) |
 | **Creativity** | Turns text-to-Cypher around: the model never writes a query. A live tamper test shows the verifier refusing an edited filing. | [Tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
-| **Completeness** | Browser app with a company explorer, CLI, claim checker, MCP server, agent, two frozen benchmarks, an EDGAR importer (58 filings, SHA-256 checked) and a source audit. 266 Python and 38 web tests; one `./verify.sh`. | [Try it](#try-it) |
+| **Completeness** | Browser app with a company explorer, CLI, claim checker, MCP server, agent, two frozen benchmarks, an EDGAR importer (58 filings, SHA-256 checked) and a source audit. 268 Python and 38 web tests; one `./verify.sh`. | [Try it](#try-it) |
 | **Clarity** | Judge paths of 1, 5 and 15 minutes, diagrams, and honest limits. | [JUDGES.md](JUDGES.md) |
 
 ## What it is, and what it isn't
@@ -356,7 +356,7 @@ Claude Code: `claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_se
 | `src/filings.py`, `src/audit_sources.py`, [`data/source_audit.json`](data/source_audit.json) | Exhibit 21 loader and checker; the audit of every excerpt against sec.gov |
 | `bench/` | Two frozen benchmarks (v1 hand-written, [v2](bench/v2_results.md) generated), baselines, scorers, every run, replay export, newsroom and MCP trials |
 | `web/` | The browser workbench (Vite + React + `@relate/relate-wasm`) |
-| `tests/` | 266 Python tests; `web/src/**/*.test.ts`: 38 more, including native/WASM parity |
+| `tests/` | 268 Python tests; `web/src/**/*.test.ts`: 38 more, including native/WASM parity |
 
 ## Honest limits
 - **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges) are hand-checked and verified hop by hop: `VERIFIED`. The 5,183 Exhibit 21 companies are imported automatically and only prove that a group *listed* the name at a year end: `LISTED`, never `VERIFIED`. A listing says the company was in the group, not which subsidiary held it or since when.

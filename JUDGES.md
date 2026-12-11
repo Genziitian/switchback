@@ -18,20 +18,22 @@
 </table>
 
 ## The numbers
-30 questions frozen at git tag `bench-frozen` before any model run. Three systems, one model (Claude Haiku 5.5), one scorer.
+Two frozen benchmarks, each tagged in git before any model run. Every reply is logged.
 
 <table align="center">
 <tr>
-<td align="center"><h3>30 / 30</h3><sub>correct answers</sub></td>
-<td align="center"><h3>19 / 19</h3><sub>answers that cite exactly<br>the true filings</sub></td>
-<td align="center"><h3>0 / 11</h3><sub>asserted an owner when the<br>honest answer was "none"</sub></td>
-<td align="center"><h3>7</h3><sub>wrong conclusions caught<br>by the verifier</sub></td>
+<td align="center"><h3>528 / 528</h3><sub>generated questions over<br>5,183 companies, 2 model families</sub></td>
+<td align="center"><h3>0</h3><sub>false owners from Switchback;<br>the model alone: 5–17%</sub></td>
+<td align="center"><h3>30 / 30</h3><sub>hand-written walks,<br>19/19 exact citations</sub></td>
 <td align="center"><h3>39 / 39</h3><sub>plain-English newsroom<br>questions, 3 repeats</sub></td>
-<td align="center"><h3>1,093</h3><sub>nodes in the Relate file,<br>2,056 relationships</sub></td>
+<td align="center"><h3>5,183</h3><sub>companies from 58 SEC filings<br>by 20 media groups</sub></td>
+<td align="center"><h3>5,310</h3><sub>nodes in one read-only<br>Relate file, 15,496 rels</sub></td>
 </tr>
 </table>
 
-Text-to-Cypher on the same model got 29/30, but its one miss was a confident wrong answer with a real filing attached ([see E6](https://genziitian.github.io/switchback/#/replay?r=E6)). Giving the model all 20 filings at once still cited exactly the right ones in only 5–6 of 20 answers, and used more tokens per question than Switchback (5,190 vs 4,350). The whole 90-run benchmark cost about 5¢. Full tables: [`bench/results.md`](bench/results.md) and the [README](README.md#results-the-same-model-four-ways).
+**At scale** ([`bench/v2_results.md`](bench/v2_results.md)): 176 questions generated from the SEC layer, run on GPT-5.4 mini (2 repeats) and Claude Haiku 5.5. Switchback answered all 528 and cited the right filing every time. Text-to-Cypher scored 92.9% and 98.9%, with a different failure on each model: GPT wrote relationships backwards and called 25 true claims false, and Claude answered **Time Warner** for a 2024 question because Time Warner's last list (2017) still named the company. The models alone got 63–65% and made up owners for invented companies. The benchmark also found two Switchback bugs; the run before the fix (341/352, all misses refusals) is kept in the repo.
+
+**Hand-written** ([`bench/results.md`](bench/results.md)): text-to-Cypher on the same model got 29/30, but its one miss was a confident wrong answer with a real filing attached ([see E6](https://genziitian.github.io/switchback/#/replay?r=E6)). Giving the model all 20 filings at once still cited exactly the right ones in only 5–6 of 20 answers, and used more tokens per question than Switchback (5,190 vs 4,350). The whole 90-run benchmark cost about 5¢. Full tables: [`bench/results.md`](bench/results.md) and the [README](README.md#results-the-same-model-four-ways).
 
 ## The idea in one picture
 ```mermaid
@@ -71,7 +73,7 @@ Open **https://genziitian.github.io/switchback/**. Relate runs inside your tab (
 | 2 | [Who owned CNN on 1 Jun 2020?](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) | ✓ `VERIFIED` in 3 hops to AT&T. Click a hop to read its SEC passage. |
 | 3 | [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) | A deal that was signed but had not closed is drawn in amber, and the verifier refuses it. |
 | 4 | [Tamper with one character](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) | Toggle **Tamper**: the SHA-256 badge turns red and the verifier refuses the hop. |
-| 5 | [SEC filings](https://genziitian.github.io/switchback/#/filings) | *Who owns CNN today?* Skydance, quoted from its Nov 2026 10-Q. Below it, 1,042 subsidiaries from two Exhibit 21 filings, searchable inside Relate in your tab. |
+| 5 | [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN) | Search any of 5,183 SEC-listed companies inside Relate in your tab. *CNN America, Inc.*: Time Warner's lists to 2017, then Warner Bros. Discovery's, each year linked to its 10-K. Click **Walk** to continue into the verified ownership layer. Below: what changed in a group in a year, and the 1,125 companies that changed groups. |
 | 6 | [Agent replay](https://genziitian.github.io/switchback/#/replay) | Recorded Claude runs from the benchmark, side by side with text-to-Cypher and retrieval. It opens on text-to-Cypher's confident wrong answer (E6). |
 
 > **Tip:** the **Console** tab lists every statement the page sent to Relate, its `execute_ms`, and Relate's own `classify()` result (`r` means read-only).
@@ -122,13 +124,19 @@ ANTHROPIC_API_KEY=...
 .venv/bin/python -m src.cli agent ent_cnn 2020-06-01 --log run.json
 ```
 
-**2. Benchmarks.** `.venv/bin/python -m bench.run_eval --limit 3` costs a fraction of a cent on Haiku; `bench.newsroom` runs the 13 plain-English questions and `bench.full_context` the all-filings baseline. The full frozen run is in [`bench/results.md`](bench/results.md), with every raw reply in [`bench/runs/`](bench/runs/).
+**2. Check a draft.** Every ownership claim in a passage, checked against the graph:
+```bash
+.venv/bin/python -m src.cli claims "CNN, which Comcast owned in June 2020, cut staff." --date 2025-03-01
+# CONTRADICTED  CNN owned by Comcast (June 2020): the verified owner on 2020-06-30 is AT&T Inc., not Comcast.
+```
 
-**3. Use it from Claude (MCP).** No key and no extra dependencies:
+**3. Benchmarks.** `.venv/bin/python -m bench.run_v2 --limit 5` is a smoke test of benchmark v2; `--summary` rebuilds its tables from the logs in [`bench/v2_runs/`](bench/v2_runs/). `bench.run_eval --limit 3` runs the hand-written one (a fraction of a cent on Haiku), `bench.newsroom` the 13 plain-English questions, and `bench.full_context` the all-filings baseline.
+
+**4. Use it from Claude (MCP).** No key and no extra dependencies:
 ```bash
 claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_server.py
 ```
-Then ask Claude *"who owned CNN on 1 June 2020?"*. It gets six tools: `find_entity`, `legal_moves`, `verify_walk`, `evidence`, `latest_disclosure` and `filing_group`. Our recorded live trial (2/2) is in [`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl).
+Then ask Claude *"who owned CNN on 1 June 2020?"*. It gets eight tools: `find_entity`, `legal_moves`, `verify_walk`, `evidence`, `latest_disclosure`, `filing_group`, `company_history` and `check_claim`. Our recorded live trial (2/2) is in [`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl).
 
 <details><summary>Claude Desktop config</summary>
 
@@ -144,17 +152,17 @@ The six criteria are scored equally. Each row gives the claim and the links that
 
 | Criterion | The claim | Proof you can check |
 |---|---|---|
-| 🔗 **Connected context** | Ownership is a path over dated relationships. Relate is the engine, not just storage: it decides which moves are legal on a date. 1,093 nodes and 2,056 relationships in one read-only file. | [`data/switchback.rl`](data/switchback.rl), committed and opened `--read-only` · [`queries/walker.cypher`](queries/walker.cypher), one file shared by Python and the browser · [`tests/test_readonly.py`](tests/test_readonly.py): every statement classifies `r`, through Python **and** `relate query --classify` · [`web/src/lib/parity.test.ts`](web/src/lib/parity.test.ts): native and WASM return the same rows |
-| 🤖 **AI and agents** | Claude reads plain-English questions, walks the graph and uses the MCP tools; a verifier gives the verdict. Measured against three baselines on the same model. | [`src/agent.py`](src/agent.py) · [`src/question.py`](src/question.py) · [`bench/results.md`](bench/results.md) · [`bench/newsroom-results.jsonl`](bench/newsroom-results.jsonl) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [`src/mcp_server.py`](src/mcp_server.py) |
-| 🧭 **Usefulness** | A newsroom question, answered with the filing, including *who owns CNN today?* Vague questions get `CLARIFY`, not a guess. Negatives are worded "in this reviewed dataset, on this date". | [Disney and Fox News](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [`NOTES_DATES.md`](NOTES_DATES.md): an accession number for every date |
+| 🔗 **Connected context** | Ownership is a path over dated relationships. Relate is the engine, not just storage: it decides which moves are legal on a date, finds the 1,125 companies that changed groups, and diffs a group's lists year to year. 5,310 nodes and 15,496 relationships in two bridged layers, one read-only file. | [`data/switchback.rl`](data/switchback.rl), committed and opened `--read-only` · [`queries/walker.cypher`](queries/walker.cypher), one file shared by Python and the browser · [`tests/test_readonly.py`](tests/test_readonly.py): every statement classifies `r`, through Python **and** `relate query --classify` · [`web/src/lib/parity.test.ts`](web/src/lib/parity.test.ts): native and WASM return the same rows |
+| 🤖 **AI and agents** | The model reads questions and drafts, walks the graph and uses 8 MCP tools; a verifier gives the verdict. 528/528 and 0 false owners on two model families, against text-to-Cypher and the model alone. | [`src/agent.py`](src/agent.py) · [`src/question.py`](src/question.py) · [`src/claims.py`](src/claims.py) · [`bench/v2_results.md`](bench/v2_results.md) · [`bench/results.md`](bench/results.md) · [`bench/newsroom-results.jsonl`](bench/newsroom-results.jsonl) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [`src/mcp_server.py`](src/mcp_server.py) |
+| 🧭 **Usefulness** | *Who owned this company on that day?* for 5,183 SEC-listed media companies, with the filing; a claim checker for drafts; *who owns CNN today?* Vague or unknown names get `CLARIFY`, not a guess. Negatives are worded "in this reviewed dataset, on this date". | [Disney and Fox News](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN) · [`NOTES_DATES.md`](NOTES_DATES.md): an accession number for every date |
 | 💡 **Creativity** | Text-to-Cypher turned around: the model never writes a query. This is the "graph-walking agent cursor" from the [Relate ideas list](https://github.com/jexp/relate-ideas), built and measured. | [Walk it yourself](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [live tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
-| ✅ **Completeness** | Browser app, CLI, MCP server, agent, frozen benchmark, EDGAR exhibit importer and source audit, all on one read-only file. | 186 Python and 38 web tests · [`data/source_audit.json`](data/source_audit.json) · [`verify.sh`](verify.sh) · 14/14 scenarios |
+| ✅ **Completeness** | Browser app with company explorer, CLI, claim checker, MCP server, agent, two frozen benchmarks, EDGAR importer and source audit, all on one read-only file. | 268 Python and 38 web tests · [`data/edgar_manifest.json`](data/edgar_manifest.json): accession and SHA-256 per filing · [`data/source_audit.json`](data/source_audit.json) · [`verify.sh`](verify.sh) · 14/14 scenarios |
 | 📖 **Clarity** | One page per audience, diagrams, and limits stated up front. | [`README.md`](README.md) · this page · [`NOTES_API.md`](NOTES_API.md): what we learned about Relate's API by running it |
 
 ## Honest limits
-- **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges, 20 SEC passages, 28 Jun 2013 to 31 Dec 2024) are hand-checked and verified hop by hop. The 1,042 Exhibit 21 names only prove a name was *listed* by a group at year end; they are not walked as ownership.
+- **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges, 20 SEC passages, 28 Jun 2013 to 31 Dec 2024) are hand-checked and verified hop by hop. The 5,183 Exhibit 21 companies only prove a group *listed* the name at a year end: `LISTED`, never `VERIFIED`. Some groups list only significant subsidiaries, so a missing name is `NOT_LISTED`, not "not owned".
 - **After 2024, "today" comes from the latest filing.** It is labelled `LATEST_DISCLOSURE` and quoted, never `VERIFIED`. A negative means "not in this reviewed dataset on this date", never "nobody owned it".
-- **Provenance was audited once, on 11 Dec 2026.** All 22 excerpts and both exhibits matched the SEC's HTML ([`data/source_audit.json`](data/source_audit.json)); `python -m src.audit_sources` repeats it. At query time the hash only proves the excerpt is the audited one.
+- **Provenance was audited once, on 11 Dec 2026.** All 22 excerpts and the two WBD exhibits matched the SEC's HTML ([`data/source_audit.json`](data/source_audit.json)); `python -m src.audit_sources` repeats it. The 58 imported exhibits were fetched from EDGAR by code, with the SHA-256 of each recorded. At query time the hash only proves the excerpt is the audited one.
 - **Group-level links.** After 2022, CNN, TNT, TBS and HBO link to Warner Bros. Discovery directly, because the filing names the group, not the subsidiaries in between. These links answer "who ultimately owns it" and are refused for "who is the immediate parent".
 - **The browser never calls a model.** Agent replay shows runs recorded with the CLI; live model runs need your own key.
-- **The benchmarks are ours and small.** 30 frozen and 13 newsroom questions, readable in full in [`bench/questions.jsonl`](bench/questions.jsonl) and [`bench/newsroom_cases.json`](bench/newsroom_cases.json).
+- **The benchmarks are ours.** 30 hand-written, 13 newsroom and 176 generated questions over our own graph: they test faithfulness to the filings, not world knowledge. Read them all in [`bench/questions.jsonl`](bench/questions.jsonl), [`bench/newsroom_cases.json`](bench/newsroom_cases.json) and [`bench/v2_questions.jsonl`](bench/v2_questions.jsonl).
