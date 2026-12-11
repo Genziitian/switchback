@@ -165,6 +165,36 @@ flowchart TB
 2. **The verifier decides.** A conclusion is a proposal. [`src/verify.py`](src/verify.py) (mirrored in [`web/src/lib/verify.ts`](web/src/lib/verify.ts); both run the same 21 shared test vectors) checks that the trail is connected, that every hop is a completed controlling `OWNED_BY` edge valid on the date (half-open intervals: the closing day belongs to the new owner), and that every passage's SHA-256 matches the committed hash.
 3. **Refusals are the feature.** Signed-but-unclosed deals sit in the graph as amber `intended` edges: walkable, labelled, never verified. Minority stakes never answer "owner". A link the filing states only at group level answers "who ultimately owns it", never "who is the immediate parent". "Fox" is flagged as ambiguous.
 
+### One walk, turn by turn
+Two real runs from the benchmark: [C1](https://genziitian.github.io/switchback/#/replay?r=C1) verifies in three hops, and in [D4](https://genziitian.github.io/switchback/#/replay?r=D4) the verifier refuses Claude's answer before anyone sees it.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant W as Walker
+  participant R as Relate (read-only)
+  participant C as Claude Haiku 5.5
+  participant V as Verifier
+  W->>R: edges(CNN, 2020-06-01)
+  R-->>W: [own_0017 → Turner Broadcasting]
+  W->>C: {question, as_of, here: CNN, edges, trail: [], hops_left: 10}
+  C-->>W: step own_0017 "completed, wholly owned, valid on 2020-06-01"
+  Note over W,C: Same loop: Turner → Time Warner (own_0020) → AT&T (own_0023)
+  C-->>W: conclude AT&T
+  W->>V: trail [own_0017, own_0020, own_0023]
+  V-->>W: ✓ VERIFIED: 3 hops, 3 SEC passages, 3 hashes match
+  rect rgba(220, 38, 38, 0.12)
+  Note over W,V: Benchmark D4: "Did Disney own Fox News on 1 Jan 2020?"
+  C-->>W: conclude Fox Corporation
+  W->>V: trail [own_0004]
+  V-->>W: ✗ refused: trail ends at Fox Corporation, not Disney
+  W->>C: "Refused: … Keep walking or abstain."
+  C-->>W: abstain
+  W->>R: engine re-checks every path
+  R-->>W: none exists → ⚠ NO_QUALIFYING_PATH
+  end
+```
+
 <p align="center"><img src="assets/tamper.png" alt="Tamper test: one character of the merger filing changes, the hash badge turns red and the verifier refuses the hop" width="900"></p>
 <p align="center"><sub>Change one character of a filing (in memory only): the hash turns red and the verifier refuses the hop. <a href="https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019">Try it</a>.</sub></p>
 
