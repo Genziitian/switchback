@@ -15,3 +15,4 @@ web/public/results.json
 data/*.tmp.rl
 docs/
 web/public/replay.json
+data/edgar_raw/
