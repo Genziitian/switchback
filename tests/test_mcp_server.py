@@ -89,3 +89,12 @@ def test_company_history_follows_a_legal_name_across_groups(server):
 
 def test_company_history_handles_parentheses(server):
     assert server.company_history("Spacial (Mauritius) Ltd.")["picked"] == "Spacial (Mauritius) Ltd."
+
+
+def test_a_listed_company_walks_and_verifies_as_listed(server):
+    s = server
+    h = s.company_history("Fox News Network, LLC")
+    moves = s.legal_moves(h["id"], "2018-09-01")["moves"]
+    assert [m["type"] for m in moves] == ["LISTED_IN"]
+    r = s.verify_walk(h["id"], "2018-09-01", [moves[0]["edge_id"]], "ultimate_owner")
+    assert r["verdict"] == "LISTED" and r["answer"]["id"] == "ent_21cf"

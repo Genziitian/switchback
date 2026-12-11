@@ -10,6 +10,8 @@ from src.llm import load_dotenv
 CASES = [
     ('Who ultimately owned CNN on June 1, 2020? Check the walk and cite the filings.', 'verify_walk', 'ent_att'),
     ('Which group listed CNN America, Inc. in its year-end 2025 exhibit? Cite the exhibit.', 'filing_group', 'Warner Bros. Discovery, Inc.'),
+    ('A draft says: "Comcast owned CNN on 15 June 2020." Is that right? Cite the filing.', 'check_claim', 'CONTRADICTED'),
+    ('Who owned the company called Fox News Network, LLC on 1 September 2018? Walk it and cite the exhibit.', 'verify_walk', 'ent_21cf'),
 ]
 
 
@@ -45,7 +47,9 @@ def trial(proc, question, tool, expected):
                 data = result.get('structuredContent') or {}
                 if block.name == tool:
                     if tool == 'verify_walk':
-                        checked |= data.get('verdict') == 'VERIFIED' and data.get('answer', {}).get('id') == expected
+                        checked |= data.get('verdict') in ('VERIFIED', 'LISTED') and data.get('answer', {}).get('id') == expected
+                    elif tool == 'check_claim':
+                        checked |= data.get('verdict') == expected
                     else:
                         checked |= any(r['reporting_group'] == expected for r in data.get('records', []))
                 trace.append({'tool': block.name, 'arguments': block.input, 'result': data})

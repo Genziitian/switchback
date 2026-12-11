@@ -19,6 +19,7 @@ if __package__ in (None, ""):          # run as a script path: make `src` import
 
 from src.relate_client import open_store
 from src.seed_model import STORE_PATH
+from src.verify import tier
 from src.walker import BudgetExhausted, IllegalMove, Walker, Q, fulltext_term
 
 PROTOCOL_VERSION = "2025-06-18"
@@ -43,15 +44,18 @@ TOOLS = [
           "LISTED with the SEC filing, CONTRADICTED with the real owner, or no verdict. Copy names from the text.",
           {"subject": {"type": "string"}, "owner": {"type": "string"}, "date": DATE}, ["subject", "owner", "date"]),
     _tool("company_history", "Search a legal company name across 58 SEC Exhibit 21 filings (20 media groups, 2015-2026) "
-          "and return every group that listed it, by year, with the filing. Shows when a company changed hands.",
+          "and return every group that listed it, by year, with the filing. Shows when a company changed hands. "
+          "The returned id can start a walk: legal_moves offers a LISTED_IN move to the group whose list is current.",
           {"text": {"type": "string"}}, ["text"]),
     _tool("find_entity", "Search companies and outlets by name or alias. Returns candidate entity ids; "
           "if ambiguous, ask the user which one they mean.", {"text": {"type": "string"}}, ["text"]),
     _tool("legal_moves", "The ownership edges you may walk from an entity on a date (both directions). "
-          "Each has an edge_id, status (completed or intended), control_type and validity interval.",
+          "Each has an edge_id, status (completed or intended), control_type and validity interval. "
+          "From a listed company (an id from company_history) the move is LISTED_IN, to its group's current Exhibit 21.",
           {"entity_id": {"type": "string"}, "as_of": DATE}, ["entity_id", "as_of"]),
     _tool("verify_walk", "Replay a walk (a list of edge_ids from start) on a date and run the verifier. "
-          "Returns VERIFIED with the answer and per-hop SEC evidence, or the reason it was refused.",
+          "Returns VERIFIED (every hop a hand-checked passage) or LISTED (the path opens with a group's Exhibit 21) "
+          "with the answer and per-hop evidence, or the reason it was refused.",
           {"start": {"type": "string"}, "as_of": DATE, "edge_ids": {"type": "array", "items": {"type": "string"}},
            "qtype": {"type": "string", "enum": QTYPES}, "target": {"type": "string", "description": "for is_owned_by"}},
           ["start", "as_of", "edge_ids", "qtype"]),
@@ -84,7 +88,7 @@ class Server:
         top = found[0]
         exact = [r for r in found if r["name"].casefold() == text.strip().casefold()]
         pick = exact[0] if exact else top
-        return {"candidates": [r["name"] for r in found[:8]], "picked": pick["name"],
+        return {"candidates": [r["name"] for r in found[:8]], "picked": pick["name"], "id": pick["id"],
                 "history": self.store.run(Q["company_history"], {"id": pick["id"]}).rows}
 
     def find_entity(self, text: str) -> dict:
@@ -96,6 +100,7 @@ class Server:
         w = Walker(self.store, as_of)
         here = w.here(entity_id)
         keep = ("edge_id", "dir", "to_id", "to_name", "status", "control_type", "valid_from", "valid_to", "evidence_id")
+        keep += ("type",)
         moves = [{k: e.get(k) for k in keep} for e in w.edges(entity_id) if e["steppable"]] if here["in_corpus"] else []
         return {"entity": {"id": entity_id, "name": here["name"]}, "as_of": as_of, "in_corpus": here["in_corpus"], "moves": moves}
 
@@ -112,7 +117,7 @@ class Server:
         hops = [{k: h[k] for k in ("from", "edge_id", "to", "to_name", "status", "control_type", "valid_from", "valid_to", "evidence_id")}
                 for h in w.trail]
         if check.ok:
-            return {"verdict": "VERIFIED", "answer": {"id": node, "name": w.trail[-1]["to_name"] if w.trail else start}, "hops": hops}
+            return {"verdict": tier(w.trail), "answer": {"id": node, "name": w.trail[-1]["to_name"] if w.trail else start}, "hops": hops}
         return {"verdict": "REFUSED", "reason": check.reason, "at_hop": check.hop, "hops": hops}
 
     def evidence(self, evidence_id: str) -> dict:
