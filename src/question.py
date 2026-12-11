@@ -36,7 +36,7 @@ def mentioned(value, question):
         r'(?<!\w)' + re.escape(value.strip()) + r'(?!\w)', question, re.IGNORECASE) is not None
 
 
-BRANDS = {company_key(b['brand']): b['legal_name']
+BRANDS = {company_key(b['brand']): b['legal_names']
           for b in json.loads((ROOT / 'data' / 'brands.json').read_text())['brands']}
 
 
@@ -47,10 +47,10 @@ def company(store, term):
     hits = store.run(Q['company_find'], {'q': fulltext_term(term)}).rows
     exact = [h for h in hits if h['id'] == key]
     if not exact and key in BRANDS:
-        legal = BRANDS[key]
-        rows = store.run(Q['listed_here'], {'id': company_key(legal), 'as_of': '1900-01-01'}).rows
-        if rows:
-            return {'id': rows[0]['id'], 'name': rows[0]['name'], 'brand': term}, []
+        names = [r for n in BRANDS[key]
+                 for r in store.run(Q['listed_here'], {'id': company_key(n), 'as_of': '1900-01-01'}).rows]
+        if names:
+            return {'id': names[0]['id'], 'name': names[0]['name'], 'brand': term, 'alternates': names}, []
     return (exact[0] if exact else None), [h['name'] for h in hits[:6]]
 
 
@@ -61,6 +61,10 @@ def listed_answer(store, hit, day, kind, target_name=None):
     Tier LISTED: the group's current Exhibit 21 on that day names the company. A list stops being
     current at the group's next list, after a year, or when the group takes part in a reviewed deal
     (build_graph.listing_windows). No current list naming it: NOT_LISTED, with the reason."""
+    if hit.get('alternates'):                               # a brand's legal name on that date: the latest listed by then
+        dated = [(max([str(r['period']) for r in store.run(Q['company_history'], {'id': a['id']}).rows
+                       if str(r['period']) <= day] or ['']), a) for a in hit['alternates']]
+        hit = {**hit, **max(dated, key=lambda x: x[0])[1]}
     rows = store.run(Q['company_history'], {'id': hit['id']}).rows
     base = {'subject': hit['name'], 'as_of': day, 'tier': 'LISTED', 'history': rows}
     if hit.get('brand'):

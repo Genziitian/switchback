@@ -20,8 +20,9 @@ def store():
 
 @pytest.mark.parametrize("b", BRANDS, ids=[b["brand"] for b in BRANDS])
 def test_every_legal_name_is_listed_exactly(store, b):
-    rows = store.run("MATCH (n:ListedName {id: $id}) RETURN n.name AS name", {"id": company_key(b["legal_name"])}).rows
-    assert rows and rows[0]["name"] == b["legal_name"]
+    for name in b["legal_names"]:
+        rows = store.run("MATCH (n:ListedName {id: $id}) RETURN n.name AS name", {"id": company_key(name)}).rows
+        assert rows and rows[0]["name"] == name
 
 
 def test_brands_are_unique():
@@ -39,3 +40,9 @@ def test_a_sold_brand_is_not_listed_after_the_sale(store):
     m = Fields(subject="Simon & Schuster", target=None, date_text="1 June 2024", kind="ultimate_owner")
     r = interpret(store, m, "Who owned Simon & Schuster on 1 June 2024?")
     assert r["verdict"] == "NOT_LISTED" and "Paramount" in r["reason"]
+
+
+def test_a_brand_follows_its_company_when_it_becomes_an_llc(store):
+    m = Fields(subject="ESPN", target=None, date_text="21 October 2026", kind="ultimate_owner")
+    r = interpret(store, m, "Who owned ESPN on 21 October 2026?")
+    assert r["verdict"] == "LISTED" and r["answer"] == "The Walt Disney Company" and "ESPN, LLC" in r["brand"]

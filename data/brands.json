@@ -1,197 +1,297 @@
 {
- "_doc": "Reviewed brand names: the main operating company each brand trades as, copied exactly from the group's own Exhibit 21. Used only to turn a brand into a legal name; every answer still comes from the lists and the walk. tests/test_brands.py checks every legal name is in the graph.",
+ "_doc": "Reviewed brand names: the legal names each brand's main operating company has used, copied exactly from the groups' own Exhibit 21 lists (a company re-registered as an LLC keeps its brand). Used only to turn a brand into a legal name; the one current on the date is used, and every answer still comes from the lists and the walk. tests/test_brands.py checks every legal name is in the graph.",
  "brands": [
   {
    "brand": "CNN",
-   "legal_name": "Cable News Network, Inc."
+   "legal_names": [
+    "Cable News Network, Inc.",
+    "Cable News Network, LLC"
+   ]
   },
   {
    "brand": "HBO",
-   "legal_name": "Home Box Office, Inc."
+   "legal_names": [
+    "Home Box Office, Inc."
+   ]
   },
   {
    "brand": "Warner Bros.",
-   "legal_name": "Warner Bros. Entertainment Inc."
+   "legal_names": [
+    "Warner Bros. Entertainment Inc."
+   ]
   },
   {
    "brand": "Discovery",
-   "legal_name": "Discovery Communications, LLC"
+   "legal_names": [
+    "Discovery Communications, LLC"
+   ]
   },
   {
    "brand": "Food Network",
-   "legal_name": "Television Food Network, G.P."
+   "legal_names": [
+    "Television Food Network, G.P."
+   ]
   },
   {
    "brand": "Cartoon Network",
-   "legal_name": "The Cartoon Network, Inc."
+   "legal_names": [
+    "The Cartoon Network, Inc."
+   ]
   },
   {
    "brand": "Bleacher Report",
-   "legal_name": "Bleacher Report, Inc."
+   "legal_names": [
+    "Bleacher Report, Inc."
+   ]
   },
   {
    "brand": "ESPN",
-   "legal_name": "ESPN, Inc."
+   "legal_names": [
+    "ESPN, Inc.",
+    "ESPN, LLC"
+   ]
   },
   {
    "brand": "ABC",
-   "legal_name": "ABC, Inc."
+   "legal_names": [
+    "ABC, Inc."
+   ]
   },
   {
    "brand": "Hulu",
-   "legal_name": "Hulu, LLC"
+   "legal_names": [
+    "Hulu, LLC"
+   ]
   },
   {
    "brand": "Pixar",
-   "legal_name": "Pixar"
+   "legal_names": [
+    "Pixar"
+   ]
   },
   {
    "brand": "Marvel",
-   "legal_name": "Marvel Entertainment, LLC"
+   "legal_names": [
+    "Marvel Entertainment, LLC"
+   ]
   },
   {
    "brand": "Lucasfilm",
-   "legal_name": "Lucasfilm Ltd. LLC"
+   "legal_names": [
+    "Lucasfilm Ltd. LLC"
+   ]
   },
   {
    "brand": "National Geographic",
-   "legal_name": "National Geographic Partners, LLC"
+   "legal_names": [
+    "National Geographic Partners, LLC"
+   ]
   },
   {
    "brand": "NBCUniversal",
-   "legal_name": "NBCUniversal Media, LLC"
+   "legal_names": [
+    "NBCUniversal Media, LLC"
+   ]
   },
   {
    "brand": "CNBC",
-   "legal_name": "CNBC LLC"
+   "legal_names": [
+    "CNBC LLC"
+   ]
   },
   {
    "brand": "MSNBC",
-   "legal_name": "MSNBC Cable L.L.C."
+   "legal_names": [
+    "MSNBC Cable L.L.C."
+   ]
   },
   {
    "brand": "Telemundo",
-   "legal_name": "Telemundo Group LLC"
+   "legal_names": [
+    "Telemundo Group LLC"
+   ]
   },
   {
    "brand": "Peacock",
-   "legal_name": "Peacock TV LLC"
+   "legal_names": [
+    "Peacock TV LLC"
+   ]
   },
   {
    "brand": "Sky",
-   "legal_name": "Sky Limited"
+   "legal_names": [
+    "Sky Limited"
+   ]
   },
   {
    "brand": "Fandango",
-   "legal_name": "Fandango Media, LLC"
+   "legal_names": [
+    "Fandango Media, LLC"
+   ]
   },
   {
    "brand": "DreamWorks",
-   "legal_name": "DreamWorks, LLC"
+   "legal_names": [
+    "DreamWorks, LLC"
+   ]
   },
   {
    "brand": "Fox News",
-   "legal_name": "Fox News Network, LLC"
+   "legal_names": [
+    "Fox News Network, LLC"
+   ]
   },
   {
    "brand": "FX",
-   "legal_name": "FX Networks, LLC"
+   "legal_names": [
+    "FX Networks, LLC"
+   ]
   },
   {
    "brand": "Fox Broadcasting",
-   "legal_name": "Fox Broadcasting Company, LLC"
+   "legal_names": [
+    "Fox Broadcasting Company, LLC",
+    "Fox Broadcasting Company"
+   ]
   },
   {
    "brand": "Tubi",
-   "legal_name": "Tubi, Inc."
+   "legal_names": [
+    "Tubi, Inc."
+   ]
   },
   {
    "brand": "CBS",
-   "legal_name": "CBS Broadcasting Inc."
+   "legal_names": [
+    "CBS Broadcasting Inc."
+   ]
   },
   {
    "brand": "Showtime",
-   "legal_name": "Showtime Networks Inc."
+   "legal_names": [
+    "Showtime Networks Inc."
+   ]
   },
   {
    "brand": "Paramount Pictures",
-   "legal_name": "Paramount Pictures Corporation"
+   "legal_names": [
+    "Paramount Pictures Corporation"
+   ]
   },
   {
    "brand": "Simon & Schuster",
-   "legal_name": "Simon & Schuster, Inc."
+   "legal_names": [
+    "Simon & Schuster, Inc."
+   ]
   },
   {
    "brand": "Pluto TV",
-   "legal_name": "Pluto Inc."
+   "legal_names": [
+    "Pluto Inc."
+   ]
   },
   {
    "brand": "SundanceTV",
-   "legal_name": "SundanceTV LLC"
+   "legal_names": [
+    "SundanceTV LLC"
+   ]
   },
   {
    "brand": "AMC",
-   "legal_name": "AMC Network Entertainment LLC"
+   "legal_names": [
+    "AMC Network Entertainment LLC"
+   ]
   },
   {
    "brand": "Pandora",
-   "legal_name": "Pandora Media, LLC"
+   "legal_names": [
+    "Pandora Media, LLC"
+   ]
   },
   {
    "brand": "SiriusXM",
-   "legal_name": "Sirius XM Radio Inc."
+   "legal_names": [
+    "Sirius XM Radio Inc.",
+    "Sirius XM Radio LLC."
+   ]
   },
   {
    "brand": "USA Today",
-   "legal_name": "USA TODAY Co., Inc."
+   "legal_names": [
+    "USA TODAY Co., Inc."
+   ]
   },
   {
    "brand": "The Athletic",
-   "legal_name": "The Athletic Media Company"
+   "legal_names": [
+    "The Athletic Media Company"
+   ]
   },
   {
    "brand": "Wirecutter",
-   "legal_name": "Wirecutter, Inc."
+   "legal_names": [
+    "Wirecutter, Inc."
+   ]
   },
   {
    "brand": "Tennis Channel",
-   "legal_name": "The Tennis Channel, LLC"
+   "legal_names": [
+    "The Tennis Channel, LLC"
+   ]
   },
   {
    "brand": "Dow Jones",
-   "legal_name": "Dow Jones & Company, Inc."
+   "legal_names": [
+    "Dow Jones & Company, Inc."
+   ]
   },
   {
    "brand": "New York Post",
-   "legal_name": "NYP Holdings, Inc."
+   "legal_names": [
+    "NYP Holdings, Inc."
+   ]
   },
   {
    "brand": "HarperCollins",
-   "legal_name": "HarperCollins Publishers L.L.C."
+   "legal_names": [
+    "HarperCollins Publishers L.L.C."
+   ]
   },
   {
    "brand": "MTV",
-   "legal_name": "MTV Networks Company"
+   "legal_names": [
+    "MTV Networks Company"
+   ]
   },
   {
    "brand": "BET",
-   "legal_name": "Black Entertainment Television LLC"
+   "legal_names": [
+    "Black Entertainment Television LLC"
+   ]
   },
   {
    "brand": "Comedy Central",
-   "legal_name": "Comedy Partners"
+   "legal_names": [
+    "Comedy Partners"
+   ]
   },
   {
    "brand": "iHeartRadio",
-   "legal_name": "iHeartMedia + Entertainment, Inc."
+   "legal_names": [
+    "iHeartMedia + Entertainment, Inc."
+   ]
   },
   {
    "brand": "TNT",
-   "legal_name": "Turner Network Television, Inc."
+   "legal_names": [
+    "Turner Network Television, Inc."
+   ]
   },
   {
    "brand": "Universal Pictures",
-   "legal_name": "Universal City Studios LLC"
+   "legal_names": [
+    "Universal City Studios LLC"
+   ]
   }
  ]
 }

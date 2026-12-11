@@ -56,7 +56,7 @@ export default function Filings({ ready }: { ready: boolean }) {
   useEffect(() => {
     if (!ready || term.trim().length < 2) { setHits([]); return; }
     const t = setTimeout(() => {
-      const legal = BRANDS[companyKey(term)];
+      const legal = BRANDS[companyKey(term)]?.at(-1);
       engine.run(Q.company_find, { q: fulltextTerm(legal ?? term) }).then((r) => {
         const rows = r.rows as Hit[];
         if (legal) { const i = rows.findIndex((h) => h.id === companyKey(legal)); if (i > 0) rows.unshift(...rows.splice(i, 1)); }
