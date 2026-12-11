@@ -43,46 +43,52 @@ def company(store, term):
 
 
 def listed_answer(store, hit, day, kind, target_name=None):
-    """Answer from the groups' own subsidiary lists: the latest Exhibit 21 on or before the day.
+    """Answer from the groups' own subsidiary lists, by walking: company -LISTED_IN-> group, then any
+    verified OWNED_BY hops above the group (src/scenarios.run_walk, checked by src/verify).
 
-    Tier LISTED: the group reported the company at that year end. If the group filed a later list
-    (still on or before the day) without it, the company had left: NOT_LISTED. When the group is
-    also a hand-checked entity inside the reviewed window, the verified walk continues from it."""
+    Tier LISTED: the group's current Exhibit 21 on that day names the company. A list stops being
+    current at the group's next list, after a year, or when the group takes part in a reviewed deal
+    (build_graph.listing_windows). No current list naming it: NOT_LISTED, with the reason."""
     rows = store.run(Q['company_history'], {'id': hit['id']}).rows
+    base = {'subject': hit['name'], 'as_of': day, 'tier': 'LISTED', 'history': rows}
     prior = [r for r in rows if str(r['period']) <= day]
     if not prior:
         first = rows[0]
-        return {'verdict': 'OUTSIDE_COVERAGE', 'subject': hit['name'],
+        return {**base, 'verdict': 'OUTSIDE_COVERAGE',
                 'reason': f"The first imported list naming it is {first['group_name']}'s for {first['period']}."}
-    last = prior[-1]
-    years = [y for y in store.run(Q['group_years'], {}).rows
-             if y['group_id'] == last['group_id'] and last['period'] < str(y['period']) <= day]
-    base = {'subject': hit['name'], 'as_of': day, 'tier': 'LISTED', 'history': rows,
-            'citation': {k: last[k] for k in ('group_name', 'period', 'accession', 'url')}}
-    if years:
-        return {**base, 'verdict': 'NOT_LISTED',
-                'reason': f"Last listed by {last['group_name']} for {last['period']}; its list for "
-                          f"{years[-1]['period']} no longer names it."}
-    out = {**base, 'verdict': 'LISTED', 'answer': last['group_name'],
-           'reason': f"Listed by {last['group_name']} in its Exhibit 21 for {last['period']}, "
-                     f"the latest list on or before {day}."}
-    if last['entity_id']:
-        walker = Walker(store, day)
-        low, high = walker.meta()
-        if low <= day <= high:
-            above = run_walk(store, last['entity_id'], day, 'ultimate_owner')
-            out['above'] = {'verdict': above['verdict'], 'answer': above['answer'],
-                            'citations': [walker.evidence(h['evidence_id']) for h in above['trail']]}
-            if above['verdict'] == 'VERIFIED' and above['trail']:
-                out['answer'] = walker.here(above['answer'])['name']
-                out['reason'] += f" {last['group_name']} was itself owned by {out['answer']} (verified walk)."
-    if kind == 'is_owned_by' and target_name:
-        names = {out['answer'].casefold(), last['group_name'].casefold()}
-        if any(target_name.casefold() in n for n in names):
-            out['verdict'] = 'LISTED'
+    walk = run_walk(store, hit['id'], day, 'ultimate_owner')
+    listing = walk['trail'][0] if walk['trail'] and walk['trail'][0]['type'] == 'LISTED_IN' else None
+    if listing is None:
+        last = prior[-1]
+        cite = {k: last[k] for k in ('group_name', 'period', 'accession', 'url')}
+        later = [str(y['period']) for y in store.run(Q['group_years'], {}).rows
+                 if y['group_id'] == last['group_id'] and last['period'] < str(y['period']) <= day]
+        if later:
+            why = f"its list for {later[-1]} no longer names it."
+        elif str(last['valid_to']) == str(int(last['period'][:4]) + 1) + last['period'][4:]:
+            why = f"the group filed no newer list, so that list stopped being current on {last['valid_to']}."
         else:
+            why = (f"that list stopped being current on {last['valid_to']}, when {last['group_name']} "
+                   "took part in a reviewed merger or spin-off.")
+        return {**base, 'verdict': 'NOT_LISTED', 'citation': cite,
+                'reason': f"Last listed by {last['group_name']} for {last['period']}; " + why}
+    row = next(r for r in rows if r['accession'] == listing['evidence_id'])
+    out = {**base, 'verdict': 'LISTED', 'answer': listing['to_name'], 'trail': walk['trail'],
+           'citation': {k: row[k] for k in ('group_name', 'period', 'accession', 'url')},
+           'reason': f"Listed by {row['group_name']} in its Exhibit 21 for {row['period']}, "
+                     f"the group's current list on {day}."}
+    above = walk['trail'][1:] if walk['verdict'] == 'LISTED' else []
+    if above:
+        walker = Walker(store, day)
+        out['answer'] = above[-1]['to_name']
+        out['above'] = {'verdict': 'VERIFIED', 'answer': out['answer'],
+                        'citations': [walker.evidence(h['evidence_id']) for h in above]}
+        out['reason'] += f" {row['group_name']} was itself owned by {out['answer']} (verified walk)."
+    if kind == 'is_owned_by' and target_name:
+        names = {out['answer'].casefold(), row['group_name'].casefold()}
+        if not any(target_name.casefold() in n for n in names):
             out['verdict'] = 'CONTRADICTED'
-            out['reason'] = f"{out['answer']} listed it on {last['period']}, not {target_name}. " + out['reason']
+            out['reason'] = f"{out['answer']} listed it on {row['period']}, not {target_name}. " + out['reason']
     return out
 
 

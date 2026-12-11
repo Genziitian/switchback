@@ -77,10 +77,25 @@ def test_any_listed_company_is_answered_from_its_group_filing(store):
     assert r["citation"]["url"].startswith("https://www.sec.gov/Archives/")
 
 
-def test_old_listing_chains_into_the_verified_walk(store):
+def test_a_list_from_before_a_merger_is_not_used_after_it(store):
+    # Time Warner's last list (2017) stopped being current when AT&T closed on 2018-06-14
     m = Fields(subject="Cable News Network, Inc.", target=None, date_text="1 June 2020", kind="ultimate_owner")
     r = interpret(store, m, "Who owned Cable News Network, Inc. on 1 June 2020?")
-    assert r["verdict"] == "LISTED" and r["answer"] == "AT&T Inc." and r["above"]["verdict"] == "VERIFIED"
+    assert r["verdict"] == "NOT_LISTED" and "answer" not in r and "2018-06-14" in r["reason"]
+
+
+def test_fox_news_network_is_never_walked_into_disney(store):
+    # 21st Century Fox's 2018 list stops at the Fox spin-off (2019-03-19), a day before Disney closed
+    m = Fields(subject="Fox News Network, LLC", target=None, date_text="25 March 2019", kind="ultimate_owner")
+    r = interpret(store, m, "Who owned Fox News Network, LLC on 25 March 2019?")
+    assert r["verdict"] == "NOT_LISTED" and r.get("answer") != "The Walt Disney Company"
+
+
+def test_a_listed_walk_stops_at_a_signed_but_unclosed_deal(store):
+    m = Fields(subject="CNN America, Inc.", target=None, date_text="1 March 2018", kind="ultimate_owner")
+    r = interpret(store, m, "Who owned CNN America, Inc. on 1 March 2018?")
+    assert r["verdict"] == "LISTED" and r["answer"] == "Time Warner Inc."
+    assert [h["type"] for h in r["trail"]] == ["LISTED_IN"]
 
 
 def test_wrong_owner_in_a_claim_is_contradicted(store):
