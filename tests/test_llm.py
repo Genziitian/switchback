@@ -147,3 +147,12 @@ def test_complete_is_one_call_outside_the_walk(monkeypatch):
     post, _ = fake_post({"choices": [{"message": {"content": "oops"}}], "usage": {}})
     monkeypatch.setattr(llm, "_post", post)
     assert "_invalid" in m.complete("SYS", "Q")
+
+
+def test_json_in_fences_or_followed_by_prose_is_read():
+    fenced = '```json\n{"action":"conclude","answer_entity_id":"ent_att"}\n```'
+    trailing = '{"action":"abstain","reason":"r"}  Because nothing qualifies.'
+    assert parse_move(fenced)["answer_entity_id"] == "ent_att"
+    assert parse_move(trailing)["action"] == "abstain"
+    with pytest.raises(InvalidReply):
+        parse_move("I think it's AT&T.")

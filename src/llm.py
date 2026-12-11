@@ -39,10 +39,20 @@ class InvalidReply(ValueError):
     """The model's reply is not exactly one valid move. Costs a hop; retried once."""
 
 
+def extract_json(text: str):
+    """The first JSON value in a reply, ignoring code fences and prose around it.
+    Used the same way for the walker and both baselines, so no system is favoured."""
+    text = (text or "").strip()
+    start = min([i for i in (text.find("{"), text.find("[")) if i >= 0], default=-1)
+    if start < 0:
+        raise json.JSONDecodeError("no JSON object found", text, 0)
+    return json.JSONDecoder().raw_decode(text[start:])[0]
+
+
 def parse_move(text: str) -> dict:
     """Parse and validate one move. Raises InvalidReply with a reason the model can read."""
     try:
-        move = json.loads(text)
+        move = extract_json(text)
     except json.JSONDecodeError as e:
         raise InvalidReply(f"reply is not JSON: {e.msg}") from None
     if not isinstance(move, dict):
@@ -100,7 +110,7 @@ class ChatLLM:
         text, usage = self._send([{"role": "user", "content": prompt}], system)
         self.calls.append({"reply": text, "usage": normalise_usage(usage)})
         try:
-            reply = json.loads(text)
+            reply = extract_json(text)
         except json.JSONDecodeError:
             return {"_invalid": text[:200]}
         return reply if isinstance(reply, dict) else {"_invalid": text[:200]}
