@@ -103,6 +103,28 @@ Ownership is a **path over dated relationships**, and the answer lives in the pa
 | Did AT&T own Time Warner in 2017? | **No**: signed Oct 2016, closed 14 Jun 2018 | The October 2016 merger agreement already describes the deal. Only the edge's `intended` status and its dates say it hadn't closed. |
 | Who owned CNN on 1 Jun 2023? | **Warner Bros. Discovery** | One day, 8 Apr 2022, ends three edges and starts a new one. |
 
+The same facts as a timeline. Every bar is one dated `OWNED_BY` edge backed by a filing, and the answer depends on the day you ask:
+
+```mermaid
+gantt
+  title Top of the ownership chain, by date. Red = deal signed, not closed: walkable, never verified
+  dateFormat YYYY-MM-DD
+  axisFormat %Y
+  todayMarker off
+  section FOX News
+  21st Century Fox            :2013-06-28, 2019-03-19
+  Fox Corporation (19 Mar 2019) :active, 2019-03-19, 2024-12-31
+  section FX
+  21st Century Fox            :2013-06-28, 2019-03-20
+  Disney deal signed          :crit, 2017-12-13, 2019-03-20
+  Disney (20 Mar 2019)        :active, 2019-03-20, 2024-12-31
+  section CNN
+  Time Warner                 :2013-06-28, 2018-06-14
+  AT&T deal signed            :crit, 2016-10-22, 2018-06-14
+  AT&T (14 Jun 2018)          :active, 2018-06-14, 2022-04-08
+  Warner Bros. Discovery      :active, 2022-04-08, 2024-12-31
+```
+
 ## How it works
 ```mermaid
 flowchart LR
