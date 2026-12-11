@@ -58,7 +58,9 @@ def export(run_dir: Path) -> dict:
         else:
             entry |= {"shown": res.get("shown", [])}
         q["systems"][row["system"]] = entry
+    seed = json.loads((BENCH.parent / "data" / "corpus_seed.json").read_text())
     return {"meta": {k: meta[k] for k in ("model", "provider", "started", "commit", "questions", "systems")},
+            "names": {e["id"]: e["name"] for e in seed["entities"]},
             "labels": LABELS, "summary": summary["summary"], "tokens": summary["tokens"],
             "questions": sorted(questions.values(), key=lambda q: q["id"])}
 
