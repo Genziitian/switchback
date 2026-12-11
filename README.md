@@ -244,7 +244,7 @@ One file of named statements ([`queries/walker.cypher`](queries/walker.cypher), 
 
 ## Try it
 
-**1 minute, in the browser:** [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [CNN in 2020](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) · [Tamper](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) · [Agent replay](https://genziitian.github.io/switchback/#/replay)
+**1 minute, in the browser:** [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [CNN in 2020](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) · [Tamper](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [SEC filings and CNN today](https://genziitian.github.io/switchback/#/filings)
 
 **5 minutes, on your machine, no key:**
 ```bash
@@ -264,10 +264,14 @@ SWITCHBACK_MODEL=claude-haiku-5-5      # the model behind bench/results.md
 ANTHROPIC_API_KEY=...                  # or OPENAI_API_KEY with openai
 ```
 ```bash
+.venv/bin/python -m src.cli question "Who owns CNN today?"             # plain English: one model call, then Relate answers
 .venv/bin/python -m src.cli agent ent_cnn 2020-06-01 --log run.json   # one live walk, with the model's reasons
 .venv/bin/python -m bench.run_eval --limit 3                          # a fraction of a cent on Haiku
 .venv/bin/python -m bench.run_eval                                    # the full frozen benchmark
 .venv/bin/python -m bench.export_replay                               # refresh the browser's Agent replay
+.venv/bin/python -m bench.newsroom                                    # 13 plain-English questions x 3
+.venv/bin/python -m bench.full_context                                # the all-passages baseline
+.venv/bin/python -m src.audit_sources                                 # re-check every excerpt against sec.gov (set SEC_USER_AGENT)
 ```
 
 ### Use it from Claude (MCP)
@@ -279,6 +283,8 @@ ANTHROPIC_API_KEY=...                  # or OPENAI_API_KEY with openai
 | `legal_moves` | The ownership edges you may walk from an entity on a date. |
 | `verify_walk` | Replays a list of edge ids through the verifier: `VERIFIED` with per-hop evidence, or `REFUSED` with the reason. |
 | `evidence` | The verbatim SEC passage behind an edge. |
+| `latest_disclosure` | The newest reviewed filing for an entity (for *"who owns it today?"*), with its date and SEC link. |
+| `filing_group` | Which group listed an exact legal name in its year-end Exhibit 21. |
 
 Claude Code: `claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_server.py`, then ask *"who owned CNN on 1 June 2020?"*. Claude Desktop (`claude_desktop_config.json`):
 ```json
@@ -294,19 +300,21 @@ Claude Code: `claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_se
 | `src/walker.py`, `src/verify.py` | The legal-moves engine and the verifier |
 | `src/agent.py`, `src/llm.py`, `src/llm_anthropic.py` | The agent loop; Anthropic and OpenAI adapters |
 | `src/cli.py`, `src/mcp_server.py` | Terminal and MCP front ends |
-| `bench/` | Frozen questions, two baselines, scorer, runs, results, replay export |
+| `src/question.py` | Plain-English questions: the model extracts fields, Relate answers |
+| `src/filings.py`, `src/audit_sources.py`, [`data/source_audit.json`](data/source_audit.json) | Exhibit 21 importer and checker; the audit of every excerpt against sec.gov |
+| `bench/` | Frozen questions, three baselines, scorer, runs, results, replay export, newsroom and MCP trials |
 | `web/` | The browser workbench (Vite + React + `@relate/relate-wasm`) |
-| `tests/` | 167 Python tests; `web/src/**/*.test.ts`: 38 more, including native/WASM parity |
+| `tests/` | 186 Python tests; `web/src/**/*.test.ts`: 38 more, including native/WASM parity |
 
 ## Honest limits
-- **Small and curated, on purpose.** Two ownership clusters (Disney / 21st Century Fox / Fox Corporation; Time Warner / AT&T / Warner Bros. Discovery) plus a News Corp trap. Breadth was traded for every edge being checked against its filing.
-- **The corpus ends on 31 December 2024.** Later deals (Paramount–Skydance in 2025, the 2026 Warner Bros. Discovery combination) are outside it. "No qualifying path" never means "nobody owned it".
-- **The hash detects tampering; it does not prove provenance.** It is computed from the excerpt at build time and checked against the committed `data/evidence_hashes.json`. The source of truth is the sec.gov link beside every passage.
+- **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges) are hand-checked and verified hop by hop. The 1,042 Exhibit 21 names are imported automatically and only prove that a name was *listed* by a group at year end; they are not walked as ownership edges.
+- **Reviewed walks end on 31 December 2024.** After that, *"who owns it today?"* is answered from the latest reviewed filing and labelled `LATEST_DISCLOSURE`, never `VERIFIED`. Dates past coverage get `OUTSIDE_COVERAGE`. A negative never means "nobody owned it".
+- **Provenance is audited, not live.** On 11 Dec 2026 all 22 excerpts and both exhibits were matched against the SEC's HTML ([`data/source_audit.json`](data/source_audit.json)); `python -m src.audit_sources` repeats the check. At query time the hash only proves the excerpt is the one that was audited.
 - **The browser never calls a model.** Agent replay shows runs recorded with the CLI; live runs need your own key.
-- **The benchmark is ours.** 30 hand-written questions over our own graph, small enough to read in full in [`bench/questions.jsonl`](bench/questions.jsonl).
+- **The benchmarks are ours and small.** 30 frozen questions and 13 newsroom questions, written by us over our own graph. Read them in full in [`bench/questions.jsonl`](bench/questions.jsonl) and [`bench/newsroom_cases.json`](bench/newsroom_cases.json).
 
 ## AI tools used
-- **In the product:** the agent and both baselines call Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic) through [`src/llm_anthropic.py`](src/llm_anthropic.py); an OpenAI adapter is included. Keys are read from `.env` (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) and never committed.
+- **In the product:** the agent, the question reader and all three baselines call Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic) through [`src/llm_anthropic.py`](src/llm_anthropic.py); an OpenAI adapter is included. Keys are read from `.env` (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) and never committed.
 - **Building it:** the code, tests and docs were written with Claude Code (Anthropic) as a coding assistant, with a review pass by OpenAI Codex, under the author's direction and review. SEC passages were read on sec.gov and copied verbatim; every date was checked against its filing.
 
 Built for the [Relate by Neo4j Hackathon 2026](https://relate.devpost.com/). MIT licence.
