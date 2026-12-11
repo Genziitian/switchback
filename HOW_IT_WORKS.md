@@ -168,5 +168,5 @@ ANTHROPIC_API_KEY=...                  # or OPENAI_API_KEY with openai
 | `src/filings.py`, `src/audit_sources.py`, [`data/source_audit.json`](data/source_audit.json) | Exhibit 21 loader and checker; the audit of every excerpt against sec.gov |
 | `bench/` | Four frozen sets: v1 hand-written, [v2](bench/v2_results.md) generated, [v3](bench/v3_results.md) held out (brands, newsroom wording), and the [draft-checker eval](bench/v3_results.md#checking-drafts). Baselines, scorers, every run, replay export, newsroom and MCP trials |
 | `web/` | The browser workbench (Vite + React + `@relate/relate-wasm`) |
-| `tests/` | 346 Python tests; `web/src/**/*.test.ts`: 55 more, including native/WASM parity |
+| `tests/` | 356 Python tests; `web/src/**/*.test.ts`: 55 more, including native/WASM parity |
 

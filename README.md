@@ -14,20 +14,26 @@
 <a href="https://genziitian.github.io/switchback/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20Try%20it%20in%20your%20browser-no%20install%20%C2%B7%20no%20key-16a34a?style=for-the-badge&labelColor=15803d" height="38" alt="Try it in your browser"></a>
 <a href="JUDGES.md"><img src="https://img.shields.io/badge/For%20judges-1%20%C2%B7%205%20%C2%B7%2015%20min-6d4aff?style=for-the-badge&labelColor=4c1d95" height="38" alt="For judges: 1, 5 or 15 minutes"></a>
 <a href="https://genziitian.github.io/switchback/#/replay"><img src="https://img.shields.io/badge/Watch%20Claude%20walk-agent%20replay-d97706?style=for-the-badge&labelColor=92400e" height="38" alt="Watch Claude walk: agent replay"></a>
+<a href="https://genziitian.github.io/switchback/video/walkthrough.mp4"><img src="https://img.shields.io/badge/Watch-87%20second%20demo-b91c1c?style=for-the-badge&labelColor=7f1d1d" height="38" alt="Watch the 87 second demo"></a>
 </p>
-<p align="center"><sub>Relate 1.6.0 · one read-only file · runs in your browser tab (WebAssembly) · 346 Python and 55 web tests · MIT</sub></p>
+<p align="center"><sub>Relate 1.6.0 · one read-only file · runs in your browser tab (WebAssembly) · 356 Python and 55 web tests · MIT</sub></p>
 
 ---
 
 ## Use case
 **The problem.** Newsrooms often get one question wrong: *who owned this outlet on that day?* Media companies merge, spin off and rename, and a deal that is signed is not yet closed. A model answering from memory gives the owner it remembers, not the owner on the date, and it can't show a filing. Switchback answers from SEC filings, one dated hop at a time. It covers 5,183 SEC-listed media companies and 48 brand names editors use (*CNN*, *ESPN*, *the New York Post*), and it **checks a claim or a whole draft** before it publishes.
 
+**Who it's for:**
+- **A reporter or editor** checking *"Comcast owned CNN in June 2020"* before it prints: [contradicted, it was AT&T](https://genziitian.github.io/switchback/#/check?s=CNN&o=Comcast&d=2020-06-15), with the filing to cite.
+- **A fact-checker or archivist** adding an ownership disclosure to an old story: the owner on the day it ran, not today's.
+- **An AI writing assistant** that must not guess: the same check over MCP.
+
 **The relationships that matter.** Ownership is a **path over dated relationships**, and the answer lives in the path, not in any one document:
 
 | Question | Answer | Why a document search gets it wrong |
 |---|---|---|
 | Did Disney get Fox News? (20 Mar 2019) | **No**: Fox News → Fox Corporation | The same deal sent FX to Disney. The split is visible only by following each asset's own edge. |
-| Who owned CNN on 1 Jun 2020? | **AT&T**: CNN → Turner → Time Warner → AT&T | Three hops, three filings: the answer needs all of them, chained in order and each valid on the date. |
+| Who owned CNN on 1 Jun 2020? | **AT&T**: CNN → Turner → Time Warner → AT&T | Three hops, two filings: the answer needs all of them, chained in order and each valid on the date. |
 | Did AT&T own Time Warner in 2017? | **No**: signed Oct 2016, closed 14 Jun 2018 | The October 2016 merger agreement already describes the deal. Only the edge's `intended` status and its dates say it hadn't closed. |
 | Who owned CNN on 1 Jun 2023? | **Warner Bros. Discovery** | One day, 8 Apr 2022, ends three edges and starts a new one. |
 | Who owns CNN today? | **Skydance Corporation**, per its 10-Q filed 9 Nov 2026 | Past the end of the reviewed walks, so the answer is labelled `LATEST_DISCLOSURE`: the newest filing, quoted and linked, not a verified path. |
@@ -53,6 +59,10 @@ gantt
   AT&T (14 Jun 2018)          :active, 2018-06-14, 2022-04-08
   Warner Bros. Discovery      :active, 2022-04-08, 2024-12-31
 ```
+
+**One deal moves many companies.** [Follow a deal](https://genziitian.github.io/switchback/#/deals?g=ent_21cf) starts from a group's last SEC list and asks Relate where each company went next. 21st Century Fox's last list had 16: 3 are now on Fox Corporation's list, 3 on Disney's, and 10 on no list we hold. [Time Warner's](https://genziitian.github.io/switchback/#/deals?g=ent_time_warner) had 127, and 101 are now on Warner Bros. Discovery's. The same page walks each outlet to its new owner.
+
+<p align="center"><a href="https://genziitian.github.io/switchback/#/deals?g=ent_21cf"><img src="assets/follow-deal.png" alt="Follow a deal: 16 companies on 21st Century Fox's last list; 3 went to Fox Corporation, 3 to Disney, 10 are not listed again" width="800"></a></p>
 
 When the evidence isn't there, Switchback says so, and says how sure it is:
 
@@ -123,6 +133,7 @@ This is the [Graph-Walking Agent Cursor](https://github.com/jexp/relate-ideas/bl
 | `SHORTEST 1` with a relationship predicate | The browser's independent cross-check of every answer |
 | Full-text index `SEARCH` | Two indexes: outlet names and aliases (flags "Fox" as ambiguous), and 5,183 legal company names (ranks "Cable News Network" candidates). Query syntax in names like *Spacial (Mauritius) Ltd.* is escaped |
 | `CALL { … UNION … }`, `NOT (n)-[:LISTED_IN]->(a)` | Year-on-year diff of a group's subsidiaries: who joined, who left |
+| One question over both layers | `deal_moves` goes company → last list → next list → group; `deal_outlets` follows `OWNED_BY` paths up to the group before the deal, then `SHORTEST 1` to the owner at the top after it. A test checks the result against the raw exhibits ([`tests/test_deals.py`](tests/test_deals.py)) |
 | Aggregation over paths | `changed_hands`: legal names listed by more than one group, with each group's first and last year |
 | Strings and `date()` in one predicate | A listed move is legal when `d.period <= $as_of AND date($as_of) < d.valid_to`: five statements (`listed_here`, `listed_edges`, `listed_step`, `group_here`, `disclosure`) let the same walker and verifier run over all 5,183 companies, in Python and in the browser |
 | Statement timeouts, `execute_ms` | A timeout becomes `SEARCH_INCOMPLETE`; `execute_ms` is shown on every hop |
@@ -130,7 +141,7 @@ This is the [Graph-Walking Agent Cursor](https://github.com/jexp/relate-ideas/bl
 One file of named statements ([`queries/walker.cypher`](queries/walker.cypher), split on `// @name`) is used by both Python and TypeScript. What we learned about Relate's API by running it is in [`NOTES_API.md`](NOTES_API.md).
 
 ## Setup and run
-**In the browser (1 minute, no install):** [Check a claim](https://genziitian.github.io/switchback/#/check) · [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [CNN in 2020](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) · [Tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN)
+**In the browser (1 minute, no install):** [Check a claim](https://genziitian.github.io/switchback/#/check) · [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [CNN in 2020](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) · [Tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) · [Follow a deal](https://genziitian.github.io/switchback/#/deals?g=ent_21cf) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN)
 
 **Prerequisites:** Python 3.12, git, and the Relate 1.6.0 CLI. No API key is needed for anything except the live agent.
 
@@ -206,6 +217,7 @@ The hand-written benchmark (30/30, 19/19 exact citations), plain English (39/39)
 
 ## Honest limits
 - **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges) are hand-checked and verified hop by hop: `VERIFIED`. The 5,183 Exhibit 21 companies are imported automatically and only prove that a group *listed* the name at a year end: `LISTED`, never `VERIFIED`. A listing says the company was in the group, not which subsidiary held it or since when.
+- **Follow a deal matches legal names.** A company that was renamed, merged, or spelled differently in the new list shows as "not listed again". The lists after the deals start in 2023 or 2024, so they show where a company ended up, not the day it moved.
 - **A list is current for at most a year.** A listing stays current until the group's next list, one year, or the group's next reviewed merger or spin-off. A group that stops filing (Time Warner after AT&T) stops answering; the verified layer takes over where it exists.
 - **Brands are a reviewed table, not a model.** 48 brands map to the legal names in the lists. A brand outside the table needs its legal name, and the reply suggests the closest ones.
 - **Exhibit 21 is the group's own list.** Some groups list only significant subsidiaries, so a missing name is `NOT_LISTED`, not "not owned". Names match exactly (case and punctuation ignored); near misses get suggestions, not guesses. Lee Enterprises was left out because its exhibit is an officers' table.
