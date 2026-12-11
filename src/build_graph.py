@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import sys
 
@@ -89,6 +90,32 @@ def render(seed: dict) -> tuple[str, dict[str, str]]:
     return "\n".join(out) + "\n", hashes
 
 
+def listing_windows(seed, reports):
+    """When each Exhibit 21 stops being the group's current list (exclusive end date).
+
+    The earliest of: the group's next list; one year after the list's own date; or the first reviewed
+    transaction the group took part in after that date (a list made before a merger or spin-off says
+    nothing about who held the company afterwards)."""
+    events = {}
+    tx_dates = {t['id']: t['effective_date'] for t in seed['transactions']}
+    for p in seed['participated_in']:
+        events.setdefault(p['from'], []).append(tx_dates[p['tx']])
+    by_group = {}
+    for r in reports:
+        by_group.setdefault(r['group_id'], []).append(r)
+    out = {}
+    for gid, rs in by_group.items():
+        rs.sort(key=lambda r: r['period'])
+        for i, r in enumerate(rs):
+            start = dt.date.fromisoformat(r['period'])
+            ends = [start.replace(year=start.year + 1).isoformat()]
+            if i + 1 < len(rs):
+                ends.append(rs[i + 1]['period'])
+            ends += [d for d in events.get(gid, []) if d > r['period']]
+            out[r['accession']] = min(ends)
+    return out
+
+
 def filing_script(seed):
     """The disclosure layer: every imported Exhibit 21 row as (:ListedName)-[:LISTED_IN]->(:Disclosure)."""
     statements = ["CREATE CONSTRAINT listed_id FOR (n:ListedName) REQUIRE n.id IS UNIQUE;",
@@ -112,8 +139,10 @@ def filing_script(seed):
     for offset in range(0, len(keys), 200):
         batch = ", ".join(props({'id': k, 'name': names[k]}) for k in keys[offset:offset + 200])
         statements.append(f"UNWIND [{batch}] AS row CREATE (:ListedName {{id: row.id, name: row.name}});")
+    windows = listing_windows(seed, filings.reports())
     for report in filings.reports():
         data = {k: report[k] for k in ('accession', 'period', 'filing_date', 'url', 'sha256')}
+        data['valid_to'] = windows[report['accession']]
         statements.append(f"MATCH (g:Group {{id:{cypher_str(report['group_id'])}}}) "
                           f"CREATE (:Disclosure {props(data)})-[:FILED_BY]->(g);")
         rows = sorted({(filings.company_key(n), c) for n, c in filings.read_rows(report)})
