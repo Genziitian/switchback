@@ -73,17 +73,18 @@ flowchart TB
 ---
 
 ## 1 minute: in the browser
-Open **https://genziitian.github.io/switchback/**. Relate runs inside your tab (WebAssembly). Nothing to install, no key, no login.
+Open **https://genziitian.github.io/switchback/** and turn the date dials, or go straight to a view below. Relate runs inside your tab (WebAssembly). Nothing to install, no key, no login.
 
 | # | Click | ✓ You should see |
 |---|---|---|
-| 1 | [Did Disney get Fox News on 20 Mar 2019?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) | ⚠ `NO QUALIFYING PATH`: Fox News went to Fox Corporation the day before. Press **−1d** twice: the trail now ends at 21st Century Fox. |
+| 1 | [Did Disney get Fox News on 20 Mar 2019?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) | ✗ `NOT THE OWNER`: Fox News went to Fox Corporation the day before. Press **−1d** twice: the trail now ends at 21st Century Fox. |
 | 2 | [Who owned CNN on 1 Jun 2020?](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) | ✓ `VERIFIED` in 3 hops to AT&T. Click a hop to read its SEC passage. |
 | 3 | [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) | A deal that was signed but had not closed is drawn in amber, and the verifier refuses it. |
 | 4 | [Tamper with one character](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) | Toggle **Tamper**: the SHA-256 badge turns red and the verifier refuses the hop. |
 | 5 | [Check a claim](https://genziitian.github.io/switchback/#/check) | Click the examples. *CNN · Comcast · 2020*: ✗ `CONTRADICTED`, the verified owner is AT&T, with the 8-K. *Cable News Network, Inc. · WBD · 2025*: ≡ `LISTED`, from WBD's own Exhibit 21. Brands work too: try *ESPN* or *Hulu*. No model runs here; Relate walks it in your tab. |
 | 6 | [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN) | Search any of 5,183 SEC-listed companies inside Relate in your tab. *CNN America, Inc.*: Time Warner's lists to 2017, then Warner Bros. Discovery's, each year linked to its 10-K. Click **Walk it** to walk the company itself: a dashed `LISTED_IN` hop to its group, checked against the exhibit's SHA-256. Below: what changed in a group in a year, and the 1,125 companies that changed groups. |
-| 7 | [Agent replay](https://genziitian.github.io/switchback/#/replay) | Recorded Claude runs from the benchmark, side by side with text-to-Cypher and retrieval. It opens on text-to-Cypher's confident wrong answer (E6). |
+| 7 | [Follow a deal](https://genziitian.github.io/switchback/#/deals?g=ent_21cf) | Where every company went when 21st Century Fox was split: 3 of 16 to Fox Corporation, 3 to Disney, 10 not listed again. Click **Time Warner**: 101 of 127 are now on Warner Bros. Discovery's list. |
+| 8 | [Agent replay](https://genziitian.github.io/switchback/#/replay) | Recorded Claude runs from the benchmark, side by side with text-to-Cypher and retrieval. It opens on text-to-Cypher's confident wrong answer (E6). |
 
 > **Tip:** the **Console** tab lists every statement the page sent to Relate, its `execute_ms`, and Relate's own `classify()` result (`r` means read-only).
 
@@ -122,6 +123,14 @@ relate query -d data/switchback.rl --read-only --mode envelope \
   "MATCH (n:Entity)-[r:OWNED_BY]->(m) WHERE r.valid_from <= date('2019-03-20') AND (r.valid_to IS NULL OR date('2019-03-20') < r.valid_to) RETURN n.name, m.name"
 ```
 
+**Follow a deal in one query.** Where did the 127 companies on Time Warner's last list go? 101 to Warner Bros. Discovery; 26 are on no later list:
+```bash
+relate query -d data/switchback.rl --read-only "
+MATCH (:Group {id: 'ent_time_warner'})<-[:FILED_BY]-(:Disclosure {period: '2017-12-31'})<-[:LISTED_IN]-(n)
+OPTIONAL MATCH (n)-[:LISTED_IN]->(d)-[:FILED_BY]->(g) WHERE d.period > '2018'
+RETURN g.name AS next_group, count(DISTINCT n) AS companies"
+```
+
 ## 15 minutes: the agent, the benchmark, MCP
 **1. Live agent.** Put three lines in a git-ignored `.env` (template: [`.env.example`](.env.example)), then run one walk with the model's reasons logged:
 ```bash
@@ -145,7 +154,7 @@ ANTHROPIC_API_KEY=...
 ```bash
 claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_server.py
 ```
-Then ask Claude *"who owned CNN on 1 June 2020?"*. It gets eight tools: `find_entity`, `legal_moves`, `verify_walk`, `evidence`, `latest_disclosure`, `filing_group`, `company_history` and `check_claim`. Our recorded live trial (2/2) is in [`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl).
+Then ask Claude *"who owned CNN on 1 June 2020?"*. It gets eight tools: `find_entity`, `legal_moves`, `verify_walk`, `evidence`, `latest_disclosure`, `filing_group`, `company_history` and `check_claim`. Our recorded live trial (4/4) is in [`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl).
 
 <details><summary>Claude Desktop config</summary>
 
@@ -157,16 +166,16 @@ Then ask Claude *"who owned CNN on 1 June 2020?"*. It gets eight tools: `find_en
 ---
 
 ## Where to look, per criterion
-The six criteria are scored equally. Each row gives the claim and the links that prove it.
+The criteria and points are the ones on the Devpost page. Each row gives the claim and the links that prove it.
 
-| Criterion | The claim | Proof you can check |
-|---|---|---|
-| 🔗 **Connected context** | Ownership is a path over dated relationships. Relate is the engine, not just storage: it decides which moves are legal on a date, finds the 1,125 companies that changed groups, and diffs a group's lists year to year. 5,310 nodes and 15,496 relationships in two bridged layers, one read-only file. | [`data/switchback.rl`](data/switchback.rl), committed and opened `--read-only` · [`queries/walker.cypher`](queries/walker.cypher), one file shared by Python and the browser · [`tests/test_readonly.py`](tests/test_readonly.py): every statement classifies `r`, through Python **and** `relate query --classify` · [`web/src/lib/parity.test.ts`](web/src/lib/parity.test.ts): native and WASM return the same rows |
-| 🤖 **AI and agents** | The model reads questions and drafts, walks the graph and uses 8 MCP tools; a verifier gives the verdict. 0 false owners in 964 answers on two model families (704/704 generated, 257/260 held out), and 0 wrong verdicts on 150 planted draft claims, against text-to-Cypher and the model alone. | [`src/agent.py`](src/agent.py) · [`src/question.py`](src/question.py) · [`src/claims.py`](src/claims.py) · [`bench/v2_results.md`](bench/v2_results.md) · [`bench/v3_results.md`](bench/v3_results.md) · [`bench/results.md`](bench/results.md) · [`bench/newsroom-results.jsonl`](bench/newsroom-results.jsonl) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [`src/mcp_server.py`](src/mcp_server.py) |
-| 🧭 **Usefulness** | *Who owned this company on that day?* for 5,183 SEC-listed media companies, with the filing; the names editors use (*CNN*, *ESPN*: 48 reviewed brands); a claim checker in the browser and for drafts; *who owns CNN today?* Vague or unknown names get `CLARIFY`, not a guess. Negatives are worded "in this reviewed dataset, on this date". | [Check a claim](https://genziitian.github.io/switchback/#/check) · [Disney and Fox News](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN) · [`NOTES_DATES.md`](NOTES_DATES.md): an accession number for every date |
-| 💡 **Creativity** | Text-to-Cypher turned around: the model never writes a query. This is the "graph-walking agent cursor" from the [Relate ideas list](https://github.com/jexp/relate-ideas), built and measured on its own test: tokens, false owners and time to answer, against free queries. It doesn't replace text-to-Cypher; walking is the default, and the query stays for experts. | [Walk it yourself](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [live tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
-| ✅ **Completeness** | Browser app with company explorer, CLI, claim checker, MCP server, agent, three frozen benchmarks and a draft-check set, EDGAR importer and source audit, all on one read-only file. | 346 Python and 55 web tests · [`data/edgar_manifest.json`](data/edgar_manifest.json): accession and SHA-256 per filing · [`data/source_audit.json`](data/source_audit.json) · [`verify.sh`](verify.sh) · 14/14 scenarios |
-| 📖 **Clarity** | One page per audience, diagrams, and limits stated up front. | [`README.md`](README.md) · this page · [`NOTES_API.md`](NOTES_API.md): what we learned about Relate's API by running it |
+| Criterion | Points | The claim | Proof you can check |
+|---|---|---|---|
+| 🔗 **Relate and connected context** | 30 | Ownership is a path over dated relationships. Relate is the engine, not just storage: it decides which moves are legal on a date, finds the 1,125 companies that changed groups, and diffs a group's lists year to year. 5,310 nodes and 15,496 relationships in two bridged layers, one read-only file. [Follow a deal](https://genziitian.github.io/switchback/#/deals?g=ent_21cf) joins both layers in one answer: each company to its next group, each outlet to its new owner. | [`data/switchback.rl`](data/switchback.rl), committed and opened `--read-only` · [`queries/walker.cypher`](queries/walker.cypher), one file shared by Python and the browser · [`tests/test_readonly.py`](tests/test_readonly.py): every statement classifies `r`, through Python **and** `relate query --classify` · [`web/src/lib/parity.test.ts`](web/src/lib/parity.test.ts): native and WASM return the same rows · [`tests/test_deals.py`](tests/test_deals.py): deal results match the raw exhibits |
+| ✅ **Functionality and completeness** | 25 | Browser app with company explorer, CLI, claim checker, MCP server, agent, three frozen benchmarks and a draft-check set, EDGAR importer and source audit, all on one read-only file. | 356 Python and 55 web tests · [`data/edgar_manifest.json`](data/edgar_manifest.json): accession and SHA-256 per filing · [`data/source_audit.json`](data/source_audit.json) · [`verify.sh`](verify.sh) · 14/14 scenarios |
+| 🧭 **Usefulness** | 20 | *Who owned this company on that day?* for 5,183 SEC-listed media companies, with the filing; the names editors use (*CNN*, *ESPN*: 48 reviewed brands); a claim checker in the browser and for drafts; *who owns CNN today?* Vague or unknown names get `CLARIFY`, not a guess. Negatives are worded "in this reviewed dataset, on this date". | [Check a claim](https://genziitian.github.io/switchback/#/check) · [Disney and Fox News](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN) · [`NOTES_DATES.md`](NOTES_DATES.md): an accession number for every date |
+| 📖 **Documentation and reproducibility** | 15 | The README follows the hackathon template. A fresh clone reaches a first result with one script and no key, and limits are stated up front. | [`README.md`](README.md) · [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md) · [`verify.sh`](verify.sh) · [`NOTES_API.md`](NOTES_API.md): what we learned about Relate's API by running it |
+| 💡 **Creativity** | 10 | Text-to-Cypher turned around: the model never writes a query. This is the "graph-walking agent cursor" from the [Relate ideas list](https://github.com/jexp/relate-ideas), built and measured on its own test: tokens, false owners and time to answer, against free queries. It doesn't replace text-to-Cypher; walking is the default, and the query stays for experts. | [Walk it yourself](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [live tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
+| 🤖 **AI and agents** | named in Neo4j's announcement | The model reads questions and drafts, walks the graph and uses 8 MCP tools; a verifier gives the verdict. 0 false owners in 964 answers on two model families (704/704 generated, 257/260 held out), and 0 wrong verdicts on 150 planted draft claims, against text-to-Cypher and the model alone. | [`src/agent.py`](src/agent.py) · [`src/question.py`](src/question.py) · [`src/claims.py`](src/claims.py) · [`bench/v2_results.md`](bench/v2_results.md) · [`bench/v3_results.md`](bench/v3_results.md) · [`bench/results.md`](bench/results.md) · [`bench/newsroom-results.jsonl`](bench/newsroom-results.jsonl) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [`src/mcp_server.py`](src/mcp_server.py) |
 
 ## Honest limits
 - **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges, 20 SEC passages, 28 Jun 2013 to 31 Dec 2024) are hand-checked and verified hop by hop. The 5,183 Exhibit 21 companies only prove a group *listed* the name at a year end: `LISTED`, never `VERIFIED`. Some groups list only significant subsidiaries, so a missing name is `NOT_LISTED`, not "not owned".
