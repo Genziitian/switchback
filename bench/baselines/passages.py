@@ -27,11 +27,11 @@ def retrieve(passages: list[dict], terms: str, k: int = TOP_K) -> list[dict]:
     return ranked[:k]
 
 
-def run_passages(llm, q: dict, passages: list[dict], entities: list[dict]) -> dict:
+def run_passages(llm, q: dict, passages: list[dict], entities: list[dict], *, all_passages: bool = False) -> dict:
     names = {e["id"]: e for e in entities}
     terms = " ".join([q["question"]] + [names[i]["name"] + " " + " ".join(names[i].get("aliases") or [])
                                         for i in (q["start"], q.get("target")) if i in names])
-    top = retrieve(passages, terms)
+    top = passages if all_passages else retrieve(passages, terms)
     ctx = "\n\n".join(f"[{p['id']}] {p['issuer']} {p['doc_type']} filed {p['filing_date']}:\n{p['excerpt']}" for p in top)
     ids = ", ".join(f"{e['id']} ({e['name']})" for e in entities)
     reply = llm.complete(SYSTEM, f"Question: {q['question']}\nDate: {q['as_of']}\nEntity ids: {ids}\n\nExcerpts:\n{ctx}")
