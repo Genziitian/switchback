@@ -1,0 +1,134 @@
+{
+  "checked_on": "2026-12-11",
+  "method": "SEC HTML retrieved in a browser. Excerpts compared after NFC normalization and whitespace removal. Exhibit table cell text normalized to single spaces and serialized in source order.",
+  "excerpts": [
+    {
+      "id": "ev_21cf_sep_2013",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513281456/d562317d8k.htm"
+    },
+    {
+      "id": "ev_21cf_10k_2013_news",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513338522/d578800d10k.htm"
+    },
+    {
+      "id": "ev_21cf_10k_2013_fx",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513338522/d578800d10k.htm"
+    },
+    {
+      "id": "ev_21cf_10k_2013_film",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513338522/d578800d10k.htm"
+    },
+    {
+      "id": "ev_21cf_10k_2013_natgeo",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312513338522/d578800d10k.htm"
+    },
+    {
+      "id": "ev_newscorp_10k_2013_segment",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1564708/000119312513373501/d581644d10k.htm"
+    },
+    {
+      "id": "ev_newscorp_10k_2013_dowjones",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1564708/000119312513373501/d581644d10k.htm"
+    },
+    {
+      "id": "ev_disney_agreement_2017",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1001039/000095015717001598/form8k.htm"
+    },
+    {
+      "id": "ev_21cf_spin_2019",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312519079034/d721340d8k.htm"
+    },
+    {
+      "id": "ev_21cf_distribution_2019",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000119312519079034/d721340d8k.htm"
+    },
+    {
+      "id": "ev_21cf_merger_2019",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1308161/000095015719000308/form8k.htm"
+    },
+    {
+      "id": "ev_disney_10k_2019_tfcf",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1744489/000174448919000225/fy2019q410k.htm"
+    },
+    {
+      "id": "ev_tw_10k_2013_turner",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1105705/000119312514069071/d669953d10k.htm"
+    },
+    {
+      "id": "ev_tw_10k_2013_turner_brands",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1105705/000119312514069071/d669953d10k.htm"
+    },
+    {
+      "id": "ev_tw_10k_2013_hbo",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1105705/000119312514069071/d669953d10k.htm"
+    },
+    {
+      "id": "ev_att_agreement_2016",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/732717/000119312516744400/d268996d8k.htm"
+    },
+    {
+      "id": "ev_att_closing_2018",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/732717/000119312518194502/d609728d8k.htm"
+    },
+    {
+      "id": "ev_wbd_closing_2022",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1437107/000119312522103051/d328161d8k.htm"
+    },
+    {
+      "id": "ev_wbd_10k_2022_brands",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1437107/000143710723000019/disca-20221231.htm"
+    },
+    {
+      "id": "ev_discovery_10k_2013",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/1437107/000143710714000016/disca-2013123110k.htm"
+    },
+    {
+      "id": "0002041610-26-000067",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/2041610/000204161026000067/skyd-20260930.htm"
+    },
+    {
+      "id": "0001104659-26-113913",
+      "matched": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/2041610/000110465926113913/tm2626659d7_8k.htm"
+    }
+  ],
+  "exhibits": [
+    {
+      "year": 2024,
+      "bad": 0,
+      "count": 1002,
+      "docHash": "dfafdefc8431aeb5c7dbfe2a96a41aa1dc0c0c5fac03ef30c2e7a1e34a5824d9",
+      "hash": "edfc73696f2c0b87ec35fae730250d72c31be085712ee90e63ecbc8e9a6e0ef0",
+      "status": 200
+    },
+    {
+      "year": 2025,
+      "bad": 0,
+      "count": 1012,
+      "docHash": "f5ac4fb4afc9810b4c3ec03802b8ce55db4f4a5437454a0f0cb1ba60a47426af",
+      "hash": "c9328946fc4b4d530837c18f239a06f8e8b3cbeb92a681cde74bfca556a64c15",
+      "status": 200
+    }
+  ]
+}
