@@ -13,7 +13,14 @@ DATA = ROOT / 'data'
 
 
 def reports():
-    return json.loads((DATA / 'filings.json').read_text())
+    """Every imported Exhibit 21: one entry per 10-K, written by src/edgar.py."""
+    return json.loads((DATA / 'edgar_manifest.json').read_text())
+
+
+def company_key(name):
+    """One node per legal name across groups and years: case, punctuation and spacing ignored."""
+    import re
+    return re.sub(r'[^a-z0-9]+', ' ', name.casefold()).strip()
 
 
 def clean(value):
@@ -83,11 +90,12 @@ def read_rows(report):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('accession', choices=[r['accession'] for r in reports()])
+    p.add_argument('--title', default='List of Consolidated Subsidiaries', help='expected exhibit title')
     p.add_argument('--html', help='locally saved EDGAR exhibit HTML')
     p.add_argument('--import-rows', action='store_true', help='replace the extracted rows after validation')
     args = p.parse_args()
     report = next(r for r in reports() if r['accession'] == args.accession)
-    rows = extract(read_source(report['url'], args.html), report['title'])
+    rows = extract(read_source(report['url'], args.html), report.get('title', args.title))
     if args.import_rows:
         path = DATA / report['rows']
         temp = path.with_suffix('.tmp')
