@@ -315,6 +315,6 @@ Claude Code: `claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_se
 
 ## AI tools used
 - **In the product:** the agent, the question reader and all three baselines call Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic) through [`src/llm_anthropic.py`](src/llm_anthropic.py); an OpenAI adapter is included. Keys are read from `.env` (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) and never committed.
-- **Building it:** the code, tests and docs were written with Claude Code (Anthropic) as a coding assistant, with a review pass by OpenAI Codex, under the author's direction and review. SEC passages were read on sec.gov and copied verbatim; every date was checked against its filing.
+- **Building it:** the code, tests and docs were written with Claude Code (Anthropic) as a coding assistant, and with OpenAI Codex for a review pass and the SEC filings work (Exhibit 21 import, source audit, plain-English questions), under the author's direction and review. SEC passages were read on sec.gov and copied verbatim; every date was checked against its filing.
 
 Built for the [Relate by Neo4j Hackathon 2026](https://relate.devpost.com/). MIT licence.
