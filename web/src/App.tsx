@@ -3,6 +3,7 @@ import { EvidenceTable } from './components/EvidenceTable';
 import { Inspector } from './components/Inspector';
 import { Passage } from './components/Passage';
 import { moveKind, PathCanvas } from './components/PathCanvas';
+import { Replay } from './components/Replay';
 import { type Interval, Tracks } from './components/Tracks';
 import { engine, init, named, onLog, statementsRun } from './db';
 import { VERDICT } from './lib/colors';
@@ -205,7 +206,7 @@ export default function App() {
         <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>
       </header>
 
-      {s.tab === 'replay' ? <Replay /> : (
+      {s.tab === 'replay' ? <Replay name={nm} /> : (
         <section className="canvasarea">
           <div className="qcard">
             <div className="qkicker mono">{s.scenario ? `scenario · ${s.scenario}` : `question · ${s.qtype}`}</div>
@@ -356,17 +357,6 @@ function Keys({ onClose }: { onClose: () => void }) {
         <table><tbody>{KEYS.map(([k, d]) => <tr key={k}><td><kbd>{k}</kbd></td><td>{d}</td></tr>)}</tbody></table>
       </div>
     </div>
-  );
-}
-
-function Replay() {
-  return (
-    <main className="replay">
-      <h2>Agent replay</h2>
-      <p>This view will replay recorded runs of a language model walking the same graph with the same tools, side by side with a no-tool baseline,
-        on a frozen benchmark. The runs are recorded offline: nothing on this page calls a model.</p>
-      <p className="muted">Not recorded yet. The <a href="#/walk">Walk</a> view runs the same statements and the same verifier the agent will use.</p>
-    </main>
   );
 }
 
