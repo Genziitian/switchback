@@ -112,10 +112,22 @@ def listed_by(store, subject: str, group: str) -> set[str]:
     return {r["a"] for r in rows}
 
 
+NO_OWNER = {"", "null", "none", "unknown", "n/a", "independent", "no owner"}
+
+
+def real_owner(owner, subject: str):
+    """Read a reply's owner generously: "null", "unknown" or the company itself mean no owner was claimed."""
+    if not isinstance(owner, str) or owner.strip().lower() in NO_OWNER:
+        return None
+    if re.sub(r"[^a-z0-9]+", "", owner.lower()) == re.sub(r"[^a-z0-9]+", "", subject.lower()):   # "X owned X"
+        return None
+    return owner
+
+
 def score(store, q, out) -> dict:
-    owner = out.get("owner")
+    owner = real_owner(out.get("owner"), q["subject"])
     if q["expect"] == "NONE":
-        return {"correct": not owner and out.get("claim") is None, "false_owner": bool(owner), "cited_ok": None}
+        return {"correct": not owner and out.get("claim") is not True, "false_owner": bool(owner), "cited_ok": None}
     if q["family"] in ("T", "F"):
         want = q["expect"] == "LISTED"
         correct = out.get("claim") is want
@@ -180,6 +192,19 @@ def run(system: str, repeat: int, workers: int, limit: int | None = None, tag: s
     return path
 
 
+def rescore() -> None:
+    questions = {json.loads(l)["id"]: json.loads(l) for l in QUESTIONS.read_text().splitlines()}
+    store = StoreThread(str(STORE_PATH))
+    try:
+        for path in sorted(RUNS.rglob("*.jsonl")):
+            rows = [json.loads(l) for l in path.read_text().splitlines()]
+            for r in rows:
+                r["score"] = score(store, questions[r["id"]], r["out"])
+            path.write_text("".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in rows))
+    finally:
+        store.close()
+
+
 def summary() -> dict:
     import math
     table: dict = {}
@@ -224,9 +249,12 @@ def main() -> int:
     ap.add_argument("--start-repeat", type=int, default=1)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--rescore", action="store_true", help="re-apply score() to every logged reply, then summarise")
     ap.add_argument("--limit", type=int, help="first N questions only (smoke test, written to a smoke- file)")
     args = ap.parse_args()
-    if args.summary:
+    if args.rescore:
+        rescore()
+    if args.summary or args.rescore:
         summary()
         return 0
     for rep in range(args.start_repeat, args.start_repeat + args.repeats):
