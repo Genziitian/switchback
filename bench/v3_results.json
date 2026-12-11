@@ -1,0 +1,128 @@
+[
+ {
+  "model": "claude-haiku-5-5",
+  "system": "closed_book",
+  "n": 130,
+  "accuracy": 0.969,
+  "ci95": [
+   0.924,
+   0.988
+  ],
+  "false_owner_rate": 0.023,
+  "cited_right_filing": 0.0,
+  "tokens_per_question": 380,
+  "families": {
+   "B": "45/48",
+   "F": "24/24",
+   "N": "8/8",
+   "T": "24/24",
+   "V": "22/22",
+   "X": "3/4"
+  }
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "system": "cypher",
+  "n": 130,
+  "accuracy": 0.915,
+  "ci95": [
+   0.855,
+   0.952
+  ],
+  "false_owner_rate": 0.008,
+  "cited_right_filing": 0.667,
+  "tokens_per_question": 5608,
+  "families": {
+   "B": "40/48",
+   "F": "24/24",
+   "N": "8/8",
+   "T": "22/24",
+   "V": "21/22",
+   "X": "4/4"
+  }
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "system": "switchback",
+  "n": 130,
+  "accuracy": 0.985,
+  "ci95": [
+   0.946,
+   0.996
+  ],
+  "false_owner_rate": 0.0,
+  "cited_right_filing": 0.979,
+  "tokens_per_question": 449,
+  "families": {
+   "B": "47/48",
+   "F": "23/24",
+   "N": "8/8",
+   "T": "24/24",
+   "V": "22/22",
+   "X": "4/4"
+  }
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "system": "closed_book",
+  "n": 130,
+  "accuracy": 0.885,
+  "ci95": [
+   0.818,
+   0.929
+  ],
+  "false_owner_rate": 0.092,
+  "cited_right_filing": 0.0,
+  "tokens_per_question": 123,
+  "families": {
+   "B": "45/48",
+   "F": "24/24",
+   "N": "4/8",
+   "T": "23/24",
+   "V": "19/22",
+   "X": "0/4"
+  }
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "system": "cypher",
+  "n": 130,
+  "accuracy": 0.331,
+  "ci95": [
+   0.256,
+   0.415
+  ],
+  "false_owner_rate": 0.0,
+  "cited_right_filing": 0.125,
+  "tokens_per_question": 1349,
+  "families": {
+   "B": "7/48",
+   "F": "23/24",
+   "N": "8/8",
+   "T": "1/24",
+   "V": "0/22",
+   "X": "4/4"
+  }
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "system": "switchback",
+  "n": 130,
+  "accuracy": 0.992,
+  "ci95": [
+   0.958,
+   0.999
+  ],
+  "false_owner_rate": 0.0,
+  "cited_right_filing": 1.0,
+  "tokens_per_question": 256,
+  "families": {
+   "B": "48/48",
+   "F": "24/24",
+   "N": "8/8",
+   "T": "23/24",
+   "V": "22/22",
+   "X": "4/4"
+  }
+ }
+]
