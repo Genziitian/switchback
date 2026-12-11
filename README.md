@@ -4,8 +4,8 @@
 
 <p align="center">
 <a href="https://relatedb.ai"><img src="https://img.shields.io/badge/Relate-1.6.0_·_CLI_·_Python_·_WASM-6d4aff" alt="Relate 1.6.0"></a>
-<a href="#run-the-agent-and-the-benchmark"><img src="https://img.shields.io/badge/model-Claude_Haiku_5.5-d97706" alt="Model: Claude Haiku 5.5"></a>
-<a href="#repository-map"><img src="https://img.shields.io/badge/tests-186_Python_·_38_web-16a34a" alt="Tests"></a>
+<a href="#run-the-agent-and-the-benchmark"><img src="https://img.shields.io/badge/models-Claude_Haiku_5.5_·_GPT--5.4_mini-d97706" alt="Models: Claude Haiku 5.5 and GPT-5.4 mini"></a>
+<a href="#repository-map"><img src="https://img.shields.io/badge/tests-266_Python_·_38_web-16a34a" alt="Tests"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-71717a" alt="License: MIT"></a>
 </p>
 
@@ -20,7 +20,7 @@
 <a href="JUDGES.md"><img src="https://img.shields.io/badge/For%20judges-1%20%C2%B7%205%20%C2%B7%2015%20min-6d4aff?style=for-the-badge&labelColor=4c1d95" height="38" alt="For judges: 1, 5 or 15 minutes"></a>
 <br>
 <a href="https://genziitian.github.io/switchback/#/replay"><img src="https://img.shields.io/badge/Watch%20Claude%20walk-agent%20replay-d97706?style=for-the-badge&logo=claude&logoColor=white&labelColor=92400e" height="28" alt="Watch Claude walk: agent replay"></a>
-<a href="#results-the-same-model-four-ways"><img src="https://img.shields.io/badge/Benchmark-30%2F30%20%C2%B7%200%20false%20owners-0e7490?style=for-the-badge&labelColor=164e63" height="28" alt="Benchmark: 30/30, 0 false owners"></a>
+<a href="#results-at-scale-5183-companies-two-model-families"><img src="https://img.shields.io/badge/Benchmark-528%2F528%20%C2%B7%200%20false%20owners-0e7490?style=for-the-badge&labelColor=164e63" height="28" alt="Benchmark: 528/528, 0 false owners"></a>
 <a href="#use-it-from-claude-mcp"><img src="https://img.shields.io/badge/Use%20it%20from%20Claude-MCP-52525b?style=for-the-badge&logo=anthropic&logoColor=white&labelColor=27272a" height="28" alt="Use it from Claude over MCP"></a>
 </p>
 <p align="center"><sub>Relate runs inside your browser tab (WebAssembly): nothing to install, no key, no login.</sub></p>
@@ -30,11 +30,11 @@
 ## In 30 seconds
 | Criterion | What Switchback does | See it |
 |---|---|---|
-| **Connected context** | Ownership is a path over dated `OWNED_BY` edges in a committed, read-only Relate file of **1,093 nodes and 2,056 relationships**, including 1,042 subsidiaries from two SEC Exhibit 21 filings. The same statements run in the CLI, Python and the browser (WASM). | [How it uses Relate](#how-it-uses-relate) |
-| **AI and agents** | Claude reads plain-English questions (39/39 over 3 repeats), walks the graph one legal move at a time, and works through MCP tools. Plain code, not the model, gives the verdict. Measured against three baselines on the same model. | [Results](#results-the-same-model-four-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
-| **Usefulness** | Answers a question newsrooms get wrong, *who owned this outlet on that day?*, with the SEC filing behind each hop, and *who owns CNN today?* from the latest reviewed filing (Skydance, Nov 2026). | [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [SEC filings](https://genziitian.github.io/switchback/#/filings) |
+| **Connected context** | One committed, read-only Relate file of **5,310 nodes and 15,496 relationships** in two layers: hand-checked, dated `OWNED_BY` paths, and **5,183 companies** from **58 SEC Exhibit 21 filings by 20 media groups** (2015–2026), joined by a bridge. 1,125 of those companies changed groups, and Relate finds them in one query. The same statements run in the CLI, Python and the browser (WASM). | [How it uses Relate](#how-it-uses-relate) |
+| **AI and agents** | The model reads the question (or a whole draft), walks the graph one legal move at a time, and works through 8 MCP tools. Plain code, not the model, gives the verdict. **528/528 on 176 generated questions across two model families, with 0 false owners**; the same models on their own made up owners for invented companies. | [Results](#results-the-same-model-four-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
+| **Usefulness** | Answers *who owned this company on that day?* for any of 5,183 SEC-listed media companies, with the filing behind each answer, and **checks a draft's ownership claims** before it publishes. Also answers *who owns CNN today?* (Skydance, Nov 2026). | [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [Company explorer](https://genziitian.github.io/switchback/#/filings?q=CNN) · [Check a draft](#check-a-draft-before-it-publishes) |
 | **Creativity** | Turns text-to-Cypher around: the model never writes a query. A live tamper test shows the verifier refusing an edited filing. | [Tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
-| **Completeness** | Browser app, CLI, MCP server, agent, frozen benchmark, an EDGAR exhibit importer and a source audit. 186 Python and 38 web tests; one `./verify.sh`. | [Try it](#try-it) |
+| **Completeness** | Browser app with a company explorer, CLI, claim checker, MCP server, agent, two frozen benchmarks, an EDGAR importer (58 filings, SHA-256 checked) and a source audit. 266 Python and 38 web tests; one `./verify.sh`. | [Try it](#try-it) |
 | **Clarity** | Judge paths of 1, 5 and 15 minutes, diagrams, and honest limits. | [JUDGES.md](JUDGES.md) |
 
 ## What it is, and what it isn't
