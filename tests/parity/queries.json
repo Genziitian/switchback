@@ -199,6 +199,38 @@
    "params": {
     "id": "0001437107-25-000031"
    }
+  },
+  {
+   "name": "deal_groups",
+   "params": {}
+  },
+  {
+   "name": "deal_moves",
+   "params": {
+    "gid": "ent_time_warner"
+   }
+  },
+  {
+   "name": "deal_moves",
+   "params": {
+    "gid": "ent_21cf"
+   }
+  },
+  {
+   "name": "deal_outlets",
+   "params": {
+    "gid": "ent_21cf",
+    "before": "2019-03-18",
+    "after": "2019-03-20"
+   }
+  },
+  {
+   "name": "deal_outlets",
+   "params": {
+    "gid": "ent_time_warner",
+    "before": "2018-06-13",
+    "after": "2022-04-08"
+   }
   }
  ]
 }

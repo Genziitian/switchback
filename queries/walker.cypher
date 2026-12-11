@@ -181,6 +181,44 @@ RETURN d.accession AS id, 'Exhibit 21' AS doc_type, g.name AS issuer, d.accessio
        d.filing_date AS filing_date, 'Exhibit 21, subsidiaries at ' + d.period AS section, d.url AS url,
        d.period AS period, d.sha256 AS sha256
 
+// ---- Following a deal across both layers --------------------------------------------------
+// A group that was bought or split stops filing. From its last Exhibit 21, follow every company to the
+// next group that lists it, and every hand-checked outlet to the owner at the top of its chain.
+
+// @name deal_groups
+MATCH (g:Group)-[:SAME_AS]->(:Entity)-[p:PARTICIPATED_IN]->(t:Transaction)
+  WHERE p.role IN ['target', 'parent']
+MATCH (g)<-[:FILED_BY]-(d:Disclosure)
+WITH g, t, max(d.period) AS last_list
+  WHERE t.effective_date > date(last_list)
+RETURN g.id AS group_id, g.name AS group_name, last_list, t.id AS tx_id, t.name AS tx_name,
+       t.effective_date AS effective_date, t.summary AS summary
+ORDER BY group_name, effective_date
+
+// @name deal_moves
+MATCH (g:Group {id: $gid})<-[:FILED_BY]-(x:Disclosure)
+WITH g, max(x.period) AS last_list
+MATCH (g)<-[:FILED_BY]-(b:Disclosure {period: last_list})<-[:LISTED_IN]-(n:ListedName)
+WITH DISTINCT g, b, n
+OPTIONAL MATCH (n)-[:LISTED_IN]->(a:Disclosure)-[:FILED_BY]->(h:Group)
+  WHERE h.id <> g.id AND a.period > b.period
+WITH b, n, h, a ORDER BY a.period
+WITH b, n, h, collect(a)[0] AS a
+RETURN n.id AS id, n.name AS name, b.period AS from_period, b.accession AS from_accession, b.url AS from_url,
+       h.id AS to_id, h.name AS to_name, a.period AS to_period, a.accession AS to_accession, a.url AS to_url
+ORDER BY to_name, name
+
+// @name deal_outlets
+MATCH (o:Entity)-[r:OWNED_BY WHERE r.status = 'completed' AND r.control_type IN ['wholly_owned', 'majority', 'voting']
+    AND r.valid_from <= date($before) AND (r.valid_to IS NULL OR date($before) < r.valid_to)]->+(:Entity {id: $gid})
+WITH DISTINCT o
+MATCH p = SHORTEST 1 (o)-[q:OWNED_BY WHERE q.status = 'completed' AND q.control_type IN ['wholly_owned', 'majority', 'voting']
+    AND q.valid_from <= date($after) AND (q.valid_to IS NULL OR date($after) < q.valid_to)]->+(top:Entity)
+  WHERE NOT EXISTS { (top)-[z:OWNED_BY WHERE z.status = 'completed' AND z.control_type IN ['wholly_owned', 'majority', 'voting']
+    AND z.valid_from <= date($after) AND (z.valid_to IS NULL OR date($after) < z.valid_to)]->(:Entity) }
+RETURN o.id AS id, o.name AS name, top.id AS to_id, top.name AS to_name, length(p) AS hops
+ORDER BY to_name, name
+
 // @name owner_names
 MATCH (e:Entity) RETURN e.name AS name
 UNION
