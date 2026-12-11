@@ -87,12 +87,6 @@ RETURN a.id AS from_id, a.name AS from_name, p.id AS to_id, p.name AS to_name, r
        r.evidence_id AS evidence_id
 ORDER BY from_id, valid_from
 
-// @name disclosures
-MATCH (n:ListedName)-[:LISTED_IN]->(f:Disclosure)-[:FILED_BY]->(issuer:Entity)
-RETURN n.id AS id, n.name AS name, n.country AS country, f.period AS period, f.url AS url,
-       f.accession AS accession, issuer.name AS issuer
-ORDER BY name, country, period
-
 // @name latest_report
 MATCH (s:Entity {id:$id})-[:REPORTED_IN]->(f:PortfolioFiling)
 RETURN s.name AS subject, f.group AS reporting_group, f.date AS filing_date, f.accession AS accession,
@@ -100,8 +94,50 @@ RETURN s.name AS subject, f.group AS reporting_group, f.date AS filing_date, f.a
 ORDER BY filing_date DESC LIMIT 1
 
 // @name disclosed_group
-MATCH (n:ListedName)-[:LISTED_IN]->(f:Disclosure)-[:FILED_BY]->(p:Entity)
-WHERE toLower(n.name) = toLower($q) AND f.period = $as_of
-RETURN p.name AS reporting_group, n.name AS legal_name, n.country AS jurisdiction, f.period AS period,
+MATCH (n:ListedName)-[r:LISTED_IN]->(f:Disclosure)-[:FILED_BY]->(g:Group)
+WHERE toLower(n.name) = toLower($q) AND substring(f.period, 0, 4) = $year
+RETURN g.name AS reporting_group, n.name AS legal_name, r.country AS jurisdiction, f.period AS period,
        f.accession AS accession, f.url AS url
 ORDER BY jurisdiction
+
+// @name company_find
+MATCH (n:ListedName) SEARCH n IN (FULLTEXT INDEX listed_names FOR $q LIMIT 12) SCORE AS score
+RETURN n.id AS id, n.name AS name, score
+ORDER BY score DESC, name
+
+// @name company_history
+MATCH (n:ListedName {id: $id})-[r:LISTED_IN]->(f:Disclosure)-[:FILED_BY]->(g:Group)
+OPTIONAL MATCH (g)-[:SAME_AS]->(e:Entity)
+RETURN n.name AS name, g.id AS group_id, g.name AS group_name, e.id AS entity_id, f.period AS period,
+       f.filing_date AS filing_date, f.accession AS accession, f.url AS url, r.country AS country
+ORDER BY period, group_name
+
+// @name changed_hands
+MATCH (n:ListedName)-[:LISTED_IN]->(f:Disclosure)-[:FILED_BY]->(g:Group)
+WITH n, g, min(f.period) AS first, max(f.period) AS last
+ORDER BY first
+WITH n, collect({group: g.name, first: first, last: last}) AS spans
+WHERE size(spans) > 1
+RETURN n.id AS id, n.name AS name, spans
+ORDER BY name
+
+// @name group_years
+MATCH (f:Disclosure)-[:FILED_BY]->(g:Group)
+OPTIONAL MATCH (n:ListedName)-[:LISTED_IN]->(f)
+RETURN g.id AS group_id, g.name AS group_name, g.ticker AS ticker, f.period AS period, f.accession AS accession,
+       f.url AS url, count(n) AS listed
+ORDER BY group_name, period
+
+// @name group_diff
+MATCH (g:Group {id: $gid})<-[:FILED_BY]-(a:Disclosure {period: $from}), (g)<-[:FILED_BY]-(b:Disclosure {period: $to})
+CALL {
+  WITH a, b
+  MATCH (n:ListedName)-[:LISTED_IN]->(b) WHERE NOT (n)-[:LISTED_IN]->(a)
+  RETURN n.name AS name, 'joined' AS change
+  UNION
+  WITH a, b
+  MATCH (n:ListedName)-[:LISTED_IN]->(a) WHERE NOT (n)-[:LISTED_IN]->(b)
+  RETURN n.name AS name, 'left' AS change
+}
+RETURN change, name
+ORDER BY change, name
