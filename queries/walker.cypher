@@ -180,3 +180,8 @@ MATCH (d:Disclosure {accession: $id})-[:FILED_BY]->(g:Group)
 RETURN d.accession AS id, 'Exhibit 21' AS doc_type, g.name AS issuer, d.accession AS accession,
        d.filing_date AS filing_date, 'Exhibit 21, subsidiaries at ' + d.period AS section, d.url AS url,
        d.period AS period, d.sha256 AS sha256
+
+// @name owner_names
+MATCH (e:Entity) RETURN e.name AS name
+UNION
+MATCH (g:Group) RETURN g.name AS name
