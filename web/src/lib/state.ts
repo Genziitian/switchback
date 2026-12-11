@@ -1,7 +1,7 @@
 // URL-driven state: every chip, scrub and step updates the hash, so any view is a shareable link.
 import { type QType, SCENARIOS, type Scenario } from './queries';
 
-export type Tab = 'walk' | 'guided' | 'replay' | 'filings' | 'check';
+export type Tab = 'walk' | 'guided' | 'replay' | 'filings' | 'check' | 'deals';
 export type UiState = {
   tab: Tab;
   scenario: string | null;   // scenario id when the question came from a chip
@@ -30,7 +30,7 @@ export function fromScenario(s: Scenario, tab: Tab = 'walk'): UiState {
 export function parseHash(hash: string): UiState {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?');
   const p = new URLSearchParams(query);
-  const tab = (['walk', 'guided', 'replay', 'filings', 'check'].includes(path) ? path : 'walk') as Tab;
+  const tab = (['walk', 'guided', 'replay', 'filings', 'check', 'deals'].includes(path) ? path : 'walk') as Tab;
   const sc = SCENARIOS.find((s) => s.id === p.get('s'));
   const base = fromScenario(sc ?? DEFAULT_SCENARIO, tab);
   if (!sc && p.get('start')) {

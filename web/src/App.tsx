@@ -4,6 +4,7 @@ import { Inspector } from './components/Inspector';
 import { Passage } from './components/Passage';
 import { moveKind, PathCanvas } from './components/PathCanvas';
 import Check from './components/Check';
+import Deals from './components/Deals';
 import Filings from './components/Filings';
 import { Replay } from './components/Replay';
 import { type Interval, Tracks } from './components/Tracks';
@@ -199,11 +200,11 @@ export default function App() {
   return (
     <div className={'shell' + (panelOpen && walkTab ? '' : ' nopanel')}>
       <header className="legendbar">
-        <div className="brand" title="Switchback: who owned it, on that exact day?">
+        <a className="brand" href="#/" title="Back to the start page">
           <svg width="20" height="20" viewBox="0 0 30 30" aria-hidden><path d="M4 27 L24 21 L6 15 L24 9 L10 3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <b>Switchback</b>
-        </div>
-        <div className="legend" aria-label="Legend">
+        </a>
+        {walkTab && <div className="legend" aria-label="Legend">
           <span className="lgh">LEGEND</span>
           <span className="lg-ent"><i className="lg-box" />Entity</span>
           <span className="lg-ent"><i className="lg-box cur" />Here</span>
@@ -213,7 +214,7 @@ export default function App() {
           <span className="lg-x"><i className="lg-line warn" />INTENDED</span>
           <span className="lg-x"><i className="lg-line bad" />REFUSED</span>
           <span className="lg-more"><i className="lg-line ghost" />LEGAL MOVE</span>
-        </div>
+        </div>}
         {walkTab && <span className="pill" title="Each hop checked on its own: completed, controlling, filing hash unchanged"><b className="mono">{verifiedHops}/{v?.trail.length ?? 0}</b> hops verified</span>}
         <span className="spacer" />
         <button className="counter mono" onClick={() => { setPanelOpen(true); setPanel('console'); }} title="Open the Relate console (c)">
@@ -222,6 +223,7 @@ export default function App() {
         <nav className="seg" aria-label="Views">
           <a className={walkTab ? 'on' : ''} href={toHash({ ...s, tab: 'walk' })}>Walk</a>
           <a className={s.tab === 'check' ? 'on' : ''} href="#/check">Check a claim</a>
+          <a className={s.tab === 'deals' ? 'on' : ''} href="#/deals">Follow a deal</a>
           <a className={s.tab === 'filings' ? 'on' : ''} href="#/filings">SEC filings</a>
           <a className={s.tab === 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'replay' })}>Agent replay</a>
         </nav>
@@ -230,7 +232,7 @@ export default function App() {
       </header>
 
       <main className="maincontents">
-      {s.tab === 'check' ? <Check ready={!!boot} /> : s.tab === 'filings' ? <Filings ready={!!boot} /> : s.tab === 'replay' ? <Replay name={nm} /> : (
+      {s.tab === 'check' ? <Check ready={!!boot} /> : s.tab === 'deals' ? <Deals ready={!!boot} /> : s.tab === 'filings' ? <Filings ready={!!boot} /> : s.tab === 'replay' ? <Replay name={nm} /> : (
         <section className="canvasarea">
           <div className="qcard">
             <div className="qkicker mono">{s.scenario ? `scenario · ${s.scenario}` : `question · ${s.qtype}`}</div>

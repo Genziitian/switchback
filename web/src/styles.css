@@ -25,7 +25,7 @@ a { color: var(--accent); }
 .shell { display: grid; grid-template-columns: minmax(0, 1fr) 440px; grid-template-rows: auto minmax(0, 1fr); height: 100vh; }
 .shell.nopanel { grid-template-columns: minmax(0, 1fr); }
 .legendbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: nowrap; white-space: nowrap; }
-.brand { display: flex; gap: 6px; align-items: center; color: var(--ink); font-size: 15px; }
+.brand { text-decoration: none; display: flex; gap: 6px; align-items: center; color: var(--ink); font-size: 15px; }
 .brand svg { color: var(--ok); }
 .legend { display: flex; gap: 11px; align-items: center; font-size: 12.5px; color: var(--text); flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .lgh { font: 500 11px var(--mono); letter-spacing: 1px; color: var(--muted); }
@@ -315,3 +315,19 @@ pre.params { background: #3f3f46; }
   .answer { font-size: 16px; }
 }
 .ph { visibility: hidden; }   /* holds the answer's space while Relate loads: no layout shift */
+
+/* Follow a deal */
+.dealsteps { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; max-width: 92ch; }
+.dealsteps b { display: inline-block; min-width: 7.5em; }
+.dealflow { display: block; width: min(100%, 960px); height: auto; margin: 20px 0 24px; }
+.dealflow .dfn { font: 600 19px var(--sans); fill: var(--ink); } .dealflow .dfname { font: 600 15px var(--sans); fill: var(--ink); }
+.dealflow .dfsub { font: 12px var(--sans); fill: var(--muted); }
+.dealcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; max-width: 1180px; }
+.dealcols section { border-top: 3px solid; padding-top: 4px; min-width: 0; }
+.deals h2 { font-size: 18px; } .dealcols h3 { font-size: 13.5px; margin: 12px 0 4px; }
+.dealcols ul { list-style: none; margin: 0; padding: 0; font-size: 13.5px; } .dealcols li { padding: 2px 0; overflow-wrap: anywhere; }
+.dealcols .scroll { max-height: 260px; overflow: auto; }
+.dealcols p { margin: 4px 0; }
+.dealcypher { max-width: 960px; margin: 12px 0 30px; } .dealcypher summary { cursor: pointer; color: var(--accent); }
+@media (max-width: 700px) { .dealflow .dfn { font-size: 26px; } .dealflow .dfname { font-size: 21px; } .dealflow .dfsub { font-size: 17px; } .dealsteps b { display: block; } }
+@media (max-width: 700px) { .legendbar .seg a { padding: 4px 5px; font-size: 12px; } .legendbar .seg { max-width: 100%; overflow-x: auto; } }
