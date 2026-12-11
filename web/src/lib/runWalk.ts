@@ -1,10 +1,11 @@
 // Port of src/scenarios.run_walk: the guided policy. Scripted careless moves first, then upward controlling edges.
 import type { Engine } from './engine';
-import { BudgetExhausted, IllegalMove, type Named, Walker } from './walker';
+import { BudgetExhausted, IllegalMove, isEntityId, type Named, Walker } from './walker';
+import { gapReason, type ListingGap, listingGap } from './listingGap';
 import { CONTROLLING, type Verdict, noPathWording, tier } from './verify';
 import type { QType } from './queries';
 
-export type WalkResult = { verdict: Verdict; answer: string | null; reason: string; refusals: string[]; walker: Walker; finalNode: string };
+export type WalkResult = { verdict: Verdict; answer: string | null; reason: string; refusals: string[]; walker: Walker; finalNode: string; gap?: ListingGap };
 
 export async function runWalk(engine: Engine, o: { start: string; asOf: string; qtype: QType; target?: string | null; budget?: number; moves?: string[];
   named?: Named; tampered?: Set<string> }): Promise<WalkResult> {
@@ -15,6 +16,10 @@ export async function runWalk(engine: Engine, o: { start: string; asOf: string; 
   const upward = (rows: any[]) => rows.filter((r) => r.steppable && r.dir === 'out' && r.status === 'completed' && (CONTROLLING.includes(r.control_type) || r.type === 'LISTED_IN') && !refused.has(r.edge_id));
   try {
     const here = await w.here(o.start);
+    if (!here.exists_on_date && !isEntityId(o.start)) {          // a listed company between two lists
+      const gap = await listingGap(engine, o.start, here.name, o.asOf, o.named);
+      return { ...done('NO_QUALIFYING_PATH', null, gapReason(here.name, o.asOf, gap)), gap };
+    }
     if (!here.exists_on_date) return done('NO_QUALIFYING_PATH', null, `${here.name} has no edges on ${o.asOf}. ${noPathWording(o.asOf)}`);
     for (;;) {
       const rows = await w.edges(node);
