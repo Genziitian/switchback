@@ -20,7 +20,7 @@
 <a href="JUDGES.md"><img src="https://img.shields.io/badge/For%20judges-1%20%C2%B7%205%20%C2%B7%2015%20min-6d4aff?style=for-the-badge&labelColor=4c1d95" height="38" alt="For judges: 1, 5 or 15 minutes"></a>
 <br>
 <a href="https://genziitian.github.io/switchback/#/replay"><img src="https://img.shields.io/badge/Watch%20Claude%20walk-agent%20replay-d97706?style=for-the-badge&logo=claude&logoColor=white&labelColor=92400e" height="28" alt="Watch Claude walk: agent replay"></a>
-<a href="#results-the-same-model-three-ways"><img src="https://img.shields.io/badge/Benchmark-30%2F30%20%C2%B7%200%20invented-0e7490?style=for-the-badge&labelColor=164e63" height="28" alt="Benchmark: 30/30, 0 invented"></a>
+<a href="#results-the-same-model-three-ways"><img src="https://img.shields.io/badge/Benchmark-30%2F30%20%C2%B7%200%20false%20owners-0e7490?style=for-the-badge&labelColor=164e63" height="28" alt="Benchmark: 30/30, 0 false owners"></a>
 <a href="#use-it-from-claude-mcp"><img src="https://img.shields.io/badge/Use%20it%20from%20Claude-MCP-52525b?style=for-the-badge&logo=anthropic&logoColor=white&labelColor=27272a" height="28" alt="Use it from Claude over MCP"></a>
 </p>
 <p align="center"><sub>Relate runs inside your browser tab (WebAssembly): nothing to install, no key, no login.</sub></p>
@@ -52,7 +52,7 @@ flowchart TB
     direction LR
     b1["Question"] --> b2["Retrieve 8<br/>passages"] --> b3["Model reads text"] --> b5["Model has the last word"]
   end
-  subgraph C["Switchback: 30/30, 0 invented"]
+  subgraph C["Switchback: 30/30, never a false owner"]
     direction LR
     c1["Question<br/>+ date"] --> c2[("Relate offers<br/>legal moves")] --> c3["Model picks<br/>one move"] --> c4["Verifier checks<br/>every hop"] --> c5["Code has the last word"]
     c3 -. "loop" .-> c2
@@ -161,7 +161,7 @@ flowchart TB
   class V2 warn
   class V3 idle
 ```
-1. **The model sees only engine facts.** Each turn it gets `{question, date, here, legal edges, trail, hops_left}` and answers with one JSON move. It cannot reach an edge Relate did not offer: an invented edge id is refused and costs a hop. This is the "graph-walking agent cursor" from the [Relate ideas list](https://github.com/jexp/relate-ideas), built and measured.
+1. **The model sees only engine facts.** Each turn it gets `{question, as_of, here, edges, trail, hops_left}` and answers with one JSON move. It cannot reach an edge Relate did not offer: an invented edge id is refused and costs a hop. This is the "graph-walking agent cursor" from the [Relate ideas list](https://github.com/jexp/relate-ideas), built and measured.
 2. **The verifier decides.** A conclusion is a proposal. [`src/verify.py`](src/verify.py) (mirrored in [`web/src/lib/verify.ts`](web/src/lib/verify.ts); both run the same 21 shared test vectors) checks that the trail is connected, that every hop is a completed controlling `OWNED_BY` edge valid on the date (half-open intervals: the closing day belongs to the new owner), and that every passage's SHA-256 matches the committed hash.
 3. **Refusals are the feature.** Signed-but-unclosed deals sit in the graph as amber `intended` edges: walkable, labelled, never verified. Minority stakes never answer "owner". A link the filing states only at group level answers "who ultimately owns it", never "who is the immediate parent". "Fox" is flagged as ambiguous.
 
