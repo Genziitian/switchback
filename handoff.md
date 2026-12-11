@@ -285,3 +285,10 @@ Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.v
 - Scorer now credits intermediate parents and aliases (after the runs; raises baselines only; disclosed).
 - README, JUDGES, docs/DEVPOST.md and docs/VIDEO_SCRIPT.md updated; site redeployed and checked; 346 Python + 55 web tests green; 150 commits.
 - Left for the owner: record the video, then submit on Devpost from `docs/DEVPOST.md`.
+
+## Status, 12 Dec ~02:00 IST
+- The Devpost page gives the rubric: Relate and connected context 30, functionality 25, usefulness 20, documentation 15, creativity 10. JUDGES.md now maps to it.
+- The bare site address is the landing page; the app is at `#/walk`, `#/check`, `#/deals`, `#/filings`, `#/replay`. `#/v2` and `#/v3` still open the landing page.
+- New page `#/deals` (Follow a deal): queries `deal_groups`, `deal_moves`, `deal_outlets` in `queries/walker.cypher`; `tests/test_deals.py` checks them against the raw exhibits. 356 Python + 55 web tests.
+- Demo video re-recorded from the live app: 87 s, 1080p, captions, no sound. Voiceover script in `docs/VIDEO_SCRIPT.md`.
+- Left for the owner: voiceover (optional), YouTube upload, Devpost submission from `docs/DEVPOST.md` before 07:30 IST.
