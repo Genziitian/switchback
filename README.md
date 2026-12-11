@@ -201,13 +201,13 @@ sequenceDiagram
 ## How it uses Relate
 **Mode: a single file, read-only.** `data/switchback.rl` is committed and opened `--read-only` by the CLI, Python, the agent and the MCP server. It is the artifact a judge can download; read-only because it is reviewed evidence, and nothing at query time may change it.
 
-**The graph.** Small by design: every edge was checked against its filing. Dates and status live on the relationship, so one query can ask "valid on this day?":
+**The graph.** Small by design: every edge was checked against its filing. Dates and status live on the relationship, so one query can ask "valid on this day?". The SHA-256 of every excerpt is committed separately, in `data/evidence_hashes.json`:
 
 ```mermaid
 flowchart LR
   A["(:Entity)<br/>21 · name, aliases"] -- "[:OWNED_BY] × 28<br/>valid_from · valid_to<br/>status · control_type<br/>evidence_id · indirect" --> B["(:Entity)<br/>owner"]
-  A -- "[:PARTICIPATED_IN] × 11<br/>role" --> T["(:Transaction)<br/>5 · announced · effective"]
-  B -. "each OWNED_BY cites one<br/>by evidence_id" .-> EV["(:Evidence)<br/>20 · accession · excerpt<br/>sec.gov url · SHA-256"]
+  A -- "[:PARTICIPATED_IN] × 11<br/>role" --> T["(:Transaction)<br/>5 · tx_kind · effective_date"]
+  B -. "each OWNED_BY cites one<br/>by evidence_id" .-> EV["(:Evidence)<br/>20 · accession · filing_date<br/>excerpt · sec.gov url"]
   classDef relate fill:#6d4aff,stroke:#4c1d95,color:#fff
   classDef ev fill:#0e7490,stroke:#164e63,color:#fff
   classDef tx fill:#52525b,stroke:#27272a,color:#fff
