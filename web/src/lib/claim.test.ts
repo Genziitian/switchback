@@ -36,3 +36,15 @@ it('names never match on a stray word', () => {
   expect(names('Fox', { id: 'x', name: 'Twenty-First Century Fox, Inc.', aliases: [] })).toBe(false);
   expect(names('Comcast', { id: 'x', name: 'Comcast Corporation', aliases: [] })).toBe(true);
 });
+
+it('a brand reads as its legal name from the reviewed table', async () => {
+  const r = await checkClaim(engine, 'ESPN', 'The Walt Disney Company', '2025-06-01');
+  expect(r.verdict).toBe('LISTED');
+  expect(r.subject?.name).toBe('ESPN, Inc.');
+});
+
+it('CNN past the reviewed walks falls back to its listed legal name', async () => {
+  const r = await checkClaim(engine, 'CNN', 'Comcast', '2025-03-01');
+  expect(r.verdict).toBe('CONTRADICTED');
+  expect(r.path.at(-1)?.name).toBe('Warner Bros. Discovery, Inc.');
+});

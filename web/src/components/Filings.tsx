@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { engine } from '../db';
 import { fulltextTerm, Q } from '../lib/queries';
+import { BRANDS, companyKey } from '../lib/claim';
 
 /** Verified walks end here; later years are answered from the lists above (LISTED). */
 const VERIFIED_END = '2024-12-31';
@@ -55,10 +56,12 @@ export default function Filings({ ready }: { ready: boolean }) {
   useEffect(() => {
     if (!ready || term.trim().length < 2) { setHits([]); return; }
     const t = setTimeout(() => {
-      engine.run(Q.company_find, { q: fulltextTerm(term) }).then((r) => {
+      const legal = BRANDS[companyKey(term)];
+      engine.run(Q.company_find, { q: fulltextTerm(legal ?? term) }).then((r) => {
         const rows = r.rows as Hit[];
+        if (legal) { const i = rows.findIndex((h) => h.id === companyKey(legal)); if (i > 0) rows.unshift(...rows.splice(i, 1)); }
         setHits(rows);
-        if (!picked && rows[0]) setPicked(rows.find((h) => h.name.toLowerCase() === term.toLowerCase())?.id ?? rows[0].id);
+        if (!picked && rows[0]) setPicked(rows.find((h) => h.name.toLowerCase() === (legal ?? term).toLowerCase())?.id ?? rows[0].id);
       }).catch((e) => setError(String(e)));
     }, 200);
     return () => clearTimeout(t);

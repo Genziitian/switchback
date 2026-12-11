@@ -6,6 +6,7 @@ import { fulltextTerm, Q } from './queries';
 import { runWalk } from './runWalk';
 import type { Hop } from './verify';
 import { Walker } from './walker';
+import brandFile from '../../../data/brands.json';
 
 export type Subject = { id: string; name: string; kind: 'entity' | 'listed' };
 export type PathNode = { id: string; name: string; aliases: string[] };
@@ -16,6 +17,9 @@ export type ClaimResult = {
 };
 
 export const companyKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/** Reviewed brands (data/brands.json): brand key → legal name in the group's Exhibit 21. */
+export const BRANDS: Record<string, string> = Object.fromEntries(
+  (brandFile as { brands: { brand: string; legal_name: string }[] }).brands.map((b) => [companyKey(b.brand), b.legal_name]));
 const STOP = new Set(['inc', 'llc', 'corp', 'corporation', 'company', 'co', 'the', 'ltd', 'limited', 'plc', 'lp', 'l', 'p']);
 const tokens = (s: string) => [...new Set(companyKey(s).split(' ').filter((t) => t && !STOP.has(t)))].sort().join(' ');
 
@@ -33,6 +37,8 @@ export async function findSubject(engine: Engine, text: string, asOf: string): P
   const listedExact = listed.find((r) => r.id === companyKey(text));
   if (exact.length === 1) return { hit: { id: exact[0].id, name: exact[0].name, kind: 'entity' }, suggestions: [] };
   if (listedExact) return { hit: { id: listedExact.id, name: listedExact.name, kind: 'listed' }, suggestions: [] };
+  const legal = BRANDS[companyKey(text)];
+  if (legal) return { hit: { id: companyKey(legal), name: legal, kind: 'listed' }, suggestions: [] };
   return { hit: null, suggestions: [...exact.map((c: any) => c.name), ...ent.candidates.slice(0, 3).map((c: any) => c.name), ...listed.slice(0, 5).map((r) => r.name)] };
 }
 
@@ -50,7 +56,7 @@ export async function checkClaim(engine: Engine, subjectText: string, ownerText:
   if (r.verdict !== 'VERIFIED' && r.verdict !== 'LISTED' && subject.kind === 'entity') {
     // past the reviewed walks, an outlet can still be answered from its group's list under its legal name
     const here = await new Walker(engine, asOf).here(subject.id).catch(() => null);
-    for (const n of [subject.name, ...((here?.aliases as string[]) ?? [])]) {
+    for (const n of [subject.name, ...((here?.aliases as string[]) ?? [])].flatMap((x) => [x, BRANDS[companyKey(x)]]).filter(Boolean)) {
       const rows = (await engine.run(Q.company_find, { q: fulltextTerm(n) })).rows.filter((x) => x.id === companyKey(n));
       if (rows.length) { ({ r, subject } = await walk(engine, { id: rows[0].id, name: rows[0].name, kind: 'listed' }, asOf)); break; }
     }
