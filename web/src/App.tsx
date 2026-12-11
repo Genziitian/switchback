@@ -224,7 +224,7 @@ export default function App() {
             <h1 className="qline">{boot ? questionText(s, nm) : 'Starting Relate…'}</h1>
             {vinfo && (
               <div className={'vline ' + verdict}>
-                <span className="vbadge">{vinfo.icon} {vinfo.label}</span>
+                <span className="vbadge">{verdict === 'NO_QUALIFYING_PATH' && v?.reason.includes('is at the top of the chain') ? '▲ TOP OF CHAIN' : `${vinfo.icon} ${vinfo.label}`}</span>
                 <span className="vtext">
                   {verdict === 'LISTED' && listing && <><b>{v!.here.name}</b>{v!.trail.length > 1 ? ' is at the top of the chain.' : ` listed it in its Exhibit 21 for ${listing.valid_from}, its current list on this date.`} {v!.trail.length > 1 ? `The first hop is the group's own list; the ${v!.trail.length - 1} above it are verified. ` : ''}A listing proves the company was in the group, not the chain of parents in between.</>}
                   {verdict === 'VERIFIED' && <><b>{v!.here.name}</b>{s.qtype === 'is_owned_by' ? ' is in the chain.' : s.qtype === 'direct_owner' ? ' was the direct owner.' : ' is at the top of the chain.'} {v!.trail.length} hop{v!.trail.length === 1 ? '' : 's'}, each backed by a filing.</>}

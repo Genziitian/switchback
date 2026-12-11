@@ -33,6 +33,8 @@ export async function runWalk(engine: Engine, o: { start: string; asOf: string; 
           if (upward(await w.edges(node)).length) continue;
         }
       }
+      if (!w.trail.length && !refusals.length && o.qtype === 'ultimate_owner')
+        return done('NO_QUALIFYING_PATH', null, `${here.name} is at the top of the chain on ${o.asOf}: no controlling owner in this reviewed dataset.`);
       return done('NO_QUALIFYING_PATH', null, (refusals.length ? refusals[refusals.length - 1] + '. ' : '') + noPathWording(o.asOf));
     }
   } catch (e) {

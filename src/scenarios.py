@@ -63,6 +63,9 @@ def run_walk(store: Store, start: str, as_of: str, qtype: str, target: str | Non
                     if any(r["edge_id"] not in refused for r in _upward(w.edges(node))):
                         continue
             # controlling parents never overlap (check_seed), so the upward walk was exhaustive
+            if not w.trail and not refusals and qtype == "ultimate_owner":
+                return result(NO_QUALIFYING_PATH, reason=f"{here['name']} is at the top of the chain on {as_of}: "
+                              "no controlling owner in this reviewed dataset.")
             return result(NO_QUALIFYING_PATH, reason=(refusals[-1] + ". " if refusals else "") + no_path_wording(as_of))
     except BudgetExhausted as e:
         return result(SEARCH_INCOMPLETE, reason=str(e))
