@@ -34,7 +34,7 @@ By family (correct / asked):
 | claude-haiku-5-5 | Model alone | 38/72 | 25/36 | 28/36 | 8/20 | 12/12 |
 
 ## What the misses were
-- **Text-to-Cypher, OpenAI, T 47/72.** On 25 true claims the model wrote `(g:Group)-[:FILED_BY]->(d)` with the edge reversed. It got no rows and answered "no", so true claims came back false. The schema in its prompt gives the right direction.
+- **Text-to-Cypher, OpenAI, T 47/72.** Every one of the 25 missed true claims had a relationship backwards: 24 wrote `(g:Group)-[:FILED_BY]->(d)` and one wrote `(d)-[:LISTED_IN]->(n)`. It got no rows and answered "no", so true claims came back false. The schema in its prompt gives the right direction.
 - **Text-to-Cypher, Claude, M160: a confident wrong owner with a real filing.** *Who owned New Line Theatricals, Inc. on 28 Nov 2024?* The query took each group's own latest list on or before the date. Time Warner's last Exhibit 21 is for 2017, and it still lists New Line, so the answer was **Time Warner**, citing accession 0001193125-18-053619. Switchback first checks whether a group filed a later list, then names the group that still listed the company on that date: Warner Bros. Discovery.
 - **Model alone** names a real-sounding parent for invented companies (*Copper Ridge Networks → Cisco Systems*, *Silver Mesa Television → Gray Television*), and on M questions it answers with the owner it remembers rather than the owner on the date.
 
