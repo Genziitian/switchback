@@ -75,6 +75,7 @@ def render(seed: dict) -> tuple[str, dict[str, str]]:
         out.append(f"CREATE (:Evidence {props(p)});")
     for r in seed["owned_by"]:
         p = {k: r.get(k) for k in ("edge_id", "valid_from", "valid_to", "status", "control_type", "stake_note", "tx_id", "evidence_id")}
+        p["indirect"] = bool(r.get("indirect"))
         out.append(
             f"MATCH (a:Entity {{id: {cypher_str(r['from'])}}}), (b:Entity {{id: {cypher_str(r['to'])}}}) "
             f"CREATE (a)-[:OWNED_BY {props(p)}]->(b);"

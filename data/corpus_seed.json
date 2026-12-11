@@ -762,7 +762,8 @@
       "control_type": "wholly_owned",
       "stake_note": "Held through subsidiaries; holding companies inside WBD are not modelled",
       "tx_id": "tx_wbd_2022",
-      "evidence_id": "ev_wbd_10k_2022_brands"
+      "evidence_id": "ev_wbd_10k_2022_brands",
+      "indirect": true
     },
     {
       "edge_id": "own_0025",
@@ -774,7 +775,8 @@
       "control_type": "wholly_owned",
       "stake_note": "Held through subsidiaries; holding companies inside WBD are not modelled",
       "tx_id": "tx_wbd_2022",
-      "evidence_id": "ev_wbd_10k_2022_brands"
+      "evidence_id": "ev_wbd_10k_2022_brands",
+      "indirect": true
     },
     {
       "edge_id": "own_0026",
@@ -786,7 +788,8 @@
       "control_type": "wholly_owned",
       "stake_note": "Held through subsidiaries; holding companies inside WBD are not modelled",
       "tx_id": "tx_wbd_2022",
-      "evidence_id": "ev_wbd_10k_2022_brands"
+      "evidence_id": "ev_wbd_10k_2022_brands",
+      "indirect": true
     },
     {
       "edge_id": "own_0027",
@@ -798,7 +801,8 @@
       "control_type": "wholly_owned",
       "stake_note": "Held through subsidiaries; holding companies inside WBD are not modelled",
       "tx_id": "tx_wbd_2022",
-      "evidence_id": "ev_wbd_10k_2022_brands"
+      "evidence_id": "ev_wbd_10k_2022_brands",
+      "indirect": true
     },
     {
       "edge_id": "own_0028",
