@@ -102,21 +102,21 @@
  {
   "model": "gpt-5.4-mini",
   "system": "switchback",
-  "n": 352,
+  "n": 528,
   "accuracy": 1.0,
   "ci95": [
-   0.989,
+   0.993,
    1
   ],
   "false_owner_rate": 0.0,
   "cited_right_filing": 1.0,
   "tokens_per_question": 259,
   "families": {
-   "F": "72/72",
-   "L": "144/144",
-   "M": "40/40",
-   "N": "24/24",
-   "T": "72/72"
+   "F": "108/108",
+   "L": "216/216",
+   "M": "60/60",
+   "N": "36/36",
+   "T": "108/108"
   }
  }
 ]
