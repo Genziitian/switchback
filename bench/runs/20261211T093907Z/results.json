@@ -1,0 +1,368 @@
+{
+ "meta": {
+  "model": "claude-haiku-5-5",
+  "provider": "AnthropicLLM",
+  "started": "20261211T093907Z",
+  "systems": [
+   "walker",
+   "cypher",
+   "passages"
+  ],
+  "questions": 30,
+  "commit": "2f11bcf",
+  "run_dir": "bench/runs/20261211T093907Z/",
+  "stopped": null,
+  "tokens_used": 268295
+ },
+ "summary": {
+  "walker": {
+   "A": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 5,
+     "of": 5
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 1,
+     "of": 1
+    }
+   },
+   "B": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 6,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "C": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 6,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "D": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 2,
+     "of": 2
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 4,
+     "of": 4
+    }
+   },
+   "E": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 0
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 6,
+     "of": 6
+    }
+   },
+   "all": {
+    "correct": {
+     "n": 30,
+     "of": 30
+    },
+    "evidence_valid": {
+     "n": 19,
+     "of": 19
+    },
+    "invented": {
+     "n": 0,
+     "of": 30
+    },
+    "abstained_ok": {
+     "n": 11,
+     "of": 11
+    }
+   }
+  },
+  "cypher": {
+   "A": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 5,
+     "of": 5
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 1,
+     "of": 1
+    }
+   },
+   "B": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 6,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "C": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 6,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "D": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 2,
+     "of": 2
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 4,
+     "of": 4
+    }
+   },
+   "E": {
+    "correct": {
+     "n": 5,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 1
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 5,
+     "of": 6
+    }
+   },
+   "all": {
+    "correct": {
+     "n": 29,
+     "of": 30
+    },
+    "evidence_valid": {
+     "n": 19,
+     "of": 20
+    },
+    "invented": {
+     "n": 0,
+     "of": 30
+    },
+    "abstained_ok": {
+     "n": 10,
+     "of": 11
+    }
+   }
+  },
+  "passages": {
+   "A": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 5
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 1,
+     "of": 1
+    }
+   },
+   "B": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 1,
+     "of": 6
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "C": {
+    "correct": {
+     "n": 4,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 2,
+     "of": 4
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 0,
+     "of": 0
+    }
+   },
+   "D": {
+    "correct": {
+     "n": 6,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 2
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 4,
+     "of": 4
+    }
+   },
+   "E": {
+    "correct": {
+     "n": 5,
+     "of": 6
+    },
+    "evidence_valid": {
+     "n": 0,
+     "of": 1
+    },
+    "invented": {
+     "n": 0,
+     "of": 6
+    },
+    "abstained_ok": {
+     "n": 5,
+     "of": 6
+    }
+   },
+   "all": {
+    "correct": {
+     "n": 27,
+     "of": 30
+    },
+    "evidence_valid": {
+     "n": 3,
+     "of": 18
+    },
+    "invented": {
+     "n": 0,
+     "of": 30
+    },
+    "abstained_ok": {
+     "n": 10,
+     "of": 11
+    }
+   }
+  }
+ },
+ "tokens": {
+  "walker": {
+   "input": 115475,
+   "output": 15061
+  },
+  "cypher": {
+   "input": 20065,
+   "output": 32365
+  },
+  "passages": {
+   "input": 71189,
+   "output": 14140
+  }
+ },
+ "seconds": {
+  "walker": 184.5,
+  "cypher": 144.1,
+  "passages": 78.2
+ }
+}

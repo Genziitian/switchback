@@ -1,0 +1,15 @@
+{
+ "model": "claude-haiku-5-5",
+ "provider": "AnthropicLLM",
+ "started": "20261211T093907Z",
+ "systems": [
+  "walker",
+  "cypher",
+  "passages"
+ ],
+ "questions": 30,
+ "commit": "2f11bcf",
+ "run_dir": "bench/runs/20261211T093907Z/",
+ "stopped": null,
+ "tokens_used": 268295
+}
