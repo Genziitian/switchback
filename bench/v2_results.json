@@ -1,0 +1,122 @@
+[
+ {
+  "model": "claude-haiku-5-5",
+  "system": "closed_book",
+  "n": 176,
+  "accuracy": 0.631,
+  "ci95": [
+   0.557,
+   0.698
+  ],
+  "false_owner_rate": 0.051,
+  "cited_right_filing": 0.0,
+  "tokens_per_question": 420,
+  "families": {
+   "F": "28/36",
+   "L": "38/72",
+   "M": "8/20",
+   "N": "12/12",
+   "T": "25/36"
+  }
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "system": "cypher",
+  "n": 176,
+  "accuracy": 0.989,
+  "ci95": [
+   0.96,
+   0.997
+  ],
+  "false_owner_rate": 0.006,
+  "cited_right_filing": 0.924,
+  "tokens_per_question": 1227,
+  "families": {
+   "F": "36/36",
+   "L": "71/72",
+   "M": "19/20",
+   "N": "12/12",
+   "T": "36/36"
+  }
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "system": "switchback",
+  "n": 176,
+  "accuracy": 1.0,
+  "ci95": [
+   0.979,
+   1
+  ],
+  "false_owner_rate": 0.0,
+  "cited_right_filing": 1.0,
+  "tokens_per_question": 423,
+  "families": {
+   "F": "36/36",
+   "L": "72/72",
+   "M": "20/20",
+   "N": "12/12",
+   "T": "36/36"
+  }
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "system": "closed_book",
+  "n": 352,
+  "accuracy": 0.653,
+  "ci95": [
+   0.602,
+   0.701
+  ],
+  "false_owner_rate": 0.168,
+  "cited_right_filing": 0.0,
+  "tokens_per_question": 126,
+  "families": {
+   "F": "55/72",
+   "L": "90/144",
+   "M": "16/40",
+   "N": "14/24",
+   "T": "55/72"
+  }
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "system": "cypher",
+  "n": 352,
+  "accuracy": 0.929,
+  "ci95": [
+   0.897,
+   0.951
+  ],
+  "false_owner_rate": 0.0,
+  "cited_right_filing": 1.0,
+  "tokens_per_question": 373,
+  "families": {
+   "F": "72/72",
+   "L": "144/144",
+   "M": "40/40",
+   "N": "24/24",
+   "T": "47/72"
+  }
+ },
+ {
+  "model": "gpt-5.4-mini",
+  "system": "switchback",
+  "n": 352,
+  "accuracy": 1.0,
+  "ci95": [
+   0.989,
+   1
+  ],
+  "false_owner_rate": 0.0,
+  "cited_right_filing": 1.0,
+  "tokens_per_question": 259,
+  "families": {
+   "F": "72/72",
+   "L": "144/144",
+   "M": "40/40",
+   "N": "24/24",
+   "T": "72/72"
+  }
+ }
+]
