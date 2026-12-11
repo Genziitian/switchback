@@ -200,10 +200,12 @@ def summary() -> dict:
             fam[0] += s["correct"]; fam[1] += 1
     out = []
     for (model, system), t in sorted(table.items()):
-        p = t["correct"] / t["n"]
-        half = 1.96 * math.sqrt(p * (1 - p) / t["n"])
+        p, n, z = t["correct"] / t["n"], t["n"], 1.96
+        # Wilson score interval: stays honest at 0% and 100%, where the normal one collapses
+        mid = (p + z * z / (2 * n)) / (1 + z * z / n)
+        half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
         out.append({"model": model, "system": system, "n": t["n"], "accuracy": round(p, 3),
-                    "ci95": [round(max(0, p - half), 3), round(min(1, p + half), 3)],
+                    "ci95": [round(max(0, mid - half), 3), round(min(1, mid + half), 3)],
                     "false_owner_rate": round(t["false_owner"] / t["n"], 3),
                     "cited_right_filing": round(t["cited"] / t["cite_n"], 3) if t["cite_n"] else None,
                     "tokens_per_question": round((t["input"] + t["output"]) / t["n"]),
