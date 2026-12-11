@@ -86,3 +86,22 @@ RETURN a.id AS from_id, a.name AS from_name, p.id AS to_id, p.name AS to_name, r
        r.valid_from AS valid_from, r.valid_to AS valid_to, r.status AS status, r.control_type AS control_type,
        r.evidence_id AS evidence_id
 ORDER BY from_id, valid_from
+
+// @name disclosures
+MATCH (n:ListedName)-[:LISTED_IN]->(f:Disclosure)-[:FILED_BY]->(issuer:Entity)
+RETURN n.id AS id, n.name AS name, n.country AS country, f.period AS period, f.url AS url,
+       f.accession AS accession, issuer.name AS issuer
+ORDER BY name, country, period
+
+// @name latest_report
+MATCH (s:Entity {id:$id})-[:REPORTED_IN]->(f:PortfolioFiling)
+RETURN s.name AS subject, f.group AS reporting_group, f.date AS filing_date, f.accession AS accession,
+       f.url AS url, f.excerpt AS excerpt
+ORDER BY filing_date DESC LIMIT 1
+
+// @name disclosed_group
+MATCH (n:ListedName)-[:LISTED_IN]->(f:Disclosure)-[:FILED_BY]->(p:Entity)
+WHERE toLower(n.name) = toLower($q) AND f.period = $as_of
+RETURN p.name AS reporting_group, n.name AS legal_name, n.country AS jurisdiction, f.period AS period,
+       f.accession AS accession, f.url AS url
+ORDER BY jurisdiction

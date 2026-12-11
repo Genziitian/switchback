@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import sys
 
-from src import check_seed
+from src import check_seed, filings
 from src.relate_client import open_store, split_script
 from src.seed_model import (
     HASHES_PATH, SEED_CYPHER_PATH, STORE_PATH, excerpt_sha256, load_seed, nfc,
@@ -89,6 +89,34 @@ def render(seed: dict) -> tuple[str, dict[str, str]]:
     return "\n".join(out) + "\n", hashes
 
 
+def filing_script(seed):
+    statements = ["CREATE CONSTRAINT listed_id FOR (n:ListedName) REQUIRE n.id IS UNIQUE;"]
+    issuer_ids = {e['id'] for e in seed['entities']}
+    for report in filings.reports():
+        if report['issuer_id'] not in issuer_ids:
+            raise ValueError(f"unknown filer {report['issuer_id']}")
+        data = {k: report[k] for k in ('accession', 'period', 'url', 'title')}
+        statements.append(f"MATCH (i:Entity {{id:{cypher_str(report['issuer_id'])}}}) "
+                          f"CREATE (:Disclosure {props(data)})-[:FILED_BY]->(i);")
+        rows = sorted(set(filings.read_rows(report)))
+        for offset in range(0, len(rows), 100):
+            batch = []
+            for name, country in rows[offset:offset+100]:
+                key = json.dumps([report['issuer_id'], name, country], ensure_ascii=False)
+                batch.append(props({'id': key, 'name': name, 'country': country}))
+            statements.append(f"UNWIND [{', '.join(batch)}] AS row "
+                              f"MATCH (f:Disclosure {{accession:{cypher_str(report['accession'])}}}) "
+                              "MERGE (n:ListedName {id:row.id}) SET n.name=row.name, n.country=row.country "
+                              "CREATE (n)-[:LISTED_IN]->(f);")
+    for fact in json.loads((filings.DATA / "latest_filings.json").read_text()):
+        if fact['subject'] not in issuer_ids:
+            raise ValueError(f"unknown subject {fact['subject']}")
+        metadata = {k: v for k, v in fact.items() if k != 'subject'}
+        statements.append(f"MATCH (s:Entity {{id:{cypher_str(fact['subject'])}}}) "
+                          f"CREATE (s)-[:REPORTED_IN]->(:PortfolioFiling {props(metadata)});")
+    return "\n".join(statements) + "\n"
+
+
 COUNT_CHECKS = [
     ("MATCH (n:Entity) RETURN count(n) AS c", "entities"),
     ("MATCH (n:Transaction) RETURN count(n) AS c", "transactions"),
@@ -107,20 +135,32 @@ def main() -> int:
             print("  -", e, file=sys.stderr)
         return 1
     script, hashes = render(seed)
-    SEED_CYPHER_PATH.write_text(script, encoding="utf-8")
-    HASHES_PATH.write_text(json.dumps(hashes, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    script += filing_script(seed)
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=STORE_PATH.parent) as directory:
+        return write_store(seed, script, directory, hashes)
 
-    if STORE_PATH.exists():
-        STORE_PATH.unlink()
-    with open_store(str(STORE_PATH), read_only=False, timeout_s=None) as s:
+
+def write_store(seed, script, directory, hashes):
+    from pathlib import Path
+    new_store = Path(directory) / "switchback.rl"
+    with open_store(str(new_store), read_only=False, timeout_s=None) as s:
         n = s.run_script(split_script(script))
-    with open_store(str(STORE_PATH), read_only=True) as s:
+    with open_store(str(new_store), read_only=True) as s:
         for stmt, key in COUNT_CHECKS:
             got = s.run(stmt).rows[0]["c"]
             want = len(seed[key])
             if got != want:
                 print(f"build_graph: {key} count {got} != seed {want}", file=sys.stderr)
                 return 1
+        for report in filings.reports():
+            query = "MATCH (:ListedName)-[:LISTED_IN]->(:Disclosure {accession:$a}) RETURN count(*) AS c"
+            count = s.run(query, {'a': report['accession']}).rows[0]['c']
+            if count != len(set(filings.read_rows(report))):
+                raise ValueError(f"unexpected listing count for {report['accession']}")
+    new_store.replace(STORE_PATH)
+    SEED_CYPHER_PATH.write_text(script, encoding="utf-8")
+    HASHES_PATH.write_text(json.dumps(hashes, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"build_graph: {n} statements → {SEED_CYPHER_PATH.name}, {STORE_PATH.name} (counts match the seed)")
     return 0
 
