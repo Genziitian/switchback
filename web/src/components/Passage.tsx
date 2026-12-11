@@ -56,7 +56,7 @@ export function Passage({ hop, index, walker, tampered, onTamper }: Props) {
         <span className="kicker">Hop {(index ?? 0) + 1} evidence</span>
         <span className="doc">{String(ev.issuer)} · {String(ev.doc_type)} · filed {fmtDate(String(ev.filing_date))}</span>
       </div>
-      <blockquote className={tampered ? 'tampered' : ''}>{ev.excerpt}</blockquote>
+      <blockquote tabIndex={0} className={tampered ? 'tampered' : ''}>{ev.excerpt}</blockquote>
       <div className="passmeta">
         <span>§ {String(ev.section)}</span>
         <span>accession <code>{String(ev.accession)}</code></span>

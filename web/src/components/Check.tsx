@@ -42,7 +42,7 @@ export default function Check({ ready }: { ready: boolean }) {
   const example = (e: typeof EXAMPLES[number]) => { setSubject(e[0]); setOwner(e[1]); setDay(e[2]); run(e[0], e[1], e[2]); };
 
   return (
-    <main className="filings check">
+    <div className="filings check">
       <h1>Check a claim before it publishes</h1>
       <p className="filingkicker mono">company · claimed owner · date → walked in Relate, decided by the verifier · no model, no key</p>
       <form className="claimform" onSubmit={(e) => { e.preventDefault(); run(); }}>
@@ -77,6 +77,6 @@ export default function Check({ ready }: { ready: boolean }) {
         <span className="tier ok">VERIFIED</span> every hop is a hand-checked SEC passage (2013–2024). <span className="tier">LISTED</span> the first hop is the group's own Exhibit 21, current on that date.
         {' '}<b>CONTRADICTED</b> means the path the verifier accepts does not contain the claimed owner. To check a whole paragraph at once, use the CLI (<code>src.cli claims</code>) or the MCP tool <code>check_claim</code>.
       </p>
-    </main>
+    </div>
   );
 }

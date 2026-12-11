@@ -96,7 +96,7 @@ export default function Filings({ ready }: { ready: boolean }) {
   const shownMoved = moved.filter((m) => m.name.toLowerCase().includes(movedFilter.toLowerCase())).slice(0, 40);
   const tracks = spans(history);
 
-  return <main className="filings">
+  return <div className="filings">
     <h1>Who listed this company, and when?</h1>
     <p className="filingkicker mono">
       {totals.filings ? `${totals.filings} SEC Exhibit 21 filings · ${totals.groups} media groups · ${totals.listed.toLocaleString()} listings · ${moved.length.toLocaleString()} companies that changed groups · queried by Relate in this tab` : 'Loading SEC listings into Relate…'}
@@ -147,5 +147,5 @@ export default function Filings({ ready }: { ready: boolean }) {
           <td>{m.spans.map((s) => `${s.group} (${s.first.slice(0, 4)}${s.last !== s.first ? '–' + s.last.slice(0, 4) : ''})`).join(' → ')}</td></tr>)}
       </tbody></table>
     </section>
-  </main>;
+  </div>;
 }

@@ -61,13 +61,13 @@ export function Replay({ name: fallback }: { name: (id: string) => string }) {
     return confident.find((x) => !x.systems.cypher?.correct) ?? confident[0] ?? telling[0] ?? data.questions[0];
   }, [data, sel, systems]);
 
-  if (err) return <main className="replay"><h2>Agent replay</h2><p className="muted">No recorded runs in this build ({err}).</p></main>;
-  if (!data || !q) return <main className="replay"><h2>Agent replay</h2><p className="muted">Loading recorded runs…</p></main>;
+  if (err) return <div className="replay"><h1 className="replayh">Agent replay</h1><p className="muted">No recorded runs in this build ({err}).</p></div>;
+  if (!data || !q) return <div className="replay"><h1 className="replayh">Agent replay</h1><p className="muted">Loading recorded runs…</p></div>;
 
   return (
-    <main className="replay arena">
+    <div className="replay arena">
       <header className="arenahead">
-        <h2>Agent replay</h2>
+        <h1 className="replayh">Agent replay</h1>
         <p>
           <b>{data.meta.questions} frozen questions × {systems.length} systems, same model</b> (<code>{data.meta.model}</code>), same scorer.
           Recorded {data.meta.started.slice(0, 8).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')} with <code>python -m bench.run_eval</code>. Nothing on this page calls a model.
@@ -112,14 +112,14 @@ export function Replay({ name: fallback }: { name: (id: string) => string }) {
 
         <section className="qdetail">
           <div className="qkicker mono">{q.id} · {FAMILIES[q.family]} · {fmtDate(q.as_of)}</div>
-          <h3>{q.question}</h3>
+          <h2 className="qh">{q.question}</h2>
           <p className="small muted">Expected: <b>{q.expect === 'VERIFIED' ? name(q.expect_answer ?? '') : 'no qualifying path in this dataset'}</b></p>
           <div className="cols">
             {systems.map((s) => <SystemCard key={s} id={s} label={data.labels[s]} q={q} r={q.systems[s]} name={name} />)}
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -129,11 +129,11 @@ function Bar({ s }: { s?: Score }) {
 }
 
 function SystemCard({ id, label, q, r, name }: { id: string; label: string; q: Question; r?: Sys; name: (id: string) => string }) {
-  if (!r) return <div className="syscard"><h4>{label}</h4><p className="muted">not run</p></div>;
+  if (!r) return <div className="syscard"><h3 className="syshead">{label}</h3><p className="muted">not run</p></div>;
   const v = r.verdict ? VERDICT[r.verdict] : null;
   return (
     <div className={'syscard ' + (r.correct ? 'right' : 'wrong')}>
-      <h4>{label}</h4>
+      <h3 className="syshead">{label}</h3>
       <div className="answer">
         <span className={'vbadge ' + (r.correct ? 'okb' : 'badb')}>{r.correct ? '✓ right' : '✗ wrong'}</span>{' '}
         {r.answer ? <b>{name(r.answer)}</b> : <span className="muted">no entity asserted</span>}
