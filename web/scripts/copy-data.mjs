@@ -8,5 +8,7 @@ const seed = ['data/seed.cypher'].map((p) => path.join(root, p)).find((p) => fs.
 if (!seed) throw new Error('no seed found: run python -m src.build_graph');
 fs.copyFileSync(seed, path.join(pub, 'seed.cypher'));
 console.log('copied', path.relative(root, seed), '-> web/public/seed.cypher');
-const results = path.join(root, 'bench/results.json');
-if (fs.existsSync(results)) fs.copyFileSync(results, path.join(pub, 'results.json'));
+for (const name of ['results.json', 'replay.json']) {
+  const src = path.join(root, 'bench', name);
+  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(pub, name));
+}

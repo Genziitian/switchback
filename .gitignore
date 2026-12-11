@@ -14,3 +14,4 @@ web/public/results.json
 *.rl.lock
 data/*.tmp.rl
 docs/
+web/public/replay.json
