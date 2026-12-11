@@ -293,6 +293,7 @@ def rescore() -> None:
 
 def summary() -> dict:
     import math
+    import statistics
     table: dict = {}
     for path in sorted(p for p in RUNS.glob("*.jsonl") if not p.name.startswith("smoke-")):
         rows = [json.loads(l) for l in path.read_text().splitlines()]
@@ -300,13 +301,15 @@ def summary() -> dict:
             continue
         key = (rows[0]["model"], rows[0]["system"])
         t = table.setdefault(key, {"n": 0, "correct": 0, "false_owner": 0, "cited": 0, "cite_n": 0,
-                                   "input": 0, "output": 0, "families": {}})
+                                   "input": 0, "output": 0, "families": {}, "seconds": []})
         for r in rows:
             s = r["score"]
             t["n"] += 1; t["correct"] += s["correct"]; t["false_owner"] += s["false_owner"]
             if s["cited_ok"] is not None and r["family"] in CITED_FAMILIES:
                 t["cite_n"] += 1; t["cited"] += bool(s["cited_ok"])
             t["input"] += r["tokens"]["input"]; t["output"] += r["tokens"]["output"]
+            if r.get("seconds") is not None:
+                t["seconds"].append(r["seconds"])
             fam = t["families"].setdefault(r["family"], [0, 0])
             fam[0] += s["correct"]; fam[1] += 1
     out = []
@@ -320,11 +323,12 @@ def summary() -> dict:
                     "false_owner_rate": round(t["false_owner"] / t["n"], 3),
                     "cited_right_filing": round(t["cited"] / t["cite_n"], 3) if t["cite_n"] else None,
                     "tokens_per_question": round((t["input"] + t["output"]) / t["n"]),
+                    "median_seconds": round(statistics.median(t["seconds"]), 2) if t["seconds"] else None,
                     "families": {k: f"{v[0]}/{v[1]}" for k, v in sorted(t["families"].items())}})
     RESULTS.write_text(json.dumps(out, indent=1) + "\n")
     for o in out:
         print(f"{o['model']:<18} {o['system']:<12} n={o['n']:<4} acc={o['accuracy']:.3f} {o['ci95']} "
-              f"false_owner={o['false_owner_rate']:.3f} cited={o['cited_right_filing']} tok/q={o['tokens_per_question']} {o['families']}")
+              f"false_owner={o['false_owner_rate']:.3f} cited={o['cited_right_filing']} tok/q={o['tokens_per_question']} {o['median_seconds']}s {o['families']}")
     return {"rows": out}
 
 

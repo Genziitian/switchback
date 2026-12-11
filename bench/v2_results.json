@@ -11,6 +11,7 @@
   "false_owner_rate": 0.045,
   "cited_right_filing": 0.0,
   "tokens_per_question": 420,
+  "median_seconds": 1.78,
   "families": {
    "F": "28/36",
    "L": "39/72",
@@ -31,6 +32,7 @@
   "false_owner_rate": 0.006,
   "cited_right_filing": 0.924,
   "tokens_per_question": 1227,
+  "median_seconds": 4.13,
   "families": {
    "F": "36/36",
    "L": "71/72",
@@ -51,6 +53,7 @@
   "false_owner_rate": 0.0,
   "cited_right_filing": 1.0,
   "tokens_per_question": 423,
+  "median_seconds": 0.98,
   "families": {
    "F": "36/36",
    "L": "72/72",
@@ -71,6 +74,7 @@
   "false_owner_rate": 0.168,
   "cited_right_filing": 0.0,
   "tokens_per_question": 126,
+  "median_seconds": 0.94,
   "families": {
    "F": "55/72",
    "L": "90/144",
@@ -91,6 +95,7 @@
   "false_owner_rate": 0.0,
   "cited_right_filing": 1.0,
   "tokens_per_question": 373,
+  "median_seconds": 1.39,
   "families": {
    "F": "72/72",
    "L": "144/144",
@@ -111,6 +116,7 @@
   "false_owner_rate": 0.0,
   "cited_right_filing": 1.0,
   "tokens_per_question": 259,
+  "median_seconds": 1.11,
   "families": {
    "F": "108/108",
    "L": "216/216",

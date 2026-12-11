@@ -15,16 +15,16 @@ There are three systems on two model families, scored by one scorer ([`run_v2.py
 
 ## Results
 
-Accuracy is shown with a 95% Wilson interval. A **false owner** is an owner asserted when it is wrong, or when the company does not exist. **Cites the right filing** is counted on B and V answers that name an owner.
+Accuracy is shown with a 95% Wilson interval. **Median time** is wall-clock per question, from the logged `seconds`, with 8 questions in flight at once, so read it as relative. A **false owner** is an owner asserted when it is wrong, or when the company does not exist. **Cites the right filing** is counted on B and V answers that name an owner.
 
-| Model | System | Accuracy | False owners | Cites the right filing | Tokens / question |
-|---|---|---|---|---|---|
-| gpt-5.4-mini | **Switchback** | **99.2%** (129/130) [95.8, 99.9] | **0** | **100%** | 256 |
-| gpt-5.4-mini | Text-to-Cypher | 33.1% [25.6, 41.5] | 0 | 12.5% | 1,349 |
-| gpt-5.4-mini | Model alone | 88.5% [81.8, 92.9] | **9.2%** (12) | none | 123 |
-| claude-haiku-5-5 | **Switchback** | **98.5%** (128/130) [94.6, 99.6] | **0** | 97.9% | 449 |
-| claude-haiku-5-5 | Text-to-Cypher | 91.5% [85.5, 95.2] | 0.8% (1) | 66.7% | 5,608 |
-| claude-haiku-5-5 | Model alone | 96.9% [92.4, 98.8] | 2.3% (3) | none | 380 |
+| Model | System | Accuracy | False owners | Cites the right filing | Tokens / question | Median time |
+|---|---|---|---|---|---|---|
+| gpt-5.4-mini | **Switchback** | **99.2%** (129/130) [95.8, 99.9] | **0** | **100%** | 256 | 1.2 s |
+| gpt-5.4-mini | Text-to-Cypher | 33.1% [25.6, 41.5] | 0 | 12.5% | 1,349 | 2.4 s |
+| gpt-5.4-mini | Model alone | 88.5% [81.8, 92.9] | **9.2%** (12) | none | 123 | 1.1 s |
+| claude-haiku-5-5 | **Switchback** | **98.5%** (128/130) [94.6, 99.6] | **0** | 97.9% | 449 | 1.1 s |
+| claude-haiku-5-5 | Text-to-Cypher | 91.5% [85.5, 95.2] | 0.8% (1) | 66.7% | 5,608 | 14.9 s |
+| claude-haiku-5-5 | Model alone | 96.9% [92.4, 98.8] | 2.3% (3) | none | 380 | 1.5 s |
 
 By family (correct / asked):
 
@@ -36,6 +36,8 @@ By family (correct / asked):
 | claude-haiku-5-5 | Switchback | 47/48 | 24/24 | 23/24 | 22/22 | 4/4 | 8/8 |
 | claude-haiku-5-5 | Text-to-Cypher | 40/48 | 22/24 | 24/24 | 21/22 | 4/4 | 8/8 |
 | claude-haiku-5-5 | Model alone | 45/48 | 24/24 | 24/24 | 22/22 | 3/4 | 8/8 |
+
+**These are the three measures jexp's [Graph-Walking Agent Cursor](https://github.com/jexp/relate-ideas/blob/main/Project/the-graph-walking-agent-cursor.md) asks for:** *"cursor-walk vs. free-query agents on the same tasks — token use, hallucination rate, time-to-answer, published honestly."* Walking was as fast as the model alone, and faster than writing a query: on Claude, 1.1 s against 14.9 s, at a twelfth of the tokens.
 
 **What this shows.** On famous brands, a strong model answering from memory is close behind on accuracy: Claude Haiku scored 96.9% with no tools. The difference is what happens when it is wrong. Both models alone asserted owners that are false, and neither can show a filing. Switchback asserted **no false owner in 260 answers**. Every owner it names comes with an accession number and a SHA-256 hash that you can open, and each of its 3 misses was a refusal, not a wrong answer.
 
