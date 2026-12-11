@@ -20,7 +20,7 @@
 <a href="JUDGES.md"><img src="https://img.shields.io/badge/For%20judges-1%20%C2%B7%205%20%C2%B7%2015%20min-6d4aff?style=for-the-badge&labelColor=4c1d95" height="38" alt="For judges: 1, 5 or 15 minutes"></a>
 <br>
 <a href="https://genziitian.github.io/switchback/#/replay"><img src="https://img.shields.io/badge/Watch%20Claude%20walk-agent%20replay-d97706?style=for-the-badge&logo=claude&logoColor=white&labelColor=92400e" height="28" alt="Watch Claude walk: agent replay"></a>
-<a href="#results-the-same-model-three-ways"><img src="https://img.shields.io/badge/Benchmark-30%2F30%20%C2%B7%200%20false%20owners-0e7490?style=for-the-badge&labelColor=164e63" height="28" alt="Benchmark: 30/30, 0 false owners"></a>
+<a href="#results-the-same-model-four-ways"><img src="https://img.shields.io/badge/Benchmark-30%2F30%20%C2%B7%200%20false%20owners-0e7490?style=for-the-badge&labelColor=164e63" height="28" alt="Benchmark: 30/30, 0 false owners"></a>
 <a href="#use-it-from-claude-mcp"><img src="https://img.shields.io/badge/Use%20it%20from%20Claude-MCP-52525b?style=for-the-badge&logo=anthropic&logoColor=white&labelColor=27272a" height="28" alt="Use it from Claude over MCP"></a>
 </p>
 <p align="center"><sub>Relate runs inside your browser tab (WebAssembly): nothing to install, no key, no login.</sub></p>
@@ -111,6 +111,7 @@ Ownership is a **path over dated relationships**, and the answer lives in the pa
 | Who owned CNN on 1 Jun 2020? | **AT&T**: CNN → Turner → Time Warner → AT&T | Three hops, three filings: the answer needs all of them, chained in order and each valid on the date. |
 | Did AT&T own Time Warner in 2017? | **No**: signed Oct 2016, closed 14 Jun 2018 | The October 2016 merger agreement already describes the deal. Only the edge's `intended` status and its dates say it hadn't closed. |
 | Who owned CNN on 1 Jun 2023? | **Warner Bros. Discovery** | One day, 8 Apr 2022, ends three edges and starts a new one. |
+| Who owns CNN today? | **Skydance Corporation**, per its 10-Q filed 9 Nov 2026 | Past the end of the reviewed walks, so the answer is labelled `LATEST_DISCLOSURE`: the newest filing, quoted and linked, not a verified path. |
 
 The same facts as a timeline. Each bar is the owner at the top of the chain, followed through dated `OWNED_BY` edges that each cite a filing. The answer depends on the day you ask:
 
@@ -210,24 +211,28 @@ sequenceDiagram
 ## How it uses Relate
 **Mode: a single file, read-only.** `data/switchback.rl` is committed and opened `--read-only` by the CLI, Python, the agent and the MCP server. It is the artifact a judge can download; read-only because it is reviewed evidence, and nothing at query time may change it.
 
-**The graph.** Small by design: every edge was checked against its filing. Dates and status live on the relationship, so one query can ask "valid on this day?". The SHA-256 of every excerpt is committed separately, in `data/evidence_hashes.json`:
+**The graph: 1,093 nodes, 2,056 relationships.** Two layers. The *ownership* layer is small and hand-checked: every dated edge cites a filing, and dates and status live on the relationship, so one query can ask "valid on this day?". The *disclosure* layer is imported, not typed: 1,042 legal names from Warner Bros. Discovery's Exhibit 21 for 2024 and 2025, each linked to the filing that lists it, so you can see what entered or left the group between years. The SHA-256 of every excerpt is committed in `data/evidence_hashes.json`:
 
 ```mermaid
 flowchart LR
   A["(:Entity)<br/>21 · name, aliases"] -- "[:OWNED_BY] × 28<br/>valid_from · valid_to<br/>status · control_type<br/>evidence_id · indirect" --> B["(:Entity)<br/>owner"]
   A -- "[:PARTICIPATED_IN] × 11<br/>role" --> T["(:Transaction)<br/>5 · tx_kind · effective_date"]
   B -. "each OWNED_BY cites one<br/>by evidence_id" .-> EV["(:Evidence)<br/>20 · accession · filing_date<br/>excerpt · sec.gov url"]
+  L["(:ListedName)<br/>1,042 · legal name · country"] -- "[:LISTED_IN] × 2,013" --> D["(:Disclosure)<br/>2 · Exhibit 21 · period · accession"]
+  D -- "[:FILED_BY]" --> B
+  A -- "[:REPORTED_IN]" --> PF["(:PortfolioFiling)<br/>2 · latest filing · excerpt"]
   classDef relate fill:#6d4aff,stroke:#4c1d95,color:#fff
   classDef ev fill:#0e7490,stroke:#164e63,color:#fff
   classDef tx fill:#52525b,stroke:#27272a,color:#fff
   class A,B relate
-  class EV ev
+  class EV,D,PF ev
+  class L tx
   class T tx
 ```
 
 | Relate feature | Where |
 |---|---|
-| Single-file store, `--read-only` | [`data/switchback.rl`](data/switchback.rl): 21 entities, 28 dated `OWNED_BY` intervals, 20 SEC passages, 5 deals |
+| Single-file store, `--read-only` | [`data/switchback.rl`](data/switchback.rl): 1,093 nodes and 2,056 relationships; 21 entities with 28 dated `OWNED_BY` intervals and 20 SEC passages, plus 1,042 Exhibit 21 names. Built in a temp file and swapped in only after every count matches |
 | WebAssembly in the browser | `@relate/relate-wasm` in a Web Worker hydrates `:memory:` from the same [`data/seed.cypher`](data/seed.cypher); a parity test proves native and WASM return the same rows |
 | `classify()` | Every statement in [`queries/walker.cypher`](queries/walker.cypher) classifies as `r`, checked through the Python API **and** `relate query --classify` ([`tests/test_readonly.py`](tests/test_readonly.py)); the browser Console shows it live |
 | `date` values on relationships | Half-open validity intervals on every `OWNED_BY` edge |
