@@ -1,0 +1,15 @@
+[
+  ["My editor needs the parent of CNN on June 1, 2020.", "VERIFIED", "ent_att"],
+  ["Who owned FX on 19 March 2019?", "VERIFIED", "ent_21cf"],
+  ["Did Disney own FX on March 20, 2019?", "VERIFIED", "ent_disney"],
+  ["Did Disney own Fox News on 20 March 2019?", "NO_QUALIFYING_PATH", null],
+  ["Who owned CNN in 2020?", "CLARIFY", null],
+  ["Who owned Fox on 2019-03-20?", "CLARIFY", null],
+  ["Who owns CNN today?", "LATEST_DISCLOSURE", "Skydance Corporation"],
+  ["Who owned FX on December 1, 2026?", "OUTSIDE_COVERAGE", null],
+  ["Who owned The Wall Street Journal on 1 June 2020?", "VERIFIED", "ent_news_corp"],
+  ["Who owned the Westfield Gazette on 2019-03-20?", "CLARIFY", null],
+  ["Which group listed CNN America, Inc. in 2025?", "LISTED_IN_FILING", "Warner Bros. Discovery, Inc."],
+  ["Which group listed Cartoon Network Studios, Inc. in 2024?", "LISTED_IN_FILING", "Warner Bros. Discovery, Inc."],
+  ["Which group listed Westfield Gazette LLC in 2025?", "NO_LISTING_FOUND", null]
+]
