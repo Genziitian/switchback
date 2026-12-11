@@ -10,6 +10,9 @@ export function parseQueries(text: string): Record<string, string> {
 }
 
 export const Q = parseQueries(raw);
+
+/** Escape full-text query syntax, so "Spacial (Mauritius) Ltd." is searched as text (same rule as Python). */
+export const fulltextTerm = (text: string) => text.replace(/([+\-&|!(){}[\]^"~*?:\\/])/g, '\\$1');
 export type Scenario = {
   id: string; label: string; start: string; as_of: string; qtype: QType; target?: string;
   moves?: string[]; budget?: number; expect: string; expect_answer?: string; chip?: string; compare?: string; default?: boolean;

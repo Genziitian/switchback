@@ -3,7 +3,7 @@
 // weaker tier than a hand-checked ownership hop, and the page says so.
 import { useEffect, useMemo, useState } from 'react';
 import { engine } from '../db';
-import { Q } from '../lib/queries';
+import { fulltextTerm, Q } from '../lib/queries';
 
 type Hit = { id: string; name: string; score: number };
 type Listing = { name: string; group_id: string; group_name: string; entity_id: string | null; period: string;
@@ -52,7 +52,7 @@ export default function Filings({ ready }: { ready: boolean }) {
   useEffect(() => {
     if (!ready || term.trim().length < 2) { setHits([]); return; }
     const t = setTimeout(() => {
-      engine.run(Q.company_find, { q: term }).then((r) => {
+      engine.run(Q.company_find, { q: fulltextTerm(term) }).then((r) => {
         const rows = r.rows as Hit[];
         setHits(rows);
         if (!picked && rows[0]) setPicked(rows.find((h) => h.name.toLowerCase() === term.toLowerCase())?.id ?? rows[0].id);

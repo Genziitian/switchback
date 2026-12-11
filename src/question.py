@@ -4,7 +4,7 @@ import re
 
 from src.filings import company_key
 from src.scenarios import run_walk
-from src.walker import Walker, Q
+from src.walker import Walker, Q, fulltext_term
 
 PROMPT = """Extract a single English media ownership question. Respond with JSON only.
 Use keys subject, target, date_text, kind. Copy each company mention and date phrase verbatim
@@ -20,6 +20,7 @@ For multiple questions, comparisons or unsupported requests use clarify."""
 
 def parse_day(text):
     value = re.sub(r'(\d)(st|nd|rd|th)\b', r'\1', text.lower()).replace(',', '').strip()
+    value = re.sub(r'^(on|as of|as at|at|the)\s+', '', value)
     for fmt in ('%Y-%m-%d', '%d %B %Y', '%d %b %Y', '%B %d %Y', '%b %d %Y'):
         try:
             return dt.datetime.strptime(value, fmt).date().isoformat()
@@ -36,7 +37,7 @@ def mentioned(value, question):
 def company(store, term):
     """An exact legal name among the 5,183 Exhibit 21 companies (case and punctuation ignored)."""
     key = company_key(term)
-    hits = store.run(Q['company_find'], {'q': term}).rows
+    hits = store.run(Q['company_find'], {'q': fulltext_term(term)}).rows
     exact = [h for h in hits if h['id'] == key]
     return (exact[0] if exact else None), [h['name'] for h in hits[:6]]
 

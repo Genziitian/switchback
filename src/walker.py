@@ -35,6 +35,14 @@ class BudgetExhausted(Exception):
     """Hop budget or statement timeout reached: SEARCH_INCOMPLETE, never a negative."""
 
 
+FULLTEXT_SPECIAL = re.compile(r'([+\-&|!(){}\[\]^"~*?:\\/])')
+
+
+def fulltext_term(text: str) -> str:
+    """Escape full-text query syntax, so a legal name like "Spacial (Mauritius) Ltd." is searched as text."""
+    return FULLTEXT_SPECIAL.sub(r"\\\1", text or "")
+
+
 @dataclass
 class Walker:
     store: Store
@@ -60,7 +68,7 @@ class Walker:
         return m["corpus_start"], m["corpus_end"]
 
     def find(self, text: str) -> dict:
-        rows = self._run("find", {"q": text})
+        rows = self._run("find", {"q": fulltext_term(text)})
         t = text.strip().lower()
         exact = [r for r in rows if r["name"].lower() == t or t in [a.lower() for a in (r["aliases"] or [])]]
         cands = exact or rows

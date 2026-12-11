@@ -1,6 +1,6 @@
 // Mirror of src/walker.py over the same statements. The engine offers legal moves; the caller picks one.
 import type { Engine, Row } from './engine';
-import { Q } from './queries';
+import { fulltextTerm, Q } from './queries';
 import { type Check, type Evidence, type Hop, verify } from './verify';
 import committedHashes from '../../../data/evidence_hashes.json';
 
@@ -34,7 +34,7 @@ export class Walker {
     return [m.corpus_start, m.corpus_end];
   }
   async find(text: string) {
-    const rows = await this.run('find', { q: text });
+    const rows = await this.run('find', { q: fulltextTerm(text) });
     const t = text.trim().toLowerCase();
     const exact = rows.filter((r) => r.name.toLowerCase() === t || (r.aliases ?? []).some((a: string) => a.toLowerCase() === t));
     const candidates = exact.length ? exact : rows;

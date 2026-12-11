@@ -19,7 +19,7 @@ if __package__ in (None, ""):          # run as a script path: make `src` import
 
 from src.relate_client import open_store
 from src.seed_model import STORE_PATH
-from src.walker import BudgetExhausted, IllegalMove, Walker, Q
+from src.walker import BudgetExhausted, IllegalMove, Walker, Q, fulltext_term
 
 PROTOCOL_VERSION = "2025-06-18"
 SERVER_INFO = {"name": "switchback", "version": "0.1.0"}
@@ -78,7 +78,7 @@ class Server:
         return {k: v for k, v in r.items() if k not in ("history",)}
 
     def company_history(self, text: str) -> dict:
-        found = self.store.run(Q["company_find"], {"q": text}).rows
+        found = self.store.run(Q["company_find"], {"q": fulltext_term(text)}).rows
         if not found:
             return {"candidates": [], "history": []}
         top = found[0]
