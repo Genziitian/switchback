@@ -40,7 +40,35 @@
 ## What it is, and what it isn't
 **It is** a fact-checking agent for one question newsrooms get wrong: *who owned this outlet on that day?* It walks a hand-curated ownership graph in [Relate](https://relatedb.ai) one dated hop at a time.
 
-**It is not** text-to-Cypher. **The model never writes a query.** Relate offers only the moves that are legal on that date, the model picks one, and plain code decides the verdict. When the evidence isn't there, Switchback says so, and says how sure it is:
+**It is not** text-to-Cypher. **The model never writes a query.** Relate offers only the moves that are legal on that date, the model picks one, and plain code decides the verdict. The difference is who has the last word:
+
+```mermaid
+flowchart TB
+  subgraph A["Text-to-Cypher: 29/30, one confident wrong answer"]
+    direction LR
+    a1["Question"] --> a2["Model writes<br/>a Cypher query"] --> a3[("Graph")] --> a4["Model reads rows"] --> a5["Model has the last word"]
+  end
+  subgraph B["Model + passages: 27/30, right filings in 3 of 18"]
+    direction LR
+    b1["Question"] --> b2["Retrieve 8<br/>passages"] --> b3["Model reads text"] --> b5["Model has the last word"]
+  end
+  subgraph C["Switchback: 30/30, 0 invented"]
+    direction LR
+    c1["Question<br/>+ date"] --> c2[("Relate offers<br/>legal moves")] --> c3["Model picks<br/>one move"] --> c4["Verifier checks<br/>every hop"] --> c5["Code has the last word"]
+    c3 -. "loop" .-> c2
+  end
+  A ~~~ B ~~~ C
+  classDef model fill:#d97706,stroke:#92400e,color:#fff
+  classDef relate fill:#6d4aff,stroke:#4c1d95,color:#fff
+  classDef code fill:#16a34a,stroke:#14532d,color:#fff
+  classDef risk fill:#dc2626,stroke:#7f1d1d,color:#fff
+  class a2,a4,b3,c3 model
+  class a3,c2 relate
+  class c4,c5 code
+  class a5,b5 risk
+```
+
+When the evidence isn't there, Switchback says so, and says how sure it is:
 
 | Verdict | Means |
 |---|---|
