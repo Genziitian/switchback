@@ -53,7 +53,7 @@ export default function App() {
         const milestones = await run('milestones', {});
         setBoot({ ...info, stats, corpus: [meta.corpus_start, meta.corpus_end], milestones: milestones as Boot['milestones'] });
         setToast(`Relate ${info.version} is running in this tab: ${info.statements} seed statements loaded into :memory: in ${info.hydrateMs.toFixed(0)} ms`);
-        setTimeout(() => setToast(''), 6000);
+        setTimeout(() => setToast(''), 4000);
       } catch (e) { setBootErr(String(e)); }
     })();
     return onLog(() => setCount(statementsRun())) as () => void;
@@ -117,7 +117,7 @@ export default function App() {
   }, [playing, boot]);
 
   const nm = (id: string) => names[id] ?? (id === s.start && view?.startName) ?? id;
-  const human = (t: string) => t.replace(/'?(ent_[a-z0-9_]+)'?/g, (_m, id) => nm(id));
+  const human = (t: string) => t.replace(/'?(ent_[a-z0-9_]+)'?/g, (_m, id) => nm(id)).replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (_m, d) => fmtDate(d));
   const milestonesSorted = useMemo(() => [...new Set((boot?.milestones ?? []).map((m) => m.effective_date).filter(Boolean))].sort(), [boot]);
   const jump = (dir: 1 | -1) => {
     const list = dir > 0 ? milestonesSorted.filter((d) => d > s.asOf) : milestonesSorted.filter((d) => d < s.asOf).reverse();
@@ -171,7 +171,19 @@ export default function App() {
   const refusedIdx = v && !ok && v.refusals.length
     ? v.trail.findIndex((h) => h.status !== 'completed' || s.tampered.includes(h.evidence_id) || !CONTROLLING.includes(h.control_type)) : -1;
   const refusedHop = refusedIdx >= 0 ? refusedIdx : null;
-  const verifiedHops = ok ? v!.trail.length : 0;
+  // A hop is checked on its own: completed, controlling (or a current listing), filing untouched. A claim can fail
+  // ("owned by Disney?") while every hop on the path is sound, so the count never hangs on the final verdict.
+  const hopGood = (h: { type?: string; status: string; control_type: string; evidence_id: string }) =>
+    !s.tampered.includes(h.evidence_id) && (h.type === 'LISTED_IN' || (h.status === 'completed' && CONTROLLING.includes(h.control_type)));
+  const goodHops = (v?.trail ?? []).map((h, i) => i !== refusedHop && hopGood(h));
+  const verifiedHops = goodHops.filter(Boolean).length;
+  // The answer in one line, before the verdict chip: what a reader wants first.
+  const notOwner = verdict === 'NO_QUALIFYING_PATH' && !!v?.ownerOnDate;
+  const answerLine = !v || !verdict ? null
+    : s.qtype === 'is_owned_by' && ok ? `Yes. ${nm(s.target ?? '')} owned it on ${fmtDate(s.asOf)}.`
+    : notOwner ? `No. ${v.ownerOnDate!.name.replace(/\.$/, '')} owned it on ${fmtDate(s.asOf)}.`
+    : ok ? `${v.here.name.replace(/\.$/, '')}.`
+    : null;
   const citation = v && ok ? [
     `${questionText(s, nm)} **${v.here.name}**. ${verdict === 'LISTED' ? 'Listed (SEC Exhibit 21)' : 'Verified'} by Switchback: ${location.href}`,
     ...v.trail.map((h, i) => h.type === 'LISTED_IN'
@@ -193,19 +205,19 @@ export default function App() {
         </div>
         <div className="legend" aria-label="Legend">
           <span className="lgh">LEGEND</span>
-          <span><i className="lg-box" />Entity</span>
-          <span><i className="lg-box cur" />Here</span>
+          <span className="lg-ent"><i className="lg-box" />Entity</span>
+          <span className="lg-ent"><i className="lg-box cur" />Here</span>
           <span><i className="lg-line ok" />VERIFIED</span>
           <span><i className="lg-line listed" />LISTED</span>
-          <span><i className="lg-line ink" />OWNED_BY</span>
-          <span><i className="lg-line warn" />INTENDED</span>
-          <span><i className="lg-line bad" />REFUSED</span>
-          <span><i className="lg-line ghost" />LEGAL MOVE</span>
+          <span className="lg-more"><i className="lg-line ink" />OWNED_BY</span>
+          <span className="lg-x"><i className="lg-line warn" />INTENDED</span>
+          <span className="lg-x"><i className="lg-line bad" />REFUSED</span>
+          <span className="lg-more"><i className="lg-line ghost" />LEGAL MOVE</span>
         </div>
-        <span className="pill">Evidence <b className="mono">{verifiedHops}/{v?.trail.length ?? 0}</b> hops verified</span>
+        {walkTab && <span className="pill" title="Each hop checked on its own: completed, controlling, filing hash unchanged"><b className="mono">{verifiedHops}/{v?.trail.length ?? 0}</b> hops verified</span>}
         <span className="spacer" />
         <button className="counter mono" onClick={() => { setPanelOpen(true); setPanel('console'); }} title="Open the Relate console (c)">
-          <i className={'dot' + (boot ? ' live' : '')} />{boot ? `RELATE ${boot.version} · WASM · ${count} stmts` : 'STARTING RELATE…'}
+          <i className={'dot' + (boot ? ' live' : '')} />{boot ? <>RELATE {boot.version}<span className="wide"> · WASM</span> · {count} stmts</> : 'STARTING RELATE…'}
         </button>
         <nav className="seg" aria-label="Views">
           <a className={walkTab ? 'on' : ''} href={toHash({ ...s, tab: 'walk' })}>Walk</a>
@@ -217,24 +229,34 @@ export default function App() {
         {walkTab && <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>}
       </header>
 
+      <main className="maincontents">
       {s.tab === 'check' ? <Check ready={!!boot} /> : s.tab === 'filings' ? <Filings ready={!!boot} /> : s.tab === 'replay' ? <Replay name={nm} /> : (
         <section className="canvasarea">
           <div className="qcard">
             <div className="qkicker mono">{s.scenario ? `scenario · ${s.scenario}` : `question · ${s.qtype}`}</div>
             <h1 className="qline">{boot ? questionText(s, nm) : 'Starting Relate…'}</h1>
+            {answerLine && <p className={'answer' + (notOwner ? ' no' : ok ? ' yes' : '')}>{answerLine}</p>}
             {vinfo && (
-              <div className={'vline ' + verdict}>
-                <span className="vbadge">{verdict === 'NO_QUALIFYING_PATH' && v?.reason.includes('is at the top of the chain') ? '▲ TOP OF CHAIN' : `${vinfo.icon} ${vinfo.label}`}</span>
+              <div className={'vline ' + (notOwner ? 'NOT_OWNER' : verdict)}>
+                <span className="vbadge">{notOwner ? '✗ NOT THE OWNER' : verdict === 'NO_QUALIFYING_PATH' && v?.reason.includes('is at the top of the chain') ? '▲ TOP OF CHAIN' : `${vinfo.icon} ${vinfo.label}`}</span>
                 <span className="vtext">
                   {verdict === 'LISTED' && listing && <><b>{v!.here.name}</b>{v!.trail.length > 1 ? ' is at the top of the chain.' : ` listed it in its Exhibit 21 for ${listing.valid_from}, its current list on this date.`} {v!.trail.length > 1 ? `The first hop is the group's own list; the ${v!.trail.length - 1} above it are verified. ` : ''}A listing proves the company was in the group, not the chain of parents in between.</>}
                   {verdict === 'VERIFIED' && <><b>{v!.here.name}</b>{s.qtype === 'is_owned_by' ? ' is in the chain.' : s.qtype === 'direct_owner' ? ' was the direct owner.' : ' is at the top of the chain.'} {v!.trail.length} hop{v!.trail.length === 1 ? '' : 's'}, each backed by a filing.</>}
-                  {verdict === 'NO_QUALIFYING_PATH' && <>{human(v!.reason || v!.refusals.at(-1) || '')}{v!.ownerOnDate && <> Its owner that day: <b>{v!.ownerOnDate.name.replace(/\.$/, '')}</b>.</>}</>}
+                  {notOwner && <>The verified path from {nm(s.start)} on this date ends at <b>{v!.ownerOnDate!.name.replace(/\.$/, '')}</b>, and {nm(s.target ?? '')} is not on it. Every hop is backed by a filing.</>}
+                  {verdict === 'NO_QUALIFYING_PATH' && !notOwner && <>{human(v!.reason || v!.refusals.at(-1) || '')}</>}
                   {verdict === 'SEARCH_INCOMPLETE' && <>{human(v!.reason)}{v!.reason.includes('not a negative') ? '' : '. Not a negative answer: the walk stopped early.'}</>}
                 </span>
               </div>
             )}
             {!vinfo && v && <div className="vline pending"><span className="vbadge">… WALKING</span><span className="vtext">Pick a move or conclude. Hops {v.hops}/{v.budget}.</span></div>}
             {extraRefusals.length > 0 && <div className="refusal">✗ Verifier refused: {extraRefusals.map(human).join('; ')}</div>}
+            {v?.gap && (v.gap.before || v.gap.after || v.gap.verified) && (
+              <div className="gapjump">
+                {v.gap.before && <button onClick={() => update({ asOf: v.gap!.before!.lastDay })}>⟨ {fmtDate(v.gap.before.lastDay)}: {v.gap.before.group}</button>}
+                {v.gap.after && <button onClick={() => update({ asOf: v.gap!.after!.firstDay })}>{fmtDate(v.gap.after.firstDay)}: {v.gap.after.group} ⟩</button>}
+                {v.gap.verified && <button className="primary" onClick={() => choose(v.gap!.verified!.id)}>Walk {v.gap.verified.name} instead (hand-checked) →</button>}
+              </div>
+            )}
             {v?.invalidMove && <div className="refusal">✗ Move {v.invalidMove.index + 1} is not legal on {s.asOf}: the date change removed it.</div>}
             {!listedStart && gt && verdict && s.qtype !== 'direct_owner' && <div className="xcheck mono">cross-check · SHORTEST 1 → {gt.top_name} ({gt.node_ids.length - 1} hop{gt.node_ids.length === 2 ? '' : 's'})</div>}
             {!listedStart && !gt && verdict && boot && <div className="xcheck mono">cross-check · SHORTEST 1 → no controlling chain on this date</div>}
@@ -255,7 +277,7 @@ export default function App() {
             <button onClick={() => setZoom(1)} aria-label="Fit">⤢</button>
           </div>
 
-          <div className="canvasscroll">
+          <div className="canvasscroll" tabIndex={0} aria-label="The walk">
             <div className="canvasinner" style={{ height: `${zoom * 100}%`, width: `${zoom * 100}%` }}>
               {v ? <PathCanvas start={s.start} startName={nm(s.start)} trail={v.trail} edges={v.edges} verdict={verdict} refusedHop={refusedHop} asOf={s.asOf}
                 onStep={stepTo} onPickHop={(i) => { setHopSel(i); setPanel('evidence'); setPanelOpen(true); }} selectedHop={hopSel} /> : <div className="skeleton mono">hydrating relate :memory: …</div>}
@@ -304,6 +326,7 @@ export default function App() {
           </div>
         </section>
       )}
+      </main>
 
       {panelOpen && walkTab && (
         <aside className="panel">
@@ -315,7 +338,7 @@ export default function App() {
           <div className="pbody">
             {panel === 'evidence' && (
               <>
-                <div className="sectionhead"><h3>Walk</h3><span className="muted small">Click a hop to read its filing.</span></div>
+                <div className="sectionhead"><h2>Walk</h2><span className="muted small">Click a hop to read its filing.</span></div>
                 {v && v.trail.length === 0 && <p className="muted small">No hops yet. {s.mode === 'manual' ? 'Pick a legal move on the canvas.' : ''}</p>}
                 {v?.trail.map((h, i) => (
                   <button key={h.edge_id + i} className={'card' + (hopSel === i ? ' sel' : '') + (refusedHop === i ? ' refused' : '')} onClick={() => setHopSel(i)}>
@@ -332,13 +355,13 @@ export default function App() {
                     {showCypher && <pre className="cypher">{Q.step}{'\n\n// params ' + JSON.stringify({ id: hop.from, edge_id: hop.edge_id, as_of: s.asOf })}</pre>}
                   </div>
                 )}
-                <EvidenceTable trail={v?.trail ?? []} walker={v?.walker ?? null} refusedHop={refusedHop} verified={ok} selected={hopSel}
+                <EvidenceTable trail={v?.trail ?? []} walker={v?.walker ?? null} refusedHop={refusedHop} good={goodHops} selected={hopSel}
                   onPick={setHopSel} tampered={s.tampered} names={nm} />
               </>
             )}
             {panel === 'questions' && (
               <>
-                <div className="sectionhead"><h3>Questions</h3><span className="muted small">Each one is a shareable link.</span></div>
+                <div className="sectionhead"><h2>Questions</h2><span className="muted small">Each one is a shareable link.</span></div>
                 {SCENARIOS.filter((x) => x.chip).map((c) => (
                   <button key={c.id} className={'card' + (s.scenario === c.id ? ' sel' : '')} onClick={() => pickScenario(c.id)}>
                     <span className="mono muted small">{c.id} · {c.as_of}</span>
@@ -376,7 +399,7 @@ function Keys({ onClose }: { onClose: () => void }) {
 function About({ boot }: { boot: Boot | null }) {
   return (
     <div className="about">
-      <div className="sectionhead"><h3>How to read this</h3></div>
+      <div className="sectionhead"><h2>How to read this</h2></div>
       <p><b>A question</b> names a company and a date. The answer is a walk up <code>OWNED_BY</code> edges, one hop at a time, drawn as a trail that zig-zags upward.</p>
       <p><b>Each hop must be legal on that date.</b> An interval covers a day when <code>valid_from ≤ day &lt; valid_to</code>. On the closing day the new owner holds it.</p>
       <p><b>Each hop must have evidence.</b> Every edge points at a passage from an SEC filing. Its SHA-256 is recomputed here and compared with the hash committed to the repository.</p>

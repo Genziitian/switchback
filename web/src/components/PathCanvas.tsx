@@ -39,13 +39,14 @@ export function PathCanvas({ startName, start, trail, edges, verdict, refusedHop
         const x1 = nx(i) + NW / 2, y1 = ny(i), x2 = nx(i + 1) + NW / 2, y2 = ny(i + 1) + NH;
         const refused = refusedHop === i;
         const kind = refused ? 'bad' : h.status !== 'completed' ? 'warn' : h.type === 'LISTED_IN' ? 'listed' : verdict === 'VERIFIED' || verdict === 'LISTED' ? 'ok' : 'ink';
-        const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
+        // The S-curve runs below its midpoint on the x1 side, so labels sit above-left or above-right of it, never across it.
+        const left = x1 < x2, lx = (x1 + x2) / 2 + (left ? -12 : 12), ly = (y1 + y2) / 2, anchor = left ? 'end' : 'start';
         return (
           <g key={h.edge_id + i} className={'hop ' + kind + (selectedHop === i ? ' sel' : '')} onClick={() => onPickHop(i)}>
             <path d={curve(x1, y1, x2, y2 + 4)} className="hit" />
             <path d={curve(x1, y1, x2, y2 + 4)} className="edge" markerEnd={`url(#ah-${kind})`} />
-            <text x={lx} y={ly - 6} textAnchor="middle" className="elabel">{refused ? '✗ REFUSED' : h.status !== 'completed' ? 'INTENDED' : h.type === 'LISTED_IN' ? 'LISTED_IN · Exhibit 21' : 'OWNED_BY'}</text>
-            <text x={lx} y={ly + 8} textAnchor="middle" className="elabel dim">{h.type === 'LISTED_IN' ? `list of ${h.valid_from} · current to ${h.valid_to}` : `${h.control_type} · ${h.valid_from} → ${h.valid_to ?? 'open'}`}</text>
+            <text x={lx} y={ly - 20} textAnchor={anchor} className="elabel">{refused ? '✗ REFUSED' : h.status !== 'completed' ? 'INTENDED' : h.type === 'LISTED_IN' ? 'LISTED_IN · Exhibit 21' : 'OWNED_BY'}</text>
+            <text x={lx} y={ly - 7} textAnchor={anchor} className="elabel dim">{h.type === 'LISTED_IN' ? `list of ${h.valid_from} · current to ${h.valid_to}` : `${h.control_type} · ${h.valid_from} → ${h.valid_to ?? 'open'}`}</text>
           </g>
         );
       })}
