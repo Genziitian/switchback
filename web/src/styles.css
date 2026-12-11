@@ -258,3 +258,21 @@ pre.params { background: #3f3f46; }
 .filings table { border-collapse: collapse; width: min(100%, 960px); }
 .filings th, .filings td { text-align: left; padding: 7px 5px; border-bottom: 1px solid #aaa8; }
 .filings td:last-child { min-width: 58px; }
+.filingkicker { font-size: 12px; color: var(--muted, #71717a); }
+.companysearch { display: grid; gap: 6px; max-width: 640px; font-weight: 600; }
+.companysearch input { font: inherit; font-weight: 400; padding: 9px 10px; }
+.hits { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.hits button { font: inherit; font-size: 12.5px; padding: 4px 9px; border: 1px solid #aaa8; border-radius: 999px; background: transparent; cursor: pointer; }
+.hits button.on { border-color: var(--accent); color: var(--accent); }
+.track ol { list-style: none; padding: 0; margin: 12px 0; border-left: 3px solid var(--accent); }
+.track li { padding: 8px 14px; position: relative; }
+.track li::before { content: ''; position: absolute; left: -7px; top: 14px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+.trackfilings { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; margin-top: 3px; }
+.walklink { display: inline-block; margin-top: 4px; font-size: 13px; }
+.tiernote { font-size: 13px; color: var(--muted, #71717a); }
+.tier { font-family: ui-monospace, monospace; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #0e749022; color: #0e7490; }
+.tier.ok { background: #16a34a22; color: #15803d; }
+.diffcols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 960px; }
+.diffcols ul { padding-left: 18px; font-size: 13px; }
+.linkbtn { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; }
+@media (max-width: 700px) { .diffcols { grid-template-columns: 1fr; } }
