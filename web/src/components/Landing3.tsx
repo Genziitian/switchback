@@ -8,7 +8,7 @@ import { fmtDate } from '../lib/state';
 
 const DAYS = Array.from({ length: 13 }, (_, i) => 14 + i);           // 14–26 March
 const YEARS = Array.from({ length: 9 }, (_, i) => 2015 + i);          // 2015–2023
-const OUTLETS = [{ id: 'ent_fox_news', name: 'FOX News Channel' }, { id: 'ent_fx', name: 'FX' }];
+const OUTLETS = [{ id: 'ent_fox_news', name: 'Fox News Channel' }, { id: 'ent_fx', name: 'FX' }];
 const REPO = 'https://github.com/Genziitian/switchback';
 const DEMO = '#/walk?s=disney_fox_news&d=2019-03-20';
 type Owner = { owner: string; ok: boolean };
@@ -62,7 +62,7 @@ export default function Landing3() {
   const [tab, setTab] = useState(0);
   const date = `${YEARS[yi]}-03-${String(DAYS[di]).padStart(2, '0')}`;
 
-  useEffect(() => { document.title = 'Switchback · who owned it, on that day?'; init().then((i) => setReady(i.version)).catch(() => setError('Relate could not start. Reload to retry.')); }, []);
+  useEffect(() => { document.title = 'Switchback · Who owned the outlet?'; init().then((i) => setReady(i.version)).catch(() => setError('Relate could not start. Reload to retry.')); }, []);
   useEffect(() => {
     if (!ready) return;
     let live = true;
@@ -93,7 +93,10 @@ export default function Landing3() {
           <svg width="24" height="24" viewBox="0 0 30 30" aria-hidden><path d="M4 27 L24 21 L6 15 L24 9 L10 3" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           Switchback
         </a>
-        <span className="v3-count">0 false owners in 964 benchmark answers</span>
+        <nav className="v3-jump" aria-label="On this page">
+          <button onClick={() => document.getElementById('v3-film')?.scrollIntoView()}>Watch demo</button>
+          <button onClick={() => document.getElementById('v3-questions')?.scrollIntoView()}>Questions</button>
+        </nav>
         <a className="v3-pill small" href={demo}>Open the app</a>
       </header>
 
@@ -104,7 +107,7 @@ export default function Landing3() {
 
           <div className="v3-center">
             <div className="v3-answer" aria-live="polite">
-              <div className="v3-on">On <b>{fmtDate(date)}</b></div>
+              <div className="v3-on">Ownership on <b>{fmtDate(date)}</b></div>
               {error && <p role="alert">{error}</p>}
               {(current?.rows ?? OUTLETS.map(() => null)).map((r, i) => {
                 const changed = !!r && !!current?.previous[i] && current.previous[i].owner !== r.owner;
@@ -118,31 +121,44 @@ export default function Landing3() {
               })}
             </div>
             <p className="v3-hint">
-              <span className="v3-hint-wide">↖ turn the dials</span>
+              <span className="v3-hint-wide">Select a day and year</span>
               <span className="v3-steppers">
                 <button onClick={() => step(setDi, -1, DAYS.length)} aria-label="Day earlier">‹</button>{DAYS[di]} Mar<button onClick={() => step(setDi, 1, DAYS.length)} aria-label="Day later">›</button>
                 <button onClick={() => step(setYi, -1, YEARS.length)} aria-label="Year earlier">‹</button>{YEARS[yi]}<button onClick={() => step(setYi, 1, YEARS.length)} aria-label="Year later">›</button>
               </span>
-              <span className="v3-ms">{current ? `walked by Relate in this tab · ${current.ms.toFixed(1)} ms` : ''}</span>
+              <span className="v3-ms">{current ? `Relate query · ${current.ms.toFixed(1)} ms` : ''}</span>
             </p>
 
-            <h1>Who owned it<br /><span className="v3-soft">on that day?</span></h1>
-            <p className="v3-sub">Trace a media outlet to its owner on the date a story ran. Open the SEC filing behind each step.</p>
+            <h1>Who owned the outlet<br /><span className="v3-soft">when the story ran?</span></h1>
+            <p className="v3-sub">Fox News and FX took different paths in the same deal. Choose a date to see who owned each outlet, then follow the evidence to the original SEC filing.</p>
             <div className="v3-ctas">
-              <a className="v3-pill" href={demo}>▶ Try the live demo</a>
-              <a className="v3-link" href="#/check">or check a claim →</a>
+              <a className="v3-pill" href={demo}>Explore the ownership graph</a>
+              <a className="v3-link" href="#/check">Check a claim →</a>
             </div>
 
-            <ul className="v3-laurels">
-              <li><Laurel /><span><small>Built on</small>Relate 1.6.0</span><Laurel flip /></li>
-              <li><Laurel /><span><small>Benchmark</small>0 false owners</span><Laurel flip /></li>
-              <li><Laurel /><span><small>Source</small>58 SEC filings</span><Laurel flip /></li>
-            </ul>
+            <div className="v3-facts" aria-label="Graph coverage">
+              <span><b>5,183</b> companies</span><span><b>58</b> SEC exhibits</span><span><b>20</b> media groups</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="v3-film" className="v3-film" aria-labelledby="film-title">
+          <div className="v3-film-inner">
+            <div className="v3-film-copy">
+              <h2 id="film-title">Watch an ownership check.</h2>
+              <p>Follow the Fox split, test a claim about CNN, and see the filings an editor can cite.</p>
+              <a href={`${import.meta.env.BASE_URL}video/walkthrough.mp4`} download="Switchback-demo.mp4">Download the demo ↗</a>
+            </div>
+            <video controls playsInline preload="none" width="1440" height="810"
+              poster={`${import.meta.env.BASE_URL}video/poster.webp`} aria-label="Switchback demo walkthrough">
+              <source src={`${import.meta.env.BASE_URL}video/walkthrough.mp4`} type="video/mp4" />
+              <track kind="captions" srcLang="en" label="English" src={`${import.meta.env.BASE_URL}video/walkthrough.vtt`} />
+            </video>
           </div>
         </section>
 
         <section className="v3-tour">
-          <h2>Every answer,<br />explained.</h2>
+          <h2>Inside the workbench</h2>
           <nav className="v3-tabs" role="tablist" aria-label="App views">
             {TABS.map((x, i) => <button key={x.id} role="tab" aria-selected={tab === i} className={tab === i ? 'on' : ''} onClick={() => setTab(i)}>{x.label}</button>)}
           </nav>
@@ -153,6 +169,20 @@ export default function Landing3() {
           </a>
           <div className="v3-ctas center"><a className="v3-pill" href={t.href}>Open {t.label} →</a></div>
         </section>
+        <section id="v3-questions" className="v3-questions" aria-labelledby="questions-title">
+          <h2 id="questions-title">Project questions</h2>
+          <div className="v3-faq">
+            <details open><summary>Who would use Switchback?</summary>
+              <p>A reporter checking an archived story needs to know who owned the outlet when it published. An editor can enter a claim such as “Comcast owned CNN in June 2020” and inspect the three links that lead to AT&amp;T. <a href="#/check?s=CNN&o=Comcast&d=2020-06-15">Check the CNN claim →</a></p>
+            </details>
+            <details><summary>How does Relate connect an outlet to its owner?</summary>
+              <p>Each ownership link has a direction, a date range and a filing. Relate follows the links in effect on the selected day. The verifier checks the resulting path and lets you inspect the passage behind each step. <a href="#/walk?s=cnn_2020&d=2020-06-01">Follow an ownership path →</a></p>
+            </details>
+            <details><summary>How can I reproduce an answer?</summary>
+              <p>Open a dated walk in your browser. Relate runs locally through WebAssembly, with no account or API key. For a local check, clone the repository, follow the README setup and run <code>./verify.sh</code>. It checks the single-file graph shipped at <code>data/switchback.rl</code>. <a href={`${REPO}#try-it`}>Open the setup guide →</a></p>
+            </details>
+          </div>
+        </section>
       </main>
 
       <footer className="v3-foot">
@@ -160,14 +190,5 @@ export default function Landing3() {
         <span>Relate by Neo4j Hackathon 2026 · MIT</span>
       </footer>
     </div>
-  );
-}
-
-function Laurel({ flip }: { flip?: boolean }) {
-  return (
-    <svg className="v3-laurel" width="22" height="46" viewBox="0 0 22 46" aria-hidden style={flip ? { transform: 'scaleX(-1)' } : undefined}>
-      <path d="M16 44 C6 36 4 20 12 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      {[8, 15, 22, 29, 36].map((y, i) => <ellipse key={y} cx={i < 2 ? 9 + i : 6 + i * 0.4} cy={y} rx="4.2" ry="2" transform={`rotate(-35 ${i < 2 ? 9 + i : 6 + i * 0.4} ${y})`} fill="currentColor" />)}
-    </svg>
   );
 }
