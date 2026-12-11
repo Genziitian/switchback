@@ -1,8 +1,10 @@
 """One language call to interpret a newsroom question, followed by deterministic Relate queries."""
 import datetime as dt
+import json
 import re
 
 from src.filings import company_key
+from src.seed_model import ROOT
 from src.scenarios import run_walk
 from src.walker import Walker, Q, fulltext_term
 
@@ -34,11 +36,21 @@ def mentioned(value, question):
         r'(?<!\w)' + re.escape(value.strip()) + r'(?!\w)', question, re.IGNORECASE) is not None
 
 
+BRANDS = {company_key(b['brand']): b['legal_name']
+          for b in json.loads((ROOT / 'data' / 'brands.json').read_text())['brands']}
+
+
 def company(store, term):
-    """An exact legal name among the 5,183 Exhibit 21 companies (case and punctuation ignored)."""
+    """An exact legal name among the 5,183 Exhibit 21 companies (case and punctuation ignored),
+    or a brand from the reviewed table in data/brands.json, turned into its legal name."""
     key = company_key(term)
     hits = store.run(Q['company_find'], {'q': fulltext_term(term)}).rows
     exact = [h for h in hits if h['id'] == key]
+    if not exact and key in BRANDS:
+        legal = BRANDS[key]
+        rows = store.run(Q['listed_here'], {'id': company_key(legal), 'as_of': '1900-01-01'}).rows
+        if rows:
+            return {'id': rows[0]['id'], 'name': rows[0]['name'], 'brand': term}, []
     return (exact[0] if exact else None), [h['name'] for h in hits[:6]]
 
 
@@ -51,6 +63,9 @@ def listed_answer(store, hit, day, kind, target_name=None):
     (build_graph.listing_windows). No current list naming it: NOT_LISTED, with the reason."""
     rows = store.run(Q['company_history'], {'id': hit['id']}).rows
     base = {'subject': hit['name'], 'as_of': day, 'tier': 'LISTED', 'history': rows}
+    if hit.get('brand'):
+        base['brand'] = f"{hit['brand']} is read as {hit['name']}, its legal name in the group's list (data/brands.json)."
+
     prior = [r for r in rows if str(r['period']) <= day]
     if not prior:
         first = rows[0]
