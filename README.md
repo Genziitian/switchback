@@ -127,13 +127,39 @@ gantt
 
 ## How it works
 ```mermaid
-flowchart LR
-  Q["Question + date"] --> W["Walker"]
-  W -- "edges(node, date)" --> R[("Relate<br/>switchback.rl<br/>read-only")]
-  R -- "only legal, date-valid moves" --> M["Model picks one move<br/>step · conclude · abstain"]
-  M -- "step(edge_id)" --> W
-  M -- "conclude(answer)" --> V["Verifier<br/>plain code"]
-  V -- "every hop: dates, completed, control, evidence hash" --> OUT["VERIFIED · NO_QUALIFYING_PATH · SEARCH_INCOMPLETE"]
+flowchart TB
+  Q(["Who owned CNN on 1 Jun 2020?"])
+  subgraph RL["Relate · data/switchback.rl · opened read-only"]
+    E["edges(here, date)<br/>OWNED_BY links valid on that date"]
+  end
+  subgraph LLM["Claude Haiku 5.5 · one JSON move per turn"]
+    M{{"step · conclude · abstain"}}
+  end
+  subgraph VF["Verifier · plain code, no model"]
+    direction LR
+    C1["Trail is<br/>connected"] --> C2["Every hop completed,<br/>controlling, valid on the date"] --> C3["Every passage's SHA-256<br/>matches the repo"]
+  end
+  Q --> E
+  E -- "legal moves only" --> M
+  M -- "step(edge_id)<br/>must be an offered edge" --> E
+  M -- "conclude(answer)" --> C1
+  M -- "abstain" --> X["Engine searches<br/>exhaustively"]
+  C3 -- "all pass" --> V1(["✓ VERIFIED<br/>answer + path + filings"])
+  C3 -. "any fail: refusal goes back,<br/>the model keeps walking" .-> M
+  X -- "confirms no path" --> V2(["⚠ NO_QUALIFYING_PATH<br/>in this dataset, on this date"])
+  X -- "cannot confirm" --> V3(["⏸ SEARCH_INCOMPLETE<br/>never shown as a negative"])
+  classDef model fill:#d97706,stroke:#92400e,color:#fff
+  classDef relate fill:#6d4aff,stroke:#4c1d95,color:#fff
+  classDef code fill:#16a34a,stroke:#14532d,color:#fff
+  classDef ok fill:#15803d,stroke:#14532d,color:#fff
+  classDef warn fill:#b45309,stroke:#78350f,color:#fff
+  classDef idle fill:#52525b,stroke:#27272a,color:#fff
+  class M model
+  class E relate
+  class C1,C2,C3,X code
+  class V1 ok
+  class V2 warn
+  class V3 idle
 ```
 1. **The model sees only engine facts.** Each turn it gets `{question, date, here, legal edges, trail, hops_left}` and answers with one JSON move. It cannot reach an edge Relate did not offer: an invented edge id is refused and costs a hop. This is the "graph-walking agent cursor" from the [Relate ideas list](https://github.com/jexp/relate-ideas), built and measured.
 2. **The verifier decides.** A conclusion is a proposal. [`src/verify.py`](src/verify.py) (mirrored in [`web/src/lib/verify.ts`](web/src/lib/verify.ts); both run the same 21 shared test vectors) checks that the trail is connected, that every hop is a completed controlling `OWNED_BY` edge valid on the date (half-open intervals: the closing day belongs to the new owner), and that every passage's SHA-256 matches the committed hash.
