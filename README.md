@@ -211,33 +211,40 @@ sequenceDiagram
 ## How it uses Relate
 **Mode: a single file, read-only.** `data/switchback.rl` is committed and opened `--read-only` by the CLI, Python, the agent and the MCP server. It is the artifact a judge can download; read-only because it is reviewed evidence, and nothing at query time may change it.
 
-**The graph: 1,093 nodes, 2,056 relationships.** Two layers. The *ownership* layer is small and hand-checked: every dated edge cites a filing, and dates and status live on the relationship, so one query can ask "valid on this day?". The *disclosure* layer is imported, not typed: 1,042 legal names from Warner Bros. Discovery's Exhibit 21 for 2024 and 2025, each linked to the filing that lists it, so you can see what entered or left the group between years. The SHA-256 of every excerpt is committed in `data/evidence_hashes.json`:
+**The graph: 5,310 nodes, 15,496 relationships, two layers.**
+- **Ownership layer, hand-checked:** 21 entities and 28 dated `OWNED_BY` edges, each citing a verbatim SEC passage. Dates and status live on the relationship, so one query can ask "valid on this day?". This layer gives `VERIFIED` answers.
+- **Disclosure layer, imported:** every row of **58 SEC Exhibit 21 subsidiary lists** filed by **20 media groups** from 2015 to 2026, fetched and parsed by code ([`src/edgar.py`](src/edgar.py); no model reads a filing). That is **5,183 legal companies**, one node per legal name, so a company listed by Time Warner in 2017 and by Warner Bros. Discovery in 2023 is the *same node*. **1,125 companies changed groups.** This layer gives `LISTED` answers.
+- **The bridge:** `(:Group)-[:SAME_AS]->(:Entity)` joins the two layers. A walk can start at any listed company and continue up the verified chain: *Cable News Network, Inc.* → Time Warner (Exhibit 21, 2017) → AT&T (verified, 2020).
 
 ```mermaid
 flowchart LR
   A["(:Entity)<br/>21 · name, aliases"] -- "[:OWNED_BY] × 28<br/>valid_from · valid_to<br/>status · control_type<br/>evidence_id · indirect" --> B["(:Entity)<br/>owner"]
   A -- "[:PARTICIPATED_IN] × 11<br/>role" --> T["(:Transaction)<br/>5 · tx_kind · effective_date"]
   B -. "each OWNED_BY cites one<br/>by evidence_id" .-> EV["(:Evidence)<br/>20 · accession · filing_date<br/>excerpt · sec.gov url"]
-  L["(:ListedName)<br/>1,042 · legal name · country"] -- "[:LISTED_IN] × 2,013" --> D["(:Disclosure)<br/>2 · Exhibit 21 · period · accession"]
-  D -- "[:FILED_BY]" --> B
+  L["(:ListedName)<br/>5,183 legal companies"] -- "[:LISTED_IN {country}] × 15,391" --> D["(:Disclosure)<br/>58 Exhibit 21 lists<br/>period · accession · sha256"]
+  D -- "[:FILED_BY]" --> G["(:Group)<br/>20 media groups"]
+  G -- "[:SAME_AS] × 6" --> B
   A -- "[:REPORTED_IN]" --> PF["(:PortfolioFiling)<br/>2 · latest filing · excerpt"]
   classDef relate fill:#6d4aff,stroke:#4c1d95,color:#fff
   classDef ev fill:#0e7490,stroke:#164e63,color:#fff
   classDef tx fill:#52525b,stroke:#27272a,color:#fff
   class A,B relate
   class EV,D,PF ev
+  class G relate
   class L tx
   class T tx
 ```
 
 | Relate feature | Where |
 |---|---|
-| Single-file store, `--read-only` | [`data/switchback.rl`](data/switchback.rl): 1,093 nodes and 2,056 relationships; 21 entities with 28 dated `OWNED_BY` intervals and 20 SEC passages, plus 1,042 Exhibit 21 names. Built in a temp file and swapped in only after every count matches |
+| Single-file store, `--read-only` | [`data/switchback.rl`](data/switchback.rl): 5,310 nodes and 15,496 relationships, 3.5 MB. Built in a temp file and swapped in only after every count matches every source file |
 | WebAssembly in the browser | `@relate/relate-wasm` in a Web Worker hydrates `:memory:` from the same [`data/seed.cypher`](data/seed.cypher); a parity test proves native and WASM return the same rows |
 | `classify()` | Every statement in [`queries/walker.cypher`](queries/walker.cypher) classifies as `r`, checked through the Python API **and** `relate query --classify` ([`tests/test_readonly.py`](tests/test_readonly.py)); the browser Console shows it live |
 | `date` values on relationships | Half-open validity intervals on every `OWNED_BY` edge |
 | `SHORTEST 1` with a relationship predicate | The browser's independent cross-check of every answer |
-| Full-text index `SEARCH` | `find`: name and alias lookup that flags ambiguity |
+| Full-text index `SEARCH` | Two indexes: outlet names and aliases (flags "Fox" as ambiguous), and 5,183 legal company names (ranks "Cable News Network" candidates). Query syntax in names like *Spacial (Mauritius) Ltd.* is escaped |
+| `CALL { … UNION … }`, `NOT (n)-[:LISTED_IN]->(a)` | Year-on-year diff of a group's subsidiaries: who joined, who left |
+| Aggregation over paths | `changed_hands`: legal names listed by more than one group, with each group's first and last year |
 | Statement timeouts, `execute_ms` | A timeout becomes `SEARCH_INCOMPLETE`; `execute_ms` is shown on every hop |
 
 One file of named statements ([`queries/walker.cypher`](queries/walker.cypher), split on `// @name`) is imported by Python and TypeScript alike. Relate **1.6.0** everywhere. What we learned about its API by running it: [`NOTES_API.md`](NOTES_API.md).
