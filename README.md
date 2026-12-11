@@ -31,7 +31,7 @@
 | Criterion | What Switchback does | See it |
 |---|---|---|
 | **Connected context** | Ownership is a path over dated `OWNED_BY` edges in a committed, read-only Relate file of **1,093 nodes and 2,056 relationships**, including 1,042 subsidiaries from two SEC Exhibit 21 filings. The same statements run in the CLI, Python and the browser (WASM). | [How it uses Relate](#how-it-uses-relate) |
-| **AI and agents** | Claude reads plain-English questions (39/39 over 3 repeats), walks the graph one legal move at a time, and works through MCP tools. Plain code, not the model, gives the verdict. Measured against three baselines on the same model. | [Results](#results-the-same-model-three-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
+| **AI and agents** | Claude reads plain-English questions (39/39 over 3 repeats), walks the graph one legal move at a time, and works through MCP tools. Plain code, not the model, gives the verdict. Measured against three baselines on the same model. | [Results](#results-the-same-model-four-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
 | **Usefulness** | Answers a question newsrooms get wrong, *who owned this outlet on that day?*, with the SEC filing behind each hop, and *who owns CNN today?* from the latest reviewed filing (Skydance, Nov 2026). | [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [SEC filings](https://genziitian.github.io/switchback/#/filings) |
 | **Creativity** | Turns text-to-Cypher around: the model never writes a query. A live tamper test shows the verifier refusing an edited filing. | [Tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
 | **Completeness** | Browser app, CLI, MCP server, agent, frozen benchmark, an EDGAR exhibit importer and a source audit. 186 Python and 38 web tests; one `./verify.sh`. | [Try it](#try-it) |
@@ -76,7 +76,7 @@ When the evidence isn't there, Switchback says so, and says how sure it is:
 | ⚠ `NO_QUALIFYING_PATH` | No such path *in this reviewed dataset, on this date*. Reported only when the engine's own exhaustive search confirms it. |
 | ⏸ `SEARCH_INCOMPLETE` | The walk stopped early (budget, timeout, or the model gave up). Never reported as a negative. |
 
-## Results: the same model, three ways
+## Results: the same model, four ways
 30 questions frozen at git tag `bench-frozen` **before** any model run · same model (Claude Haiku 5.5) · same scorer ([`bench/score.py`](bench/score.py)) · every reply logged in [`bench/runs/`](bench/runs/).
 
 | System | Correct | Cites exactly the true filings | Asserted an owner when the honest answer was "none" |
@@ -84,14 +84,23 @@ When the evidence isn't there, Switchback says so, and says how sure it is:
 | **Switchback** (model walks, verifier decides) | **30/30** | **19/19** | **0/11** |
 | Text-to-Cypher (model writes the query) | 29/30 | 19/20 | 1/11 |
 | Model + passages (retrieval, no graph) | 27/30 | 3/18 | 1/11 |
+| Model + **all 20 passages** (full context, 2 repeats) | 29/30, 29/30 | 5/20, 6/20 | 1/11, 1/11 |
 
 <p align="center"><a href="https://genziitian.github.io/switchback/#/replay?r=E6"><img src="assets/replay.png" alt="Agent replay: on 'Who owned News Corp on 1 Jan 2019?', text-to-Cypher reverses an edge and answers Dow Jones; Switchback abstains, confirmed by the engine" width="900"></a></p>
 
 What the numbers say:
 - **A good text-to-Cypher prompt gets close on a small, clean graph, but its one miss is the dangerous kind.** Asked who owned News Corp on 1 Jan 2019, it wrote the relationship backwards and confidently answered *Dow Jones* (News Corp's own subsidiary), citing a real SEC filing. [See it](https://genziitian.github.io/switchback/#/replay?r=E6).
-- **Retrieval names the right owner but rarely cites the right filings:** exactly the true path's passages in 3 of 18 answers. Once it cited a merger *agreement* that had not closed as evidence of ownership.
+- **Giving the model every filing does not fix citations.** With all 20 passages in context, it names the right owner almost always, but cites exactly the true path's filings in only 5–6 of 20 answers ([`bench/full-context-results.jsonl`](bench/full-context-results.jsonl)). Top-8 retrieval managed 3 of 18, and once cited a merger *agreement* that had not closed as evidence of ownership.
 - **Switchback's guarantee is structural, not statistical.** In 7 runs Claude proposed an answer the verifier refused: it concluded at the wrong company, or before taking a single hop. Every one was caught before a user could see it, and Claude recovered. [See D4](https://genziitian.github.io/switchback/#/replay?r=D4).
-- **The cost:** about 6× the input tokens of text-to-Cypher (one model call per hop). The full 90-run benchmark used 268k tokens, about 5 US cents on Haiku.
+- **The cost:** about 4,350 tokens per question, against 1,750 for text-to-Cypher and 5,190 for full context. Switchback costs more than a single query and less than pasting in the filings. The full 90-run benchmark cost about 5 US cents on Haiku.
+
+### Plain English, and inside Claude
+The frozen benchmark hands every system a resolved company and date. Two more runs test the language side:
+
+| Run | Result | What it shows |
+|---|---|---|
+| **13 newsroom questions in plain English**, 3 repeats ([`bench/newsroom-results.jsonl`](bench/newsroom-results.jsonl)) | **39/39** | One model call extracts the outlet, owner and date, copied word for word from the question; Relate and the verifier answer. Vague input (*"Fox"*, *"in 2020"*, an unknown paper) gets `CLARIFY` instead of a guess. |
+| **Claude with the MCP tools**, live tool use ([`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl)) | **2/2** | Claude finds CNN, walks it, has the walk verified and cites the filings; then finds *CNN America, Inc.* in WBD's 2025 Exhibit 21. |
 
 ## Why only a graph answers this
 Ownership is a **path over dated relationships**, and the answer lives in the path, not in any one document:
