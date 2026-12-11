@@ -23,6 +23,8 @@ For multiple questions, comparisons or unsupported requests use clarify."""
 def parse_day(text):
     value = re.sub(r'(\d)(st|nd|rd|th)\b', r'\1', text.lower()).replace(',', '').strip()
     value = re.sub(r'^(on|as of|as at|at|the)\s+', '', value)
+    value = re.sub(r'\b(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.', r'\1', value)   # "Feb. 2, 2024"
+    value = re.sub(r'\bsept\b', 'sep', value)
     for fmt in ('%Y-%m-%d', '%d %B %Y', '%d %b %Y', '%B %d %Y', '%b %d %Y'):
         try:
             return dt.datetime.strptime(value, fmt).date().isoformat()
@@ -44,6 +46,8 @@ def company(store, term):
     """An exact legal name among the 5,183 Exhibit 21 companies (case and punctuation ignored),
     or a brand from the reviewed table in data/brands.json, turned into its legal name."""
     key = company_key(term)
+    if key.startswith('the ') and key[4:] in BRANDS:        # "the New York Post"
+        key = key[4:]
     hits = store.run(Q['company_find'], {'q': fulltext_term(term)}).rows
     exact = [h for h in hits if h['id'] == key]
     if not exact and key in BRANDS:

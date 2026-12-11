@@ -46,3 +46,9 @@ def test_a_brand_follows_its_company_when_it_becomes_an_llc(store):
     m = Fields(subject="ESPN", target=None, date_text="21 October 2026", kind="ultimate_owner")
     r = interpret(store, m, "Who owned ESPN on 21 October 2026?")
     assert r["verdict"] == "LISTED" and r["answer"] == "The Walt Disney Company" and "ESPN, LLC" in r["brand"]
+
+
+def test_a_brand_with_a_leading_the(store):
+    m = Fields(subject="the New York Post", target="News Corp", date_text="June 2, 2025", kind="is_owned_by")
+    r = interpret(store, m, "As of June 2, 2025, did News Corp own the New York Post?")
+    assert r["verdict"] == "LISTED" and r["answer"] == "News Corp"

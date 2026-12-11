@@ -129,3 +129,9 @@ def test_a_near_miss_suggests_the_listed_name(store):
     m = Fields(subject="CNN Americ", target=None, date_text="1 June 2020", kind="ultimate_owner")
     r = interpret(store, m, "Who owned CNN Americ on 1 June 2020?")
     assert r["verdict"] == "CLARIFY" and r["candidates"][0] == "CNN America, Inc."
+
+
+def test_abbreviated_months_with_a_full_stop():
+    assert parse_day("Feb. 2, 2024") == "2024-02-02"
+    assert parse_day("Aug. 25, 2021") == "2021-08-25"
+    assert parse_day("Sept. 3, 2019") == "2019-09-03"
