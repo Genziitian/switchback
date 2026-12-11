@@ -3,6 +3,7 @@ import { EvidenceTable } from './components/EvidenceTable';
 import { Inspector } from './components/Inspector';
 import { Passage } from './components/Passage';
 import { moveKind, PathCanvas } from './components/PathCanvas';
+import Filings from './components/Filings';
 import { Replay } from './components/Replay';
 import { type Interval, Tracks } from './components/Tracks';
 import { engine, init, named, onLog, statementsRun } from './db';
@@ -159,6 +160,7 @@ export default function App() {
 
   if (bootErr) return <div className="booterr"><h1>Switchback</h1><p>Relate failed to start in this browser: {bootErr}</p></div>;
 
+  const walkTab = s.tab === 'walk' || s.tab === 'guided';
   const v = view;
   const verdict = v?.verdict ?? null;
   const vinfo = verdict ? VERDICT[verdict] : null;
@@ -177,7 +179,7 @@ export default function App() {
   const hop = v && hopSel != null ? v.trail[hopSel] ?? null : null;
 
   return (
-    <div className={'shell' + (panelOpen && s.tab !== 'replay' ? '' : ' nopanel')}>
+    <div className={'shell' + (panelOpen && walkTab ? '' : ' nopanel')}>
       <header className="legendbar">
         <div className="brand" title="Switchback: who owned it, on that exact day?">
           <svg width="20" height="20" viewBox="0 0 30 30" aria-hidden><path d="M4 27 L24 21 L6 15 L24 9 L10 3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -199,14 +201,15 @@ export default function App() {
           <i className={'dot' + (boot ? ' live' : '')} />{boot ? `RELATE ${boot.version} · WASM · ${count} stmts` : 'STARTING RELATE…'}
         </button>
         <nav className="seg" aria-label="Views">
-          <a className={s.tab !== 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'walk' })}>Walk</a>
+          <a className={walkTab ? 'on' : ''} href={toHash({ ...s, tab: 'walk' })}>Walk</a>
+          <a className={s.tab === 'filings' ? 'on' : ''} href="#/filings">SEC filings</a>
           <a className={s.tab === 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'replay' })}>Agent replay</a>
         </nav>
         <button className="ghostbtn" onClick={() => setKeysOpen(true)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">⌨</button>
-        {s.tab !== 'replay' && <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>}
+        {walkTab && <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>}
       </header>
 
-      {s.tab === 'replay' ? <Replay name={nm} /> : (
+      {s.tab === 'filings' ? <Filings ready={!!boot} /> : s.tab === 'replay' ? <Replay name={nm} /> : (
         <section className="canvasarea">
           <div className="qcard">
             <div className="qkicker mono">{s.scenario ? `scenario · ${s.scenario}` : `question · ${s.qtype}`}</div>
@@ -270,7 +273,7 @@ export default function App() {
               </div>
             )}
             <form onSubmit={(e) => { e.preventDefault(); doSearch(search); }}>
-              <input ref={searchRef} value={search} onChange={(e) => { setSearch(e.target.value); if (!e.target.value) setFound(null); }} placeholder="Search companies: Fox, CNN, Hulu…" aria-label="Search companies" />
+              <input ref={searchRef} value={search} onChange={(e) => { setSearch(e.target.value); if (!e.target.value) setFound(null); }} placeholder="Search historical companies: Fox, CNN, FX…" aria-label="Search companies" />
               <kbd>/</kbd>
             </form>
           </div>
@@ -292,7 +295,7 @@ export default function App() {
         </section>
       )}
 
-      {panelOpen && s.tab !== 'replay' && (
+      {panelOpen && walkTab && (
         <aside className="panel">
           <nav className="ptabs" role="tablist">
             {([['evidence', 'Evidence'], ['questions', 'Questions'], ['console', 'Console'], ['about', 'About']] as [PanelTab, string][]).map(([k, l]) => (
