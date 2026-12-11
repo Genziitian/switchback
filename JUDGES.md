@@ -41,7 +41,7 @@ Three frozen question sets and a draft-check set, each tagged in git before any 
 
 **Drafts** ([`bench/v3_results.md#checking-drafts`](bench/v3_results.md#checking-drafts)): 25 paragraphs with 50 planted claims. Switchback scored 100/100 on GPT (2 repeats) and 49/50 on Claude, with 0 wrong verdicts. GPT alone gave 11 wrong verdicts, including rejecting *Comcast owned DreamWorks* in 2024.
 
-**Hand-written** ([`bench/results.md`](bench/results.md)): text-to-Cypher on the same model got 29/30, but its one miss was a confident wrong answer with a real filing attached ([see E6](https://genziitian.github.io/switchback/#/replay?r=E6)). Giving the model all 20 filings at once still cited exactly the right ones in only 5–6 of 20 answers, and used more tokens per question than Switchback (5,190 vs 4,350). The whole 90-run benchmark cost about 5¢. Full tables: [`bench/results.md`](bench/results.md) and the [README](README.md#results-the-same-model-four-ways).
+**Hand-written** ([`bench/results.md`](bench/results.md)): text-to-Cypher on the same model got 29/30, but its one miss was a confident wrong answer with a real filing attached ([see E6](https://genziitian.github.io/switchback/#/replay?r=E6)). Giving the model all 20 filings at once still cited exactly the right ones in only 5–6 of 20 answers, and used more tokens per question than Switchback (5,190 vs 4,350). The whole 90-run benchmark cost about 5¢. Full tables: [`bench/results.md`](bench/results.md) and the [README](HOW_IT_WORKS.md#the-first-benchmark-the-same-model-four-ways).
 
 ## The idea in one picture
 ```mermaid
