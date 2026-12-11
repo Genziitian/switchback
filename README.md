@@ -102,6 +102,25 @@ The frozen benchmark hands every system a resolved company and date. Two more ru
 | **13 newsroom questions in plain English**, 3 repeats ([`bench/newsroom-results.jsonl`](bench/newsroom-results.jsonl)) | **39/39** | One model call extracts the outlet, owner and date, copied word for word from the question; Relate and the verifier answer. Vague input (*"Fox"*, *"in 2020"*, an unknown paper) gets `CLARIFY` instead of a guess. |
 | **Claude with the MCP tools**, live tool use ([`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl)) | **2/2** | Claude finds CNN, walks it, has the walk verified and cites the filings; then finds *CNN America, Inc.* in WBD's 2025 Exhibit 21. |
 
+### Check a draft before it publishes
+Paste a passage; every ownership claim in it is checked. The model only splits the text into claims, copying names and dates word for word. Each verdict comes from Relate and the verifier:
+
+```console
+$ .venv/bin/python -m src.cli claims "CNN, which Comcast owned in June 2020, cut staff. Meanwhile Fox News, \
+  a Disney network since 2019, was owned by Fox Corporation on 1 June 2021, and Cable News Network, Inc. \
+  was a Warner Bros. Discovery company." --date 2025-03-01
+CONTRADICTED         CNN owned by Comcast (June 2020)
+    Same result on 1 June 2020 and 30 June 2020. The verified owner on 2020-06-30 is AT&T Inc., not Comcast.
+    AT&T Inc. 8-K filed 2018-06-15, acc 0001193125-18-194502  https://www.sec.gov/Archives/edgar/data/732717/…
+CLARIFY              Fox News owned by Disney (since 2019)
+    Give a full, unambiguous calendar date.
+VERIFIED             Fox News owned by Fox Corporation (1 June 2021)
+    Twenty-First Century Fox, Inc. 8-K filed 2019-03-19, acc 0001193125-19-079034  https://www.sec.gov/…
+LISTED               Cable News Network, Inc. owned by Warner Bros. Discovery (2025-03-01)
+    Warner Bros. Discovery, Inc. Exhibit 21 for 2024-12-31, acc 0001437107-25-000031  https://www.sec.gov/…
+```
+<sub>Output shortened. The same check is the MCP tool `check_claim`, so Claude can run it on a draft.</sub>
+
 ## Why only a graph answers this
 Ownership is a **path over dated relationships**, and the answer lives in the path, not in any one document:
 
