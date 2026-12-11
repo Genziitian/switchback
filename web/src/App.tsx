@@ -177,7 +177,7 @@ export default function App() {
   const hop = v && hopSel != null ? v.trail[hopSel] ?? null : null;
 
   return (
-    <div className={'shell' + (panelOpen ? '' : ' nopanel')}>
+    <div className={'shell' + (panelOpen && s.tab !== 'replay' ? '' : ' nopanel')}>
       <header className="legendbar">
         <div className="brand" title="Switchback: who owned it, on that exact day?">
           <svg width="20" height="20" viewBox="0 0 30 30" aria-hidden><path d="M4 27 L24 21 L6 15 L24 9 L10 3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -203,7 +203,7 @@ export default function App() {
           <a className={s.tab === 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'replay' })}>Agent replay</a>
         </nav>
         <button className="ghostbtn" onClick={() => setKeysOpen(true)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">⌨</button>
-        <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>
+        {s.tab !== 'replay' && <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>}
       </header>
 
       {s.tab === 'replay' ? <Replay name={nm} /> : (
@@ -292,7 +292,7 @@ export default function App() {
         </section>
       )}
 
-      {panelOpen && (
+      {panelOpen && s.tab !== 'replay' && (
         <aside className="panel">
           <nav className="ptabs" role="tablist">
             {([['evidence', 'Evidence'], ['questions', 'Questions'], ['console', 'Console'], ['about', 'About']] as [PanelTab, string][]).map(([k, l]) => (
