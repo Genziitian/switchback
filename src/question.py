@@ -86,7 +86,11 @@ def listed_answer(store, hit, day, kind, target_name=None):
 
 
 def interpret(store, model, question):
-    fields = model.complete(PROMPT, question)
+    return resolve(store, model.complete(PROMPT, question), question)
+
+
+def resolve(store, fields, question):
+    """Deterministic from here: the extracted fields must appear verbatim in the question."""
     kind = fields.get('kind')
     if kind == 'disclosed_group':
         name, period = fields.get('subject'), fields.get('date_text')
