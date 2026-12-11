@@ -159,6 +159,24 @@ def cmd_agent(store, args) -> int:
     return 0
 
 
+def cmd_claims(store, args):
+    from src.claims import check
+    llm_mod.load_dotenv()
+    result = check(store, llm_mod.from_env(), args.text, args.date)
+    for cl in result["claims"]:
+        print(f"{banner(cl['verdict']) if cl['verdict'] in ('VERIFIED', 'NO_QUALIFYING_PATH', 'SEARCH_INCOMPLETE') else cl['verdict']:<20} {cl['claim']}")
+        if cl.get("reason"):
+            print("    " + cl["reason"])
+        cite = cl.get("citation") or {}
+        if cite.get("url"):
+            print(f"    {cite['group_name']} Exhibit 21 for {cite['period']}, acc {cite['accession']}  {cite['url']}")
+        for ev in cl.get("citations") or []:
+            print(f"    {ev.get('issuer')} {ev.get('doc_type')} filed {ev.get('filing_date')}, acc {ev.get('accession')}  {ev.get('url')}")
+    if not result["claims"]:
+        print("No ownership claims found.")
+    return 0
+
+
 def cmd_question(store, args):
     llm_mod.load_dotenv()
     result = interpret(store, llm_mod.from_env(), args.text)
@@ -173,6 +191,8 @@ def main(argv=None) -> int:
     sub.add_parser("check")
     natural = sub.add_parser("question", help="ask a plain-English ownership question")
     natural.add_argument("text")
+    cl = sub.add_parser("claims", help="check the ownership claims in a passage of text")
+    cl.add_argument("text"); cl.add_argument("--date", help="the article's date, for undated claims (YYYY-MM-DD)")
     f = sub.add_parser("find"); f.add_argument("text")
     e = sub.add_parser("edges"); e.add_argument("id"); e.add_argument("date")
     for name in ("ask", "walk", "agent"):
@@ -184,7 +204,7 @@ def main(argv=None) -> int:
             a.add_argument("--log", help="write the full run (moves, statements, tokens) as JSON")
     args = p.parse_args(argv)
     with open_store(args.store, read_only=True) as store:
-        return {"question": cmd_question, "check": cmd_check, "find": cmd_find, "edges": cmd_edges, "ask": cmd_ask, "walk": cmd_walk, "agent": cmd_agent}[args.cmd](store, args)
+        return {"claims": cmd_claims, "question": cmd_question, "check": cmd_check, "find": cmd_find, "edges": cmd_edges, "ask": cmd_ask, "walk": cmd_walk, "agent": cmd_agent}[args.cmd](store, args)
 
 
 if __name__ == "__main__":

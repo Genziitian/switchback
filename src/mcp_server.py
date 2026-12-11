@@ -39,6 +39,9 @@ TOOLS = [
     _tool("filing_group", "Look up an exact legal name in the Exhibit 21 subsidiary lists of 20 media groups for a "
           "reporting year. Returns the group that listed it and the SEC source.",
           {"legal_name": {"type": "string"}, "year": {"type": "string", "pattern": "^[0-9]{4}$"}}, ["legal_name", "year"]),
+    _tool("check_claim", "Check one ownership claim: did <owner> own <subject> on <date>? Returns VERIFIED or "
+          "LISTED with the SEC filing, CONTRADICTED with the real owner, or no verdict. Copy names from the text.",
+          {"subject": {"type": "string"}, "owner": {"type": "string"}, "date": DATE}, ["subject", "owner", "date"]),
     _tool("company_history", "Search a legal company name across 58 SEC Exhibit 21 filings (20 media groups, 2015-2026) "
           "and return every group that listed it, by year, with the filing. Shows when a company changed hands.",
           {"text": {"type": "string"}}, ["text"]),
@@ -67,6 +70,12 @@ class Server:
 
     def filing_group(self, legal_name: str, year: str) -> dict:
         return {"records": self.store.run(Q["disclosed_group"], {"q": legal_name, "year": year[:4]}).rows}
+
+    def check_claim(self, subject: str, owner: str, date: str) -> dict:
+        from src.claims import judge
+        fields = {"subject": subject, "target": owner, "date_text": date, "kind": "is_owned_by"}
+        r = judge(self.store, fields, f"{subject} {owner} {date}")
+        return {k: v for k, v in r.items() if k not in ("history",)}
 
     def company_history(self, text: str) -> dict:
         found = self.store.run(Q["company_find"], {"q": text}).rows
