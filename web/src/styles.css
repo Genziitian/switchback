@@ -1,7 +1,7 @@
 :root {
   --bg: #fafafa; --canvas: #f7f7f8; --panel: #ffffff; --ink: #18181b; --text: #27272a; --muted: #71717a; --faint: #a1a1aa;
   --line: #e4e4e7; --line2: #d4d4d8; --dots: #d9d9de;
-  --ok: #16a34a; --okbg: #ecfdf3; --warn: #d97706; --warnbg: #fffbeb; --bad: #dc2626; --badbg: #fef2f2;
+  --ok: #16a34a; --okbg: #ecfdf3; --listed: #2563eb; --listedbg: #eff6ff; --warn: #d97706; --warnbg: #fffbeb; --bad: #dc2626; --badbg: #fef2f2;
   --accent: #6d4aff; --accentbg: #f1edff;
   --sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
@@ -276,3 +276,12 @@ pre.params { background: #3f3f46; }
 .diffcols ul { padding-left: 18px; font-size: 13px; }
 .linkbtn { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; }
 @media (max-width: 700px) { .diffcols { grid-template-columns: 1fr; } }
+
+/* LISTED tier: a group's own Exhibit 21, weaker than a verified passage */
+.LISTED .vbadge { background: var(--listedbg); color: var(--listed); border: 1px solid #bfdbfe; }
+.lg-line.listed { border-color: var(--listed); border-top-style: dashed; }
+.trailmap .hop.listed .edge { stroke: var(--listed); stroke-dasharray: 6 4; }
+.trailmap .hop.listed .elabel { fill: var(--listed); }
+.vtag.listed { background: var(--listedbg); color: var(--listed); }
+.passage .listing { border-left: 3px solid var(--listed); padding: 8px 12px; background: var(--listedbg); margin: 8px 0; }
+.passage .listing b { color: var(--ink); }

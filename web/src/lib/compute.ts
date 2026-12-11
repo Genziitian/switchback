@@ -2,7 +2,7 @@
 import type { Engine } from './engine';
 import { runWalk } from './runWalk';
 import type { UiState } from './state';
-import { CONTROLLING, type Hop, type Verdict, noPathWording } from './verify';
+import { CONTROLLING, type Hop, type Verdict, noPathWording, tier } from './verify';
 import { BudgetExhausted, type EdgeRow, type Named, Walker } from './walker';
 
 export type View = {
@@ -20,9 +20,10 @@ export type View = {
   budget: number;
   walker: Walker;
   ms: number;
+  startName: string;
 };
 
-const upward = (rows: EdgeRow[]) => rows.filter((r) => r.steppable && r.dir === 'out' && r.status === 'completed' && CONTROLLING.includes(r.control_type));
+const upward = (rows: EdgeRow[]) => rows.filter((r) => r.steppable && r.dir === 'out' && r.status === 'completed' && (CONTROLLING.includes(r.control_type) || r.type === 'LISTED_IN'));
 
 export async function compute(engine: Engine, s: UiState, named: Named): Promise<View> {
   const t0 = performance.now();
@@ -38,7 +39,8 @@ export async function compute(engine: Engine, s: UiState, named: Named): Promise
       if (c.ok) ownerOnDate = { id: r.finalNode, name: here.name };
     }
     return { trail: w.trail, node: r.finalNode, here, edges, verdict: r.verdict, reason: r.reason, refusals: r.refusals, answer: r.answer,
-      ownerOnDate, invalidMove: null, hops: w.hops, budget: s.budget, walker: w, ms: performance.now() - t0 };
+      ownerOnDate, invalidMove: null, hops: w.hops, budget: s.budget, walker: w, ms: performance.now() - t0,
+      startName: (await w.here(s.start).catch(() => ({ name: s.start }))).name };
   }
 
   const w = new Walker(engine, s.asOf, s.budget, named, tampered);
@@ -67,7 +69,7 @@ export async function compute(engine: Engine, s: UiState, named: Named): Promise
     reason = `${startHere.name} has no edges on ${s.asOf}. ${noPathWording(s.asOf)}`;
   } else if (!verdict && s.concluded) {
     const check = await w.verifyTrail(s.start, s.qtype, node, s.target);
-    if (check.ok) { verdict = 'VERIFIED'; answer = node; }
+    if (check.ok) { verdict = tier(w.trail); answer = node; }
     else {
       refusals.push(check.reason);
       if (!upward(edges).length) { verdict = 'NO_QUALIFYING_PATH'; reason = `${check.reason}. ${noPathWording(s.asOf)}`; }
@@ -77,5 +79,5 @@ export async function compute(engine: Engine, s: UiState, named: Named): Promise
     reason = `hop budget of ${s.budget} reached. This is not a negative answer.`;
   }
   return { trail: w.trail, node, here, edges, verdict, reason, refusals, answer, ownerOnDate: null, invalidMove,
-    hops: w.hops, budget: s.budget, walker: w, ms: performance.now() - t0 };
+    hops: w.hops, budget: s.budget, walker: w, ms: performance.now() - t0, startName: startHere.name };
 }

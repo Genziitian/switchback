@@ -12,7 +12,7 @@ import { compute, type View } from './lib/compute';
 import { Q, SCENARIOS } from './lib/queries';
 import { addDays, fmtDate, fromScenario, parseHash, questionText, toHash, type UiState } from './lib/state';
 import { CONTROLLING } from './lib/verify';
-import { type EdgeRow, Walker } from './lib/walker';
+import { type EdgeRow, isEntityId, Walker } from './lib/walker';
 
 type Boot = { hydrateMs: number; statements: number; version: string; stats: Record<string, number>; corpus: [string, string];
   milestones: { id: string; name: string; effective_date: string; announced_date: string }[] };
@@ -115,7 +115,7 @@ export default function App() {
     return () => clearInterval(t);
   }, [playing, boot]);
 
-  const nm = (id: string) => names[id] ?? id;
+  const nm = (id: string) => names[id] ?? (id === s.start && view?.startName) ?? id;
   const human = (t: string) => t.replace(/'?(ent_[a-z0-9_]+)'?/g, (_m, id) => nm(id));
   const milestonesSorted = useMemo(() => [...new Set((boot?.milestones ?? []).map((m) => m.effective_date).filter(Boolean))].sort(), [boot]);
   const jump = (dir: 1 | -1) => {
@@ -164,13 +164,18 @@ export default function App() {
   const v = view;
   const verdict = v?.verdict ?? null;
   const vinfo = verdict ? VERDICT[verdict] : null;
-  const refusedIdx = v && verdict !== 'VERIFIED' && v.refusals.length
+  const ok = verdict === 'VERIFIED' || verdict === 'LISTED';
+  const listedStart = !isEntityId(s.start);
+  const listing = v?.trail[0]?.type === 'LISTED_IN' ? v.trail[0] : null;
+  const refusedIdx = v && !ok && v.refusals.length
     ? v.trail.findIndex((h) => h.status !== 'completed' || s.tampered.includes(h.evidence_id) || !CONTROLLING.includes(h.control_type)) : -1;
   const refusedHop = refusedIdx >= 0 ? refusedIdx : null;
-  const verifiedHops = verdict === 'VERIFIED' ? v!.trail.length : 0;
-  const citation = v && verdict === 'VERIFIED' ? [
-    `${questionText(s, nm)} **${v.here.name}**. Verified by Switchback: ${location.href}`,
-    ...v.trail.map((h, i) => `${i + 1}. ${nm(h.from)} OWNED_BY ${h.to_name} (${h.control_type}, ${h.valid_from} → ${h.valid_to ?? 'open'}), evidence ${h.evidence_id}`),
+  const verifiedHops = ok ? v!.trail.length : 0;
+  const citation = v && ok ? [
+    `${questionText(s, nm)} **${v.here.name}**. ${verdict === 'LISTED' ? 'Listed (SEC Exhibit 21)' : 'Verified'} by Switchback: ${location.href}`,
+    ...v.trail.map((h, i) => h.type === 'LISTED_IN'
+      ? `${i + 1}. ${nm(h.from)} LISTED_IN ${h.to_name}'s Exhibit 21 for ${h.valid_from} (current until ${h.valid_to}), accession ${h.evidence_id}`
+      : `${i + 1}. ${nm(h.from)} OWNED_BY ${h.to_name} (${h.control_type}, ${h.valid_from} → ${h.valid_to ?? 'open'}), evidence ${h.evidence_id}`),
   ].join('\n') : '';
   const moves = (v?.edges ?? []).filter((e) => e.steppable && (s.mode === 'manual' || e.dir === 'out'));
   const extraRefusals = v ? v.refusals.filter((r) => !(v.reason || '').startsWith(r)) : [];
@@ -190,6 +195,7 @@ export default function App() {
           <span><i className="lg-box" />Entity</span>
           <span><i className="lg-box cur" />Here</span>
           <span><i className="lg-line ok" />VERIFIED</span>
+          <span><i className="lg-line listed" />LISTED</span>
           <span><i className="lg-line ink" />OWNED_BY</span>
           <span><i className="lg-line warn" />INTENDED</span>
           <span><i className="lg-line bad" />REFUSED</span>
@@ -218,6 +224,7 @@ export default function App() {
               <div className={'vline ' + verdict}>
                 <span className="vbadge">{vinfo.icon} {vinfo.label}</span>
                 <span className="vtext">
+                  {verdict === 'LISTED' && listing && <><b>{v!.here.name}</b>{v!.trail.length > 1 ? ' is at the top of the chain.' : ` listed it in its Exhibit 21 for ${listing.valid_from}, its current list on this date.`} {v!.trail.length > 1 ? `The first hop is the group's own list; the ${v!.trail.length - 1} above it are verified. ` : ''}A listing proves the company was in the group, not the chain of parents in between.</>}
                   {verdict === 'VERIFIED' && <><b>{v!.here.name}</b>{s.qtype === 'is_owned_by' ? ' is in the chain.' : s.qtype === 'direct_owner' ? ' was the direct owner.' : ' is at the top of the chain.'} {v!.trail.length} hop{v!.trail.length === 1 ? '' : 's'}, each backed by a filing.</>}
                   {verdict === 'NO_QUALIFYING_PATH' && <>{human(v!.reason || v!.refusals.at(-1) || '')}{v!.ownerOnDate && <> Its owner that day: <b>{v!.ownerOnDate.name.replace(/\.$/, '')}</b>.</>}</>}
                   {verdict === 'SEARCH_INCOMPLETE' && <>{human(v!.reason)}{v!.reason.includes('not a negative') ? '' : '. Not a negative answer: the walk stopped early.'}</>}
@@ -227,15 +234,15 @@ export default function App() {
             {!vinfo && v && <div className="vline pending"><span className="vbadge">… WALKING</span><span className="vtext">Pick a move or conclude. Hops {v.hops}/{v.budget}.</span></div>}
             {extraRefusals.length > 0 && <div className="refusal">✗ Verifier refused: {extraRefusals.map(human).join('; ')}</div>}
             {v?.invalidMove && <div className="refusal">✗ Move {v.invalidMove.index + 1} is not legal on {s.asOf}: the date change removed it.</div>}
-            {gt && verdict && s.qtype !== 'direct_owner' && <div className="xcheck mono">cross-check · SHORTEST 1 → {gt.top_name} ({gt.node_ids.length - 1} hop{gt.node_ids.length === 2 ? '' : 's'})</div>}
-            {!gt && verdict && boot && <div className="xcheck mono">cross-check · SHORTEST 1 → no controlling chain on this date</div>}
+            {!listedStart && gt && verdict && s.qtype !== 'direct_owner' && <div className="xcheck mono">cross-check · SHORTEST 1 → {gt.top_name} ({gt.node_ids.length - 1} hop{gt.node_ids.length === 2 ? '' : 's'})</div>}
+            {!listedStart && !gt && verdict && boot && <div className="xcheck mono">cross-check · SHORTEST 1 → no controlling chain on this date</div>}
             <div className="datebar">
               <button onClick={() => jump(-1)} title="Previous deal date ([)">⟨ deal</button>
               <button onClick={() => update({ asOf: addDays(s.asOf, -1) })} title="One day earlier (←)">−1d</button>
-              <input type="date" className="mono" value={s.asOf} min={boot?.corpus[0]} max={boot?.corpus[1]} onChange={(e) => e.target.value && update({ asOf: e.target.value })} aria-label="As-of date" />
+              <input type="date" className="mono" value={s.asOf} min={listedStart ? '2015-12-31' : boot?.corpus[0]} max={listedStart ? '2027-12-31' : boot?.corpus[1]} onChange={(e) => e.target.value && update({ asOf: e.target.value })} aria-label="As-of date" />
               <button onClick={() => update({ asOf: addDays(s.asOf, 1) })} title="One day later (→)">+1d</button>
               <button onClick={() => jump(1)} title="Next deal date (])">deal ⟩</button>
-              {verdict === 'VERIFIED' && <button onClick={() => navigator.clipboard.writeText(citation).then(() => { setToast('Citation copied, with a link to this exact view'); setTimeout(() => setToast(''), 2500); })}>Copy citation</button>}
+              {ok && <button onClick={() => navigator.clipboard.writeText(citation).then(() => { setToast('Citation copied, with a link to this exact view'); setTimeout(() => setToast(''), 2500); })}>Copy citation</button>}
             </div>
           </div>
 
@@ -258,7 +265,7 @@ export default function App() {
               <button className={s.mode === 'guided' ? 'on' : ''} onClick={() => update({ mode: 'guided', moves: [], concluded: false }, true)}>Auto walk</button>
               <button className={s.mode === 'manual' ? 'on' : ''} onClick={() => update({ mode: 'manual', moves: v?.trail.map((h) => h.edge_id) ?? [], concluded: false }, true)}>Walk it yourself</button>
             </span>
-            {verdict !== 'VERIFIED' && moves.slice(0, 5).map((m) => (
+            {!ok && moves.slice(0, 5).map((m) => (
               <button key={m.edge_id} className={'move ' + moveKind(m)} onClick={() => stepTo(m)}>{m.dir === 'out' ? '↑' : '↓ owns'} {m.to_name}{m.status !== 'completed' ? ' · intended' : ''}</button>
             ))}
             {s.mode === 'manual' && s.moves.length > 0 && <button onClick={back} title="b">← Back</button>}
@@ -323,7 +330,7 @@ export default function App() {
                     {showCypher && <pre className="cypher">{Q.step}{'\n\n// params ' + JSON.stringify({ id: hop.from, edge_id: hop.edge_id, as_of: s.asOf })}</pre>}
                   </div>
                 )}
-                <EvidenceTable trail={v?.trail ?? []} walker={v?.walker ?? null} refusedHop={refusedHop} verified={verdict === 'VERIFIED'} selected={hopSel}
+                <EvidenceTable trail={v?.trail ?? []} walker={v?.walker ?? null} refusedHop={refusedHop} verified={ok} selected={hopSel}
                   onPick={setHopSel} tampered={s.tampered} names={nm} />
               </>
             )}

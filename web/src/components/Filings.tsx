@@ -7,7 +7,6 @@ import { fulltextTerm, Q } from '../lib/queries';
 
 /** Verified walks end here; later years are answered from the lists above (LISTED). */
 const VERIFIED_END = '2024-12-31';
-const verifiedDay = (day: string) => (day > VERIFIED_END ? VERIFIED_END : day);
 
 type Hit = { id: string; name: string; score: number };
 type Listing = { name: string; group_id: string; group_name: string; entity_id: string | null; period: string;
@@ -112,7 +111,7 @@ export default function Filings({ ready }: { ready: boolean }) {
         <ol>{tracks.map((s, i) => <li key={i}>
           <div className="trackgroup"><strong>{s.group}</strong> <span className="mono">{s.from.slice(0, 4)}{s.to !== s.from ? `–${s.to.slice(0, 4)}` : ''}</span></div>
           <div className="trackfilings">{s.filings.map((f) => <a key={f.accession} href={f.url} title={`accession ${f.accession}, filed ${f.filing_date}`}>10-K {f.period.slice(0, 4)} ↗</a>)}</div>
-          {s.entity && <a className="walklink" href={`#/walk?start=${s.entity}&q=ultimate_owner&d=${verifiedDay(s.to)}`}>Open {s.group} in the verified ownership graph, {verifiedDay(s.to)} →</a>}
+          {picked && <a className="walklink" href={`#/walk?${new URLSearchParams({ start: picked, q: 'ultimate_owner', d: s.to })}`}>Walk it on {s.to}: listed by {s.group}{s.entity && s.to <= VERIFIED_END ? ', then the verified graph above it' : ''} →</a>}
         </li>)}</ol>
         <p className="tiernote"><span className="tier">LISTED</span> Each step is the group's own sworn subsidiary list at that year end. It shows membership in the group, not the chain of parents in between, so it is a weaker tier than a <span className="tier ok">VERIFIED</span> walk.</p>
       </div>}

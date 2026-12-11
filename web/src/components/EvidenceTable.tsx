@@ -1,10 +1,13 @@
 // One row per hop of the current walk: its filing, the hash recomputed here, and whether the verifier accepted it.
 import { useEffect, useState } from 'react';
 import committed from '../../../data/evidence_hashes.json';
+import manifest from '../../../data/edgar_manifest.json';
+
+const exhibitHash = Object.fromEntries((manifest as { accession: string; sha256: string }[]).map((m) => [m.accession, m.sha256]));
 import { type Hop, sha256Nfc } from '../lib/verify';
 import type { Walker } from '../lib/walker';
 
-type Row = { i: number; hop: Hop; accession: string; issuer: string; hashOk: boolean; status: 'verified' | 'refused' | 'pending' };
+type Row = { i: number; hop: Hop; accession: string; issuer: string; hashOk: boolean; status: 'verified' | 'listed' | 'refused' | 'pending' };
 type Props = { trail: Hop[]; walker: Walker | null; refusedHop: number | null; verified: boolean; selected: number | null; onPick: (i: number) => void; tampered: string[]; names: (id: string) => string };
 
 export function EvidenceTable({ trail, walker, refusedHop, verified, selected, onPick, tampered, names }: Props) {
@@ -17,19 +20,20 @@ export function EvidenceTable({ trail, walker, refusedHop, verified, selected, o
       const out: Row[] = [];
       for (const [i, hop] of trail.entries()) {
         const ev = await walker.evidence(hop.evidence_id);
-        const hashOk = !!ev && (await sha256Nfc(ev.excerpt)) === (committed as Record<string, string>)[hop.evidence_id];
+        const hashOk = !!ev && (hop.type === 'LISTED_IN' ? ev.sha256 === exhibitHash[hop.evidence_id]
+          : !!ev.excerpt && (await sha256Nfc(ev.excerpt)) === (committed as Record<string, string>)[hop.evidence_id]);
         out.push({ i, hop, accession: String(ev?.accession ?? ''), issuer: String(ev?.issuer ?? ''), hashOk,
-          status: refusedHop === i ? 'refused' : verified ? 'verified' : 'pending' });
+          status: refusedHop === i ? 'refused' : !verified ? 'pending' : hop.type === 'LISTED_IN' ? 'listed' : 'verified' });
       }
       if (live) setRows(out);
     })();
     return () => { live = false; };
   }, [trail, walker, refusedHop, verified, tampered.join(',')]);
-  const shown = rows.filter((r) => filter === 'all' || r.status === filter);
+  const shown = rows.filter((r) => filter === 'all' || r.status === filter || (filter === 'verified' && r.status === 'listed'));
   const n = (k: Row['status']) => rows.filter((r) => r.status === k).length;
   return (
     <div className="evtable">
-      <div className="sectionhead"><h3>Evidence table</h3><span className="mono muted small">{n('verified')}/{rows.length} hops verified</span></div>
+      <div className="sectionhead"><h3>Evidence table</h3><span className="mono muted small">{n('verified') + n('listed')}/{rows.length} hops checked{n('listed') ? ` · ${n('listed')} listed` : ''}</span></div>
       <p className="muted small">One row per hop. Each hash is recomputed in this tab and compared with the one committed to the repository.</p>
       <div className="filters">
         {(['all', 'verified', 'refused', 'pending'] as const).map((f) => (

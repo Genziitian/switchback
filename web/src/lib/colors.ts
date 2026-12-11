@@ -1,6 +1,7 @@
 // One colour map shared by tracks, canvas, banner and trail. Verdicts always pair colour with icon + text.
 export const VERDICT = {
   VERIFIED: { color: 'var(--ok)', icon: '✓', label: 'VERIFIED' },
+  LISTED: { color: 'var(--listed)', icon: '≡', label: 'LISTED' },
   NO_QUALIFYING_PATH: { color: 'var(--warn)', icon: '⚠', label: 'NO QUALIFYING PATH' },
   SEARCH_INCOMPLETE: { color: 'var(--muted)', icon: '⏸', label: 'SEARCH INCOMPLETE' },
 } as const;
