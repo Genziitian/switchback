@@ -3,6 +3,7 @@ import { EvidenceTable } from './components/EvidenceTable';
 import { Inspector } from './components/Inspector';
 import { Passage } from './components/Passage';
 import { moveKind, PathCanvas } from './components/PathCanvas';
+import Check from './components/Check';
 import Filings from './components/Filings';
 import { Replay } from './components/Replay';
 import { type Interval, Tracks } from './components/Tracks';
@@ -208,6 +209,7 @@ export default function App() {
         </button>
         <nav className="seg" aria-label="Views">
           <a className={walkTab ? 'on' : ''} href={toHash({ ...s, tab: 'walk' })}>Walk</a>
+          <a className={s.tab === 'check' ? 'on' : ''} href="#/check">Check a claim</a>
           <a className={s.tab === 'filings' ? 'on' : ''} href="#/filings">SEC filings</a>
           <a className={s.tab === 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'replay' })}>Agent replay</a>
         </nav>
@@ -215,7 +217,7 @@ export default function App() {
         {walkTab && <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>}
       </header>
 
-      {s.tab === 'filings' ? <Filings ready={!!boot} /> : s.tab === 'replay' ? <Replay name={nm} /> : (
+      {s.tab === 'check' ? <Check ready={!!boot} /> : s.tab === 'filings' ? <Filings ready={!!boot} /> : s.tab === 'replay' ? <Replay name={nm} /> : (
         <section className="canvasarea">
           <div className="qcard">
             <div className="qkicker mono">{s.scenario ? `scenario · ${s.scenario}` : `question · ${s.qtype}`}</div>
