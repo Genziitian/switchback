@@ -90,26 +90,40 @@ def render(seed: dict) -> tuple[str, dict[str, str]]:
 
 
 def filing_script(seed):
-    statements = ["CREATE CONSTRAINT listed_id FOR (n:ListedName) REQUIRE n.id IS UNIQUE;"]
-    issuer_ids = {e['id'] for e in seed['entities']}
+    """The disclosure layer: every imported Exhibit 21 row as (:ListedName)-[:LISTED_IN]->(:Disclosure)."""
+    statements = ["CREATE CONSTRAINT listed_id FOR (n:ListedName) REQUIRE n.id IS UNIQUE;",
+                  "CREATE CONSTRAINT group_id FOR (n:Group) REQUIRE n.id IS UNIQUE;",
+                  "CREATE FULLTEXT INDEX listed_names FOR (n:ListedName) ON EACH [n.name];"]
+    entity_ids = {e['id'] for e in seed['entities']}
+    groups = {}
     for report in filings.reports():
-        if report['issuer_id'] not in issuer_ids:
-            raise ValueError(f"unknown filer {report['issuer_id']}")
-        data = {k: report[k] for k in ('accession', 'period', 'url', 'title')}
-        statements.append(f"MATCH (i:Entity {{id:{cypher_str(report['issuer_id'])}}}) "
-                          f"CREATE (:Disclosure {props(data)})-[:FILED_BY]->(i);")
-        rows = sorted(set(filings.read_rows(report)))
-        for offset in range(0, len(rows), 100):
-            batch = []
-            for name, country in rows[offset:offset+100]:
-                key = json.dumps([report['issuer_id'], name, country], ensure_ascii=False)
-                batch.append(props({'id': key, 'name': name, 'country': country}))
-            statements.append(f"UNWIND [{', '.join(batch)}] AS row "
-                              f"MATCH (f:Disclosure {{accession:{cypher_str(report['accession'])}}}) "
-                              "MERGE (n:ListedName {id:row.id}) SET n.name=row.name, n.country=row.country "
-                              "CREATE (n)-[:LISTED_IN]->(f);")
+        groups.setdefault(report['group_id'], report)
+    for gid, report in sorted(groups.items()):
+        g = {'id': gid, 'name': report['group'], 'ticker': report['ticker'], 'cik': report['cik']}
+        statements.append(f"CREATE (:Group {props(g)});")
+        if gid in entity_ids:                       # the same company as a hand-checked entity
+            statements.append(f"MATCH (g:Group {{id:{cypher_str(gid)}}}), (e:Entity {{id:{cypher_str(gid)}}}) "
+                              "CREATE (g)-[:SAME_AS]->(e);")
+    names = {}
+    for report in filings.reports():
+        for name, _ in filings.read_rows(report):
+            names.setdefault(filings.company_key(name), name)
+    keys = sorted(names)
+    for offset in range(0, len(keys), 200):
+        batch = ", ".join(props({'id': k, 'name': names[k]}) for k in keys[offset:offset + 200])
+        statements.append(f"UNWIND [{batch}] AS row CREATE (:ListedName {{id: row.id, name: row.name}});")
+    for report in filings.reports():
+        data = {k: report[k] for k in ('accession', 'period', 'filing_date', 'url', 'sha256')}
+        statements.append(f"MATCH (g:Group {{id:{cypher_str(report['group_id'])}}}) "
+                          f"CREATE (:Disclosure {props(data)})-[:FILED_BY]->(g);")
+        rows = sorted({(filings.company_key(n), c) for n, c in filings.read_rows(report)})
+        for offset in range(0, len(rows), 200):
+            batch = ", ".join(props({'id': k, 'country': c}) for k, c in rows[offset:offset + 200])
+            statements.append(f"UNWIND [{batch}] AS row "
+                              f"MATCH (f:Disclosure {{accession:{cypher_str(report['accession'])}}}), "
+                              "(n:ListedName {id: row.id}) CREATE (n)-[:LISTED_IN {country: row.country}]->(f);")
     for fact in json.loads((filings.DATA / "latest_filings.json").read_text()):
-        if fact['subject'] not in issuer_ids:
+        if fact['subject'] not in entity_ids:
             raise ValueError(f"unknown subject {fact['subject']}")
         metadata = {k: v for k, v in fact.items() if k != 'subject'}
         statements.append(f"MATCH (s:Entity {{id:{cypher_str(fact['subject'])}}}) "
@@ -156,7 +170,7 @@ def write_store(seed, script, directory, hashes):
         for report in filings.reports():
             query = "MATCH (:ListedName)-[:LISTED_IN]->(:Disclosure {accession:$a}) RETURN count(*) AS c"
             count = s.run(query, {'a': report['accession']}).rows[0]['c']
-            if count != len(set(filings.read_rows(report))):
+            if count != len({(filings.company_key(n), c) for n, c in filings.read_rows(report)}):
                 raise ValueError(f"unexpected listing count for {report['accession']}")
     new_store.replace(STORE_PATH)
     SEED_CYPHER_PATH.write_text(script, encoding="utf-8")
