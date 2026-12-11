@@ -26,11 +26,12 @@
 <td align="center"><h3>19 / 19</h3><sub>answers that cite exactly<br>the true filings</sub></td>
 <td align="center"><h3>0 / 11</h3><sub>asserted an owner when the<br>honest answer was "none"</sub></td>
 <td align="center"><h3>7</h3><sub>wrong conclusions caught<br>by the verifier</sub></td>
-<td align="center"><h3>≈ 5¢</h3><sub>the whole 90-run benchmark<br>(268k tokens)</sub></td>
+<td align="center"><h3>39 / 39</h3><sub>plain-English newsroom<br>questions, 3 repeats</sub></td>
+<td align="center"><h3>1,093</h3><sub>nodes in the Relate file,<br>2,056 relationships</sub></td>
 </tr>
 </table>
 
-Text-to-Cypher on the same model got 29/30, but its one miss was a confident wrong answer with a real filing attached ([see E6](https://genziitian.github.io/switchback/#/replay?r=E6)). Retrieval cited exactly the right filings in 3 of 18 answers. Full table: [`bench/results.md`](bench/results.md).
+Text-to-Cypher on the same model got 29/30, but its one miss was a confident wrong answer with a real filing attached ([see E6](https://genziitian.github.io/switchback/#/replay?r=E6)). Giving the model all 20 filings at once still cited exactly the right ones in only 5–6 of 20 answers, and used more tokens per question than Switchback (5,190 vs 4,350). The whole 90-run benchmark cost about 5¢. Full tables: [`bench/results.md`](bench/results.md) and the [README](README.md#results-the-same-model-four-ways).
 
 ## The idea in one picture
 ```mermaid
@@ -70,7 +71,8 @@ Open **https://genziitian.github.io/switchback/**. Relate runs inside your tab (
 | 2 | [Who owned CNN on 1 Jun 2020?](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) | ✓ `VERIFIED` in 3 hops to AT&T. Click a hop to read its SEC passage. |
 | 3 | [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) | A deal that was signed but had not closed is drawn in amber, and the verifier refuses it. |
 | 4 | [Tamper with one character](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) | Toggle **Tamper**: the SHA-256 badge turns red and the verifier refuses the hop. |
-| 5 | [Agent replay](https://genziitian.github.io/switchback/#/replay) | Recorded Claude runs from the benchmark, side by side with text-to-Cypher and retrieval. It opens on text-to-Cypher's confident wrong answer (E6). |
+| 5 | [SEC filings](https://genziitian.github.io/switchback/#/filings) | *Who owns CNN today?* Skydance, quoted from its Nov 2026 10-Q. Below it, 1,042 subsidiaries from two Exhibit 21 filings, searchable inside Relate in your tab. |
+| 6 | [Agent replay](https://genziitian.github.io/switchback/#/replay) | Recorded Claude runs from the benchmark, side by side with text-to-Cypher and retrieval. It opens on text-to-Cypher's confident wrong answer (E6). |
 
 > **Tip:** the **Console** tab lists every statement the page sent to Relate, its `execute_ms`, and Relate's own `classify()` result (`r` means read-only).
 
@@ -100,6 +102,8 @@ NO_QUALIFYING_PATH — trail ends at 'ent_fox_corp', not at 'ent_disney'. No qua
 ```
 <sub>Output shortened: the real output also prints each SEC passage and its sec.gov link.</sub>
 
+**Ask in plain English** (needs a key, see below): `.venv/bin/python -m src.cli question "Who owns CNN today?"` returns `LATEST_DISCLOSURE` · Skydance Corporation, with the accession number and link.
+
 **Walk it yourself,** one legal move at a time, or query the committed file directly:
 ```bash
 .venv/bin/python -m src.cli walk ent_cnn 2020-06-01
@@ -118,13 +122,13 @@ ANTHROPIC_API_KEY=...
 .venv/bin/python -m src.cli agent ent_cnn 2020-06-01 --log run.json
 ```
 
-**2. Benchmark.** `.venv/bin/python -m bench.run_eval --limit 3` costs a fraction of a cent on Haiku. The full frozen run is in [`bench/results.md`](bench/results.md), with every raw reply in [`bench/runs/`](bench/runs/).
+**2. Benchmarks.** `.venv/bin/python -m bench.run_eval --limit 3` costs a fraction of a cent on Haiku; `bench.newsroom` runs the 13 plain-English questions and `bench.full_context` the all-filings baseline. The full frozen run is in [`bench/results.md`](bench/results.md), with every raw reply in [`bench/runs/`](bench/runs/).
 
 **3. Use it from Claude (MCP).** No key and no extra dependencies:
 ```bash
 claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_server.py
 ```
-Then ask Claude *"who owned CNN on 1 June 2020?"*. It gets four tools: `find_entity`, `legal_moves`, `verify_walk` and `evidence`.
+Then ask Claude *"who owned CNN on 1 June 2020?"*. It gets six tools: `find_entity`, `legal_moves`, `verify_walk`, `evidence`, `latest_disclosure` and `filing_group`. Our recorded live trial (2/2) is in [`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl).
 
 <details><summary>Claude Desktop config</summary>
 
@@ -140,16 +144,17 @@ The six criteria are scored equally. Each row gives the claim and the links that
 
 | Criterion | The claim | Proof you can check |
 |---|---|---|
-| 🔗 **Connected context** | Ownership is a path over dated relationships. Relate is the engine, not just storage: it decides which moves are legal on a date. | [`data/switchback.rl`](data/switchback.rl), committed and opened `--read-only` · [`queries/walker.cypher`](queries/walker.cypher), one file shared by Python and the browser · [`tests/test_readonly.py`](tests/test_readonly.py): every statement classifies `r`, through Python **and** `relate query --classify` · [`web/src/lib/parity.test.ts`](web/src/lib/parity.test.ts): native and WASM return the same rows |
-| 🤖 **AI and agents** | Claude walks the graph and picks the moves; a verifier gives the verdict. Measured against two baselines on the same model. | [`src/agent.py`](src/agent.py) · [`bench/results.md`](bench/results.md) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [`src/mcp_server.py`](src/mcp_server.py) |
-| 🧭 **Usefulness** | A newsroom question, answered with the filing. Negatives are worded "in this reviewed dataset, on this date". | [Disney and Fox News](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [`NOTES_DATES.md`](NOTES_DATES.md): an accession number for every date |
+| 🔗 **Connected context** | Ownership is a path over dated relationships. Relate is the engine, not just storage: it decides which moves are legal on a date. 1,093 nodes and 2,056 relationships in one read-only file. | [`data/switchback.rl`](data/switchback.rl), committed and opened `--read-only` · [`queries/walker.cypher`](queries/walker.cypher), one file shared by Python and the browser · [`tests/test_readonly.py`](tests/test_readonly.py): every statement classifies `r`, through Python **and** `relate query --classify` · [`web/src/lib/parity.test.ts`](web/src/lib/parity.test.ts): native and WASM return the same rows |
+| 🤖 **AI and agents** | Claude reads plain-English questions, walks the graph and uses the MCP tools; a verifier gives the verdict. Measured against three baselines on the same model. | [`src/agent.py`](src/agent.py) · [`src/question.py`](src/question.py) · [`bench/results.md`](bench/results.md) · [`bench/newsroom-results.jsonl`](bench/newsroom-results.jsonl) · [Agent replay](https://genziitian.github.io/switchback/#/replay) · [`src/mcp_server.py`](src/mcp_server.py) |
+| 🧭 **Usefulness** | A newsroom question, answered with the filing, including *who owns CNN today?* Vague questions get `CLARIFY`, not a guess. Negatives are worded "in this reviewed dataset, on this date". | [Disney and Fox News](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [`NOTES_DATES.md`](NOTES_DATES.md): an accession number for every date |
 | 💡 **Creativity** | Text-to-Cypher turned around: the model never writes a query. This is the "graph-walking agent cursor" from the [Relate ideas list](https://github.com/jexp/relate-ideas), built and measured. | [Walk it yourself](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [live tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
-| ✅ **Completeness** | Browser app, CLI, MCP server, agent and frozen benchmark, all on one read-only file. | 167 Python and 38 web tests · [`verify.sh`](verify.sh) · 14/14 scenarios |
+| ✅ **Completeness** | Browser app, CLI, MCP server, agent, frozen benchmark, EDGAR exhibit importer and source audit, all on one read-only file. | 186 Python and 38 web tests · [`data/source_audit.json`](data/source_audit.json) · [`verify.sh`](verify.sh) · 14/14 scenarios |
 | 📖 **Clarity** | One page per audience, diagrams, and limits stated up front. | [`README.md`](README.md) · this page · [`NOTES_API.md`](NOTES_API.md): what we learned about Relate's API by running it |
 
 ## Honest limits
-- **Small, curated corpus.** 21 entities, 28 dated ownership edges and 20 SEC passages, from 28 Jun 2013 to 31 Dec 2024. Later deals (Paramount–Skydance in 2025, the 2026 Warner Bros. Discovery combination) are outside it. A negative means "not in this reviewed dataset on this date", never "nobody owned it".
-- **The hash detects tampering; it does not prove provenance.** It is computed from the excerpt at build time and compared with the committed `data/evidence_hashes.json`. The source of truth is the SEC link next to each passage.
+- **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges, 20 SEC passages, 28 Jun 2013 to 31 Dec 2024) are hand-checked and verified hop by hop. The 1,042 Exhibit 21 names only prove a name was *listed* by a group at year end; they are not walked as ownership.
+- **After 2024, "today" comes from the latest filing.** It is labelled `LATEST_DISCLOSURE` and quoted, never `VERIFIED`. A negative means "not in this reviewed dataset on this date", never "nobody owned it".
+- **Provenance was audited once, on 11 Dec 2026.** All 22 excerpts and both exhibits matched the SEC's HTML ([`data/source_audit.json`](data/source_audit.json)); `python -m src.audit_sources` repeats it. At query time the hash only proves the excerpt is the audited one.
 - **Group-level links.** After 2022, CNN, TNT, TBS and HBO link to Warner Bros. Discovery directly, because the filing names the group, not the subsidiaries in between. These links answer "who ultimately owns it" and are refused for "who is the immediate parent".
 - **The browser never calls a model.** Agent replay shows runs recorded with the CLI; live model runs need your own key.
-- **The benchmark is ours.** 30 hand-written questions, small enough to read in full in [`bench/questions.jsonl`](bench/questions.jsonl).
+- **The benchmarks are ours and small.** 30 frozen and 13 newsroom questions, readable in full in [`bench/questions.jsonl`](bench/questions.jsonl) and [`bench/newsroom_cases.json`](bench/newsroom_cases.json).
