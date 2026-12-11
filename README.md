@@ -27,6 +27,16 @@
 
 ---
 
+## In 30 seconds
+| Criterion | What Switchback does | See it |
+|---|---|---|
+| **Connected context** | Ownership is a path over dated `OWNED_BY` edges in a committed, read-only Relate file. The same statements run in the CLI, Python and the browser (WASM). | [How it uses Relate](#how-it-uses-relate) |
+| **AI and agents** | Claude walks the graph one legal move at a time; plain code, not the model, gives the verdict. Measured against text-to-Cypher and retrieval on the same model. | [Results](#results-the-same-model-three-ways) · [Agent replay](https://genziitian.github.io/switchback/#/replay) |
+| **Usefulness** | Answers a question newsrooms get wrong, *who owned this outlet on that day?*, with the SEC filing behind each hop. | [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) |
+| **Creativity** | Turns text-to-Cypher around: the model never writes a query. A live tamper test shows the verifier refusing an edited filing. | [Tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
+| **Completeness** | Browser app, CLI, MCP server, agent, frozen benchmark. 167 Python and 38 web tests; one `./verify.sh`. | [Try it](#try-it) |
+| **Clarity** | Judge paths of 1, 5 and 15 minutes, diagrams, and honest limits. | [JUDGES.md](JUDGES.md) |
+
 ## What it is, and what it isn't
 **It is** a fact-checking agent for one question newsrooms get wrong: *who owned this outlet on that day?* It walks a hand-curated ownership graph in [Relate](https://relatedb.ai) one dated hop at a time.
 
