@@ -278,3 +278,10 @@ Environment notes for any agent: `export PATH="$HOME/.local/bin:$PATH"`; use `.v
 - Benchmark v2 (176 generated questions, tag `bench-v2-frozen`): Switchback 352/352 on gpt-5.4-mini and 176/176 on Claude Haiku 5.5, 0 false owners; text-to-Cypher 92.9% / 98.9%; the model alone 65.3% / 63.1%. Pre-fix run (341/352) kept in `bench/v2_runs/before-fix/`. Details in `bench/v2_results.md`.
 - README, JUDGES and docs/DEVPOST.md updated; site redeployed and checked; 268 Python + 38 web tests green; 123 commits.
 - Left for the owner: record the video, then submit on Devpost from `docs/DEVPOST.md`.
+
+## Status, 11 Dec (late)
+- Listed walks: 1,000+ Exhibit 21 companies are walkable as `LISTED` hops (listing windows end at the next list, one year, or the first reviewed deal). Top-of-chain message; brands (`data/brands.json`, 48); browser claim page at `#/check`; MCP `verify_walk` reports `LISTED`.
+- Benchmark v3 (130 held-out brand questions, tag `bench-v3-frozen`): Switchback 129/130 GPT, 128/130 Claude, 0 false owners, misses all refusals. One disclosed fix round; pre-fix runs in `bench/v3_runs/before-fix/`. No further tuning on v3. Draft check (`bench-claims-frozen`): 100/100 GPT, 49/50 Claude, 0 wrong verdicts. Details in `bench/v3_results.md`.
+- Scorer now credits intermediate parents and aliases (after the runs; raises baselines only; disclosed).
+- README, JUDGES, docs/DEVPOST.md and docs/VIDEO_SCRIPT.md updated; site redeployed and checked; 346 Python + 55 web tests green; 150 commits.
+- Left for the owner: record the video, then submit on Devpost from `docs/DEVPOST.md`.
