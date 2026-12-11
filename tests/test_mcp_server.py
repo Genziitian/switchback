@@ -74,3 +74,18 @@ def test_stdio_round_trip():
     replies = [json.loads(x) for x in out]
     assert [r["id"] for r in replies] == [1, 2]
     assert replies[0]["result"]["serverInfo"]["name"] == "switchback"
+
+
+def test_check_claim_contradicts_a_wrong_owner(server):
+    r = server.check_claim("CNN", "Comcast", "2020-06-01")
+    assert r["verdict"] == "CONTRADICTED" and r["answer"] == "ent_att"
+
+
+def test_company_history_follows_a_legal_name_across_groups(server):
+    r = server.company_history("Fox News Network, LLC")
+    groups = [h["group_name"] for h in r["history"]]
+    assert groups[0] == "Twenty-First Century Fox, Inc." and groups[-1] == "Fox Corporation"
+
+
+def test_company_history_handles_parentheses(server):
+    assert server.company_history("Spacial (Mauritius) Ltd.")["picked"] == "Spacial (Mauritius) Ltd."
