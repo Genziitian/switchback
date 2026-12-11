@@ -1,19 +1,40 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:10.000
-Disney acquired 21st Century Fox in March 2019. Did Fox News go with it? Start with the outlet and the date.
+00:00:00.000 --> 00:00:05.001
+Did Disney get Fox News when it bought 21st Century Fox?
 
-00:00:10.000 --> 00:00:22.000
-Fox News moved to Fox Corporation on March 19. FX went to Disney on March 20. A day changes the answer.
+00:00:05.001 --> 00:00:11.503
+No. On 18 March 2019, 21st Century Fox owned both Fox News and FX…
 
-00:00:22.000 --> 00:00:32.000
-Select a hop to inspect its SEC passage and accession number. Editing the saved passage breaks the integrity check.
+00:00:11.503 --> 00:00:19.002
+…on the 19th Fox News moved to Fox Corporation. On the 20th FX went to Disney.
 
-00:00:32.000 --> 00:00:44.000
-Did Comcast own CNN on June 15, 2020? The graph follows CNN through Turner and Time Warner to AT&T. The claim is contradicted.
+00:00:19.002 --> 00:00:24.999
+Each answer is a path through a Relate graph, running in the browser tab.
 
-00:00:44.000 --> 00:00:55.000
-Search CNN in the company explorer. Open a dated Exhibit 21 to see which media group listed that legal name.
+00:00:24.999 --> 00:00:33.001
+Every hop opens the SEC filing that proves it.
 
-00:00:55.000 --> 00:01:06.000
-Replay a recorded run. When a model proposes an owner, Switchback checks the direction, date and evidence for every hop.
+00:00:33.001 --> 00:00:39.503
+Change one character of a filing, and the verifier refuses the hop.
+
+00:00:39.503 --> 00:00:46.002
+Check a claim before it prints: “Comcast owned CNN in June 2020.”
+
+00:00:46.002 --> 00:00:53.001
+Contradicted. The filings lead to AT&T, through Turner and Time Warner.
+
+00:00:53.001 --> 00:00:59.001
+Follow a deal: one query shows where every company went after Fox was split.
+
+00:00:59.001 --> 00:01:07.001
+Time Warner’s last list had 127 companies. 101 are now on Warner Bros. Discovery’s.
+
+00:01:07.001 --> 00:01:15.000
+AI agents use the same graph. The model picks a move; plain code has the last word.
+
+00:01:15.000 --> 00:01:21.000
+Across three test sets: 0 false owners in 964 answers. The models alone: up to 17%.
+
+00:01:21.000 --> 00:01:27.002
+Switchback: who owned it, on that day, with the filing.
