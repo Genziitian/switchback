@@ -199,7 +199,7 @@ pre.params { background: #3f3f46; }
 .booterr { padding: 40px; }
 
 @media (max-width: 1600px) { .legend .lgh, .legend .lg-ent, .legend .lg-more, .counter .wide { display: none; } }
-@media (max-width: 1350px) { .legend .lg-x { display: none; } }   /* the canvas labels INTENDED and REFUSED edges in words */
+@media (max-width: 1560px) { .legend .lg-x { display: none; } }   /* the canvas labels INTENDED and REFUSED edges in words */
 @media (max-width: 1280px) { .shell { grid-template-columns: minmax(0, 1fr) 380px; } }
 @media (max-width: 1000px) {
   .legendbar { flex-wrap: wrap; gap: 8px; }
@@ -331,3 +331,4 @@ pre.params { background: #3f3f46; }
 .dealcypher { max-width: 960px; margin: 12px 0 30px; } .dealcypher summary { cursor: pointer; color: var(--accent); }
 @media (max-width: 700px) { .dealflow .dfn { font-size: 26px; } .dealflow .dfname { font-size: 21px; } .dealflow .dfsub { font-size: 17px; } .dealsteps b { display: block; } }
 @media (max-width: 700px) { .legendbar .seg a { padding: 4px 5px; font-size: 12px; } .legendbar .seg { max-width: 100%; overflow-x: auto; } }
+@media (min-width: 1001px) and (max-width: 1500px) { .movebar { left: auto; right: 14px; transform: none; } }   /* clear of the search box */

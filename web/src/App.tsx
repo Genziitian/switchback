@@ -33,7 +33,7 @@ export default function App() {
   const [hopSel, setHopSel] = useState<number | null>(null);
   const [panel, setPanel] = useState<PanelTab>('evidence');
   const [panelOpen, setPanelOpen] = useState(true);
-  const [timelineOpen, setTimelineOpen] = useState(true);
+  const [timelineOpen, setTimelineOpen] = useState(() => innerHeight >= 780);   // a short window gives the space to the walk
   const [zoom, setZoom] = useState(1);
   const [toast, setToast] = useState('');
   const [count, setCount] = useState(0);
@@ -82,7 +82,8 @@ export default function App() {
         const v = await compute(engine, s, named);
         if (my !== seq.current) return;
         setView(v);
-        setHopSel(v.trail.length ? v.trail.length - 1 : null);
+        const altered = v.trail.findIndex((h) => s.tampered.includes(h.evidence_id));   // stay on the passage just changed
+        setHopSel(altered >= 0 ? altered : v.trail.length ? v.trail.length - 1 : null);
         const g = await v.walker.groundTruth(s.start);
         if (my === seq.current) setGt(g as any);
       } catch (e) { console.error(e); }
