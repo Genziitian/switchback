@@ -270,10 +270,11 @@ export default function App() {
               <div className="disambig">
                 <div className="muted small">{found.length ? `“${search}” matches ${found.length}. Pick one:` : `Nothing in the reviewed dataset matches “${search}”.`}</div>
                 {found.map((c) => <button key={c.id} onClick={() => choose(c.id)}><span>{c.name}</span><span className="mono muted small">{c.kind}</span></button>)}
+                <a className="small" href={`#/filings?q=${encodeURIComponent(search)}`}>Search “{search}” in 5,183 SEC-listed companies →</a>
               </div>
             )}
             <form onSubmit={(e) => { e.preventDefault(); doSearch(search); }}>
-              <input ref={searchRef} value={search} onChange={(e) => { setSearch(e.target.value); if (!e.target.value) setFound(null); }} placeholder="Search historical companies: Fox, CNN, FX…" aria-label="Search companies" />
+              <input ref={searchRef} value={search} onChange={(e) => { setSearch(e.target.value); if (!e.target.value) setFound(null); }} placeholder="Search companies: Fox, CNN, FX, NBCUniversal…" aria-label="Search companies" />
               <kbd>/</kbd>
             </form>
           </div>
