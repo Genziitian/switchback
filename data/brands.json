@@ -1,0 +1,197 @@
+{
+ "_doc": "Reviewed brand names: the main operating company each brand trades as, copied exactly from the group's own Exhibit 21. Used only to turn a brand into a legal name; every answer still comes from the lists and the walk. tests/test_brands.py checks every legal name is in the graph.",
+ "brands": [
+  {
+   "brand": "CNN",
+   "legal_name": "Cable News Network, Inc."
+  },
+  {
+   "brand": "HBO",
+   "legal_name": "Home Box Office, Inc."
+  },
+  {
+   "brand": "Warner Bros.",
+   "legal_name": "Warner Bros. Entertainment Inc."
+  },
+  {
+   "brand": "Discovery",
+   "legal_name": "Discovery Communications, LLC"
+  },
+  {
+   "brand": "Food Network",
+   "legal_name": "Television Food Network, G.P."
+  },
+  {
+   "brand": "Cartoon Network",
+   "legal_name": "The Cartoon Network, Inc."
+  },
+  {
+   "brand": "Bleacher Report",
+   "legal_name": "Bleacher Report, Inc."
+  },
+  {
+   "brand": "ESPN",
+   "legal_name": "ESPN, Inc."
+  },
+  {
+   "brand": "ABC",
+   "legal_name": "ABC, Inc."
+  },
+  {
+   "brand": "Hulu",
+   "legal_name": "Hulu, LLC"
+  },
+  {
+   "brand": "Pixar",
+   "legal_name": "Pixar"
+  },
+  {
+   "brand": "Marvel",
+   "legal_name": "Marvel Entertainment, LLC"
+  },
+  {
+   "brand": "Lucasfilm",
+   "legal_name": "Lucasfilm Ltd. LLC"
+  },
+  {
+   "brand": "National Geographic",
+   "legal_name": "National Geographic Partners, LLC"
+  },
+  {
+   "brand": "NBCUniversal",
+   "legal_name": "NBCUniversal Media, LLC"
+  },
+  {
+   "brand": "CNBC",
+   "legal_name": "CNBC LLC"
+  },
+  {
+   "brand": "MSNBC",
+   "legal_name": "MSNBC Cable L.L.C."
+  },
+  {
+   "brand": "Telemundo",
+   "legal_name": "Telemundo Group LLC"
+  },
+  {
+   "brand": "Peacock",
+   "legal_name": "Peacock TV LLC"
+  },
+  {
+   "brand": "Sky",
+   "legal_name": "Sky Limited"
+  },
+  {
+   "brand": "Fandango",
+   "legal_name": "Fandango Media, LLC"
+  },
+  {
+   "brand": "DreamWorks",
+   "legal_name": "DreamWorks, LLC"
+  },
+  {
+   "brand": "Fox News",
+   "legal_name": "Fox News Network, LLC"
+  },
+  {
+   "brand": "FX",
+   "legal_name": "FX Networks, LLC"
+  },
+  {
+   "brand": "Fox Broadcasting",
+   "legal_name": "Fox Broadcasting Company, LLC"
+  },
+  {
+   "brand": "Tubi",
+   "legal_name": "Tubi, Inc."
+  },
+  {
+   "brand": "CBS",
+   "legal_name": "CBS Broadcasting Inc."
+  },
+  {
+   "brand": "Showtime",
+   "legal_name": "Showtime Networks Inc."
+  },
+  {
+   "brand": "Paramount Pictures",
+   "legal_name": "Paramount Pictures Corporation"
+  },
+  {
+   "brand": "Simon & Schuster",
+   "legal_name": "Simon & Schuster, Inc."
+  },
+  {
+   "brand": "Pluto TV",
+   "legal_name": "Pluto Inc."
+  },
+  {
+   "brand": "SundanceTV",
+   "legal_name": "SundanceTV LLC"
+  },
+  {
+   "brand": "AMC",
+   "legal_name": "AMC Network Entertainment LLC"
+  },
+  {
+   "brand": "Pandora",
+   "legal_name": "Pandora Media, LLC"
+  },
+  {
+   "brand": "SiriusXM",
+   "legal_name": "Sirius XM Radio Inc."
+  },
+  {
+   "brand": "USA Today",
+   "legal_name": "USA TODAY Co., Inc."
+  },
+  {
+   "brand": "The Athletic",
+   "legal_name": "The Athletic Media Company"
+  },
+  {
+   "brand": "Wirecutter",
+   "legal_name": "Wirecutter, Inc."
+  },
+  {
+   "brand": "Tennis Channel",
+   "legal_name": "The Tennis Channel, LLC"
+  },
+  {
+   "brand": "Dow Jones",
+   "legal_name": "Dow Jones & Company, Inc."
+  },
+  {
+   "brand": "New York Post",
+   "legal_name": "NYP Holdings, Inc."
+  },
+  {
+   "brand": "HarperCollins",
+   "legal_name": "HarperCollins Publishers L.L.C."
+  },
+  {
+   "brand": "MTV",
+   "legal_name": "MTV Networks Company"
+  },
+  {
+   "brand": "BET",
+   "legal_name": "Black Entertainment Television LLC"
+  },
+  {
+   "brand": "Comedy Central",
+   "legal_name": "Comedy Partners"
+  },
+  {
+   "brand": "iHeartRadio",
+   "legal_name": "iHeartMedia + Entertainment, Inc."
+  },
+  {
+   "brand": "TNT",
+   "legal_name": "Turner Network Television, Inc."
+  },
+  {
+   "brand": "Universal Pictures",
+   "legal_name": "Universal City Studios LLC"
+  }
+ ]
+}
