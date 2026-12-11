@@ -1,28 +1,204 @@
 {
  "_doc": "Native (Python, data/switchback.rl) vs WASM (browser engine, :memory: hydrated from data/seed.cypher). Same named statements from queries/walker.cypher, same params; rows compared after sorting and normalising. Timings are excluded.",
  "cases": [
-  {"name": "stats", "params": {}},
-  {"name": "meta", "params": {}},
-  {"name": "milestones", "params": {}},
-  {"name": "find", "params": {"q": "Fox"}},
-  {"name": "find", "params": {"q": "Wall Street Journal"}},
-  {"name": "here", "params": {"id": "ent_cnn", "as_of": "2012-01-01"}},
-  {"name": "edges", "params": {"id": "ent_fox_news", "as_of": "2019-03-18"}},
-  {"name": "edges", "params": {"id": "ent_fox_news", "as_of": "2019-03-19"}},
-  {"name": "edges", "params": {"id": "ent_21cf", "as_of": "2018-06-01"}},
-  {"name": "edges", "params": {"id": "ent_fx", "as_of": "2019-03-20"}},
-  {"name": "edges", "params": {"id": "ent_time_warner", "as_of": "2020-06-01"}},
-  {"name": "step", "params": {"id": "ent_fox_news", "edge_id": "own_0004", "as_of": "2019-03-19"}},
-  {"name": "step", "params": {"id": "ent_fox_news", "edge_id": "own_0004", "as_of": "2019-03-18"}},
-  {"name": "evidence", "params": {"id": "ev_21cf_spin_2019"}},
-  {"name": "parent", "params": {"id": "ent_time_warner", "as_of": "2020-06-01"}},
-  {"name": "ground_truth", "params": {"id": "ent_fox_news", "as_of": "2019-03-18"}},
-  {"name": "ground_truth", "params": {"id": "ent_fx", "as_of": "2019-03-20"}},
-  {"name": "ground_truth", "params": {"id": "ent_cnn", "as_of": "2017-06-01"}},
-  {"name": "ground_truth", "params": {"id": "ent_cnn", "as_of": "2020-06-01"}},
-  {"name": "ground_truth", "params": {"id": "ent_cnn", "as_of": "2023-06-01"}},
-  {"name": "ground_truth", "params": {"id": "ent_wsj", "as_of": "2020-06-01"}},
-  {"name": "lineage", "params": {"ids": ["ent_fox_news", "ent_fx", "ent_cnn"]}},
-  {"name": "intervals", "params": {"ids": ["ent_fox_news", "ent_fx", "ent_21cf", "ent_time_warner"]}}
+  {
+   "name": "stats",
+   "params": {}
+  },
+  {
+   "name": "meta",
+   "params": {}
+  },
+  {
+   "name": "milestones",
+   "params": {}
+  },
+  {
+   "name": "find",
+   "params": {
+    "q": "Fox"
+   }
+  },
+  {
+   "name": "find",
+   "params": {
+    "q": "Wall Street Journal"
+   }
+  },
+  {
+   "name": "here",
+   "params": {
+    "id": "ent_cnn",
+    "as_of": "2012-01-01"
+   }
+  },
+  {
+   "name": "edges",
+   "params": {
+    "id": "ent_fox_news",
+    "as_of": "2019-03-18"
+   }
+  },
+  {
+   "name": "edges",
+   "params": {
+    "id": "ent_fox_news",
+    "as_of": "2019-03-19"
+   }
+  },
+  {
+   "name": "edges",
+   "params": {
+    "id": "ent_21cf",
+    "as_of": "2018-06-01"
+   }
+  },
+  {
+   "name": "edges",
+   "params": {
+    "id": "ent_fx",
+    "as_of": "2019-03-20"
+   }
+  },
+  {
+   "name": "edges",
+   "params": {
+    "id": "ent_time_warner",
+    "as_of": "2020-06-01"
+   }
+  },
+  {
+   "name": "step",
+   "params": {
+    "id": "ent_fox_news",
+    "edge_id": "own_0004",
+    "as_of": "2019-03-19"
+   }
+  },
+  {
+   "name": "step",
+   "params": {
+    "id": "ent_fox_news",
+    "edge_id": "own_0004",
+    "as_of": "2019-03-18"
+   }
+  },
+  {
+   "name": "evidence",
+   "params": {
+    "id": "ev_21cf_spin_2019"
+   }
+  },
+  {
+   "name": "parent",
+   "params": {
+    "id": "ent_time_warner",
+    "as_of": "2020-06-01"
+   }
+  },
+  {
+   "name": "ground_truth",
+   "params": {
+    "id": "ent_fox_news",
+    "as_of": "2019-03-18"
+   }
+  },
+  {
+   "name": "ground_truth",
+   "params": {
+    "id": "ent_fx",
+    "as_of": "2019-03-20"
+   }
+  },
+  {
+   "name": "ground_truth",
+   "params": {
+    "id": "ent_cnn",
+    "as_of": "2017-06-01"
+   }
+  },
+  {
+   "name": "ground_truth",
+   "params": {
+    "id": "ent_cnn",
+    "as_of": "2020-06-01"
+   }
+  },
+  {
+   "name": "ground_truth",
+   "params": {
+    "id": "ent_cnn",
+    "as_of": "2023-06-01"
+   }
+  },
+  {
+   "name": "ground_truth",
+   "params": {
+    "id": "ent_wsj",
+    "as_of": "2020-06-01"
+   }
+  },
+  {
+   "name": "lineage",
+   "params": {
+    "ids": [
+     "ent_fox_news",
+     "ent_fx",
+     "ent_cnn"
+    ]
+   }
+  },
+  {
+   "name": "intervals",
+   "params": {
+    "ids": [
+     "ent_fox_news",
+     "ent_fx",
+     "ent_21cf",
+     "ent_time_warner"
+    ]
+   }
+  },
+  {
+   "name": "listed_here",
+   "params": {
+    "id": "cnn america inc",
+    "as_of": "2018-03-01"
+   }
+  },
+  {
+   "name": "listed_edges",
+   "params": {
+    "id": "cnn america inc",
+    "as_of": "2018-03-01"
+   }
+  },
+  {
+   "name": "listed_edges",
+   "params": {
+    "id": "fox news network llc",
+    "as_of": "2019-03-25"
+   }
+  },
+  {
+   "name": "listed_step",
+   "params": {
+    "id": "cnn america inc",
+    "accession": "0001437107-25-000031",
+    "as_of": "2025-03-01"
+   }
+  },
+  {
+   "name": "group_here",
+   "params": {
+    "id": "ent_netflix"
+   }
+  },
+  {
+   "name": "disclosure",
+   "params": {
+    "id": "0001437107-25-000031"
+   }
+  }
  ]
 }

@@ -109,7 +109,8 @@ ORDER BY score DESC, name
 MATCH (n:ListedName {id: $id})-[r:LISTED_IN]->(f:Disclosure)-[:FILED_BY]->(g:Group)
 OPTIONAL MATCH (g)-[:SAME_AS]->(e:Entity)
 RETURN n.name AS name, g.id AS group_id, g.name AS group_name, e.id AS entity_id, f.period AS period,
-       f.filing_date AS filing_date, f.accession AS accession, f.url AS url, r.country AS country
+       f.filing_date AS filing_date, f.accession AS accession, f.url AS url, r.country AS country,
+       f.valid_to AS valid_to
 ORDER BY period, group_name
 
 // @name changed_hands
@@ -141,3 +142,41 @@ CALL {
 }
 RETURN change, name
 ORDER BY change, name
+
+// ---- Walking the disclosure layer -------------------------------------------------------
+// A listed company has one kind of legal move: LISTED_IN, to the group whose Exhibit 21 is current
+// on the date. A list is current from its own date until d.valid_to (the group's next list, one
+// year, or the group's next reviewed transaction: see build_graph.listing_windows). The move lands
+// on the group's id, which is the hand-checked entity's id when the two are the SAME_AS.
+
+// @name listed_here
+MATCH (n:ListedName {id: $id})
+OPTIONAL MATCH (n)-[:LISTED_IN]->(d:Disclosure) WHERE d.period <= $as_of AND date($as_of) < d.valid_to
+RETURN n.id AS id, n.name AS name, 'listed_company' AS kind, [] AS aliases, null AS name_history,
+       null AS note, null AS status, count(DISTINCT d) AS edges_on_date
+
+// @name group_here
+MATCH (g:Group {id: $id})
+RETURN g.id AS id, g.name AS name, 'listed_group' AS kind, [] AS aliases, null AS name_history,
+       null AS note, null AS status, 0 AS edges_on_date
+
+// @name listed_edges
+MATCH (n:ListedName {id: $id})-[r:LISTED_IN]->(d:Disclosure)-[:FILED_BY]->(g:Group)
+  WHERE d.period <= $as_of AND date($as_of) < d.valid_to
+WITH n, d, g, collect(r.country) AS countries
+RETURN 'listed:' + d.accession AS edge_id, 'LISTED_IN' AS type, 'out' AS dir, g.id AS to_id, g.name AS to_name,
+       d.period AS valid_from, d.valid_to AS valid_to, 'completed' AS status, 'listed' AS control_type,
+       countries[0] AS stake_note, d.accession AS evidence_id, null AS tx_id
+
+// @name listed_step
+MATCH (n:ListedName {id: $id})-[:LISTED_IN]->(d:Disclosure {accession: $accession})-[:FILED_BY]->(g:Group)
+  WHERE d.period <= $as_of AND date($as_of) < d.valid_to
+RETURN DISTINCT 'listed:' + d.accession AS edge_id, 'LISTED_IN' AS type, 'out' AS dir, n.id AS from_id,
+       g.id AS to_id, g.name AS to_name, d.period AS valid_from, d.valid_to AS valid_to, 'completed' AS status,
+       'listed' AS control_type, d.accession AS evidence_id, null AS tx_id, true AS indirect
+
+// @name disclosure
+MATCH (d:Disclosure {accession: $id})-[:FILED_BY]->(g:Group)
+RETURN d.accession AS id, 'Exhibit 21' AS doc_type, g.name AS issuer, d.accession AS accession,
+       d.filing_date AS filing_date, 'Exhibit 21, subsidiaries at ' + d.period AS section, d.url AS url,
+       d.period AS period, d.sha256 AS sha256
