@@ -11,6 +11,11 @@ valid_from, valid_to, evidence_id}. Question types:
 Ownership means a completed OWNED_BY edge, walked upward (dir 'out'), valid on the date
 (half-open interval), whose control is wholly_owned, majority or voting. A jv_minority
 stake, an intended (signed, not closed) deal, a bidder or a transaction never counts.
+
+A trail may open with one LISTED_IN hop: a company named in a group's Exhibit 21 that is
+current on the date, backed by the filing's recorded SHA-256. Such a trail proves less, so
+its tier is LISTED, never VERIFIED. Its OWNED_BY hops still need the reviewed window; past
+that window a listed trail ends at the listing group.
 """
 from __future__ import annotations
 
@@ -24,6 +29,7 @@ QTYPES = ("direct_owner", "ultimate_owner", "is_owned_by")
 CONTROLLING = ("wholly_owned", "majority", "voting")
 
 VERIFIED = "VERIFIED"
+LISTED = "LISTED"
 NO_QUALIFYING_PATH = "NO_QUALIFYING_PATH"
 SEARCH_INCOMPLETE = "SEARCH_INCOMPLETE"
 VERDICTS = (VERIFIED, NO_QUALIFYING_PATH, SEARCH_INCOMPLETE)
@@ -65,7 +71,9 @@ def verify(
     if qtype not in QTYPES:
         return Check(False, f"unknown question type {qtype!r}")
     lo, hi = corpus
-    if not (lo <= as_of <= hi):
+    reviewed = lo <= as_of <= hi
+    listed = bool(trail) and trail[0].get("type") == "LISTED_IN"
+    if not reviewed and not listed:
         return Check(False, f"date {as_of} is outside the reviewed dataset ({lo} to {hi})")
     if not trail:
         return Check(False, "no ownership hop: an answer needs at least one verified hop")
@@ -74,6 +82,19 @@ def verify(
     for i, h in enumerate(trail):
         if i and h.get("from") != trail[i - 1].get("to"):
             return Check(False, "trail is not a connected path", i)
+        if h.get("type") == "LISTED_IN":
+            if i != 0:
+                return Check(False, "a listing can only be the first hop, from the listed company", i)
+            if h.get("dir") != "out" or not covers(h.get("valid_from"), h.get("valid_to"), as_of):
+                return Check(False, "that Exhibit 21 is not the group's current list on this date", i)
+            ev = evidence.get(h.get("evidence_id") or "")
+            if not ev or not ev.get("sha256") or ev.get("accession") != h.get("evidence_id"):
+                return Check(False, "missing filing record", i)
+            if committed_hashes is not None and ev["sha256"] != committed_hashes.get(ev["accession"]):
+                return Check(False, "filing hash mismatch", i)
+            continue
+        if not reviewed:
+            return Check(False, f"date {as_of} is outside the reviewed dataset ({lo} to {hi})", i)
         if h.get("type") != "OWNED_BY" or h.get("dir") != "out":
             return Check(False, "not an upward ownership hop", i)
         if h.get("status") != "completed":
@@ -95,11 +116,16 @@ def verify(
         return Check(False, "direct owner must be exactly one hop")
     if qtype == "direct_owner" and trail[0].get("indirect"):
         return Check(False, "the filing names the parent group, not the immediate legal owner (held through subsidiaries)", 0)
-    if qtype == "ultimate_owner" and has_valid_parent(last):
+    if qtype == "ultimate_owner" and reviewed and has_valid_parent(last):
         return Check(False, "chain stops early: the answer has its own owner on this date")
     if qtype == "is_owned_by" and last != target:
         return Check(False, f"trail ends at {last!r}, not at {target!r}")
     return Check(True)
+
+
+def tier(trail: Iterable[dict]) -> str:
+    """VERIFIED when every hop is a hand-checked passage; LISTED when the path opens with a listing."""
+    return LISTED if any(h.get("type") == "LISTED_IN" for h in trail) else VERIFIED
 
 
 def verdict_for(checks_passed: bool, exhausted: bool) -> str:

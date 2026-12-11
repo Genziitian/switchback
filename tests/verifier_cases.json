@@ -1,5 +1,5 @@
 {
- "_doc": "Shared verifier vectors, run by pytest (tests/test_verify.py) and vitest (web). has_parent lists entities that have a valid controlling parent on as_of.",
+ "_doc": "Shared verifier vectors, run by pytest (tests/test_verify.py) and vitest (web). has_parent lists entities that have a valid controlling parent on as_of. committed (optional) maps evidence ids and accessions to committed hashes.",
  "cases": [
   {
    "qtype": "ultimate_owner",
@@ -1050,6 +1050,391 @@
    "name": "direct owner refused on a group-level (indirect) link",
    "expect_ok": false,
    "expect_reason": "immediate legal owner"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2025-03-01",
+   "start": "cnn america inc",
+   "answer": "ent_wbd",
+   "target": null,
+   "trail": [
+    {
+     "from": "cnn america inc",
+     "edge_id": "listed:0001437107-25-000031",
+     "type": "LISTED_IN",
+     "dir": "out",
+     "to": "ent_wbd",
+     "status": "completed",
+     "control_type": "listed",
+     "valid_from": "2024-12-31",
+     "valid_to": "2025-12-31",
+     "evidence_id": "0001437107-25-000031",
+     "indirect": true
+    }
+   ],
+   "evidence": {
+    "0001437107-25-000031": {
+     "id": "0001437107-25-000031",
+     "accession": "0001437107-25-000031",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "has_parent": [
+    "ent_wbd"
+   ],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "listed: current Exhibit 21 past the reviewed window ends at the group",
+   "expect_ok": true,
+   "expect_reason": ""
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2026-01-15",
+   "start": "cnn america inc",
+   "answer": "ent_wbd",
+   "target": null,
+   "trail": [
+    {
+     "from": "cnn america inc",
+     "edge_id": "listed:0001437107-25-000031",
+     "type": "LISTED_IN",
+     "dir": "out",
+     "to": "ent_wbd",
+     "status": "completed",
+     "control_type": "listed",
+     "valid_from": "2024-12-31",
+     "valid_to": "2025-12-31",
+     "evidence_id": "0001437107-25-000031",
+     "indirect": true
+    }
+   ],
+   "evidence": {
+    "0001437107-25-000031": {
+     "id": "0001437107-25-000031",
+     "accession": "0001437107-25-000031",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "listed: the list is not current on the date",
+   "expect_ok": false,
+   "expect_reason": "not the group's current list"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2019-01-01",
+   "start": "ent_time_warner",
+   "answer": "ent_wbd",
+   "target": null,
+   "trail": [
+    {
+     "from": "ent_time_warner",
+     "edge_id": "own_x",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_att",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2018-06-14",
+     "valid_to": "2022-04-08",
+     "evidence_id": "ev_x"
+    },
+    {
+     "from": "ent_att",
+     "edge_id": "listed:0001437107-25-000031",
+     "type": "LISTED_IN",
+     "dir": "out",
+     "to": "ent_wbd",
+     "status": "completed",
+     "control_type": "listed",
+     "valid_from": "2024-12-31",
+     "valid_to": "2025-12-31",
+     "evidence_id": "0001437107-25-000031",
+     "indirect": true
+    }
+   ],
+   "evidence": {
+    "0001437107-25-000031": {
+     "id": "0001437107-25-000031",
+     "accession": "0001437107-25-000031",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "ev_x": {
+     "id": "ev_x",
+     "excerpt": "WBD owns TW.",
+     "sha256": "9a95ae087cdc969808c6b83f028c00f5ed50fd9bb12087563fbd4112a8af7a2e"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "listed: a listing must be the first hop",
+   "expect_ok": false,
+   "expect_reason": "only be the first hop"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2025-06-01",
+   "start": "cnn america inc",
+   "answer": "ent_att",
+   "target": null,
+   "trail": [
+    {
+     "from": "cnn america inc",
+     "edge_id": "listed:0001193125-18-053619",
+     "type": "LISTED_IN",
+     "dir": "out",
+     "to": "ent_time_warner",
+     "status": "completed",
+     "control_type": "listed",
+     "valid_from": "2025-01-01",
+     "valid_to": "2026-01-01",
+     "evidence_id": "0001193125-18-053619",
+     "indirect": true
+    },
+    {
+     "from": "ent_time_warner",
+     "edge_id": "own_x",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_att",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2018-06-14",
+     "valid_to": null,
+     "evidence_id": "ev_x"
+    }
+   ],
+   "evidence": {
+    "0001193125-18-053619": {
+     "id": "0001193125-18-053619",
+     "accession": "0001193125-18-053619",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "ev_x": {
+     "id": "ev_x",
+     "excerpt": "WBD owns TW.",
+     "sha256": "9a95ae087cdc969808c6b83f028c00f5ed50fd9bb12087563fbd4112a8af7a2e"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "listed: an owner hop past the reviewed window is refused",
+   "expect_ok": false,
+   "expect_reason": "outside the reviewed dataset"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2018-09-01",
+   "start": "cnn america inc",
+   "answer": "ent_att",
+   "target": null,
+   "trail": [
+    {
+     "from": "cnn america inc",
+     "edge_id": "listed:0001193125-18-053619",
+     "type": "LISTED_IN",
+     "dir": "out",
+     "to": "ent_time_warner",
+     "status": "completed",
+     "control_type": "listed",
+     "valid_from": "2018-06-01",
+     "valid_to": "2019-06-01",
+     "evidence_id": "0001193125-18-053619",
+     "indirect": true
+    },
+    {
+     "from": "ent_time_warner",
+     "edge_id": "own_x",
+     "type": "OWNED_BY",
+     "dir": "out",
+     "to": "ent_att",
+     "status": "completed",
+     "control_type": "wholly_owned",
+     "valid_from": "2018-06-14",
+     "valid_to": "2022-04-08",
+     "evidence_id": "ev_x"
+    }
+   ],
+   "evidence": {
+    "0001193125-18-053619": {
+     "id": "0001193125-18-053619",
+     "accession": "0001193125-18-053619",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "ev_x": {
+     "id": "ev_x",
+     "excerpt": "WBD owns TW.",
+     "sha256": "9a95ae087cdc969808c6b83f028c00f5ed50fd9bb12087563fbd4112a8af7a2e"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "listed: then a verified owner hop inside the window",
+   "expect_ok": true,
+   "expect_reason": ""
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2018-09-01",
+   "start": "cnn america inc",
+   "answer": "ent_wbd",
+   "target": null,
+   "trail": [
+    {
+     "from": "cnn america inc",
+     "edge_id": "listed:0001437107-25-000031",
+     "type": "LISTED_IN",
+     "dir": "out",
+     "to": "ent_wbd",
+     "status": "completed",
+     "control_type": "listed",
+     "valid_from": "2018-06-01",
+     "valid_to": "2019-06-01",
+     "evidence_id": "0001437107-25-000031",
+     "indirect": true
+    }
+   ],
+   "evidence": {
+    "0001437107-25-000031": {
+     "id": "0001437107-25-000031",
+     "accession": "0001437107-25-000031",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "has_parent": [
+    "ent_wbd"
+   ],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "listed: inside the window the group's own owner must be walked",
+   "expect_ok": false,
+   "expect_reason": "chain stops early"
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2025-03-01",
+   "start": "cnn america inc",
+   "answer": "ent_wbd",
+   "target": null,
+   "trail": [
+    {
+     "from": "cnn america inc",
+     "edge_id": "listed:0001437107-25-000031",
+     "type": "LISTED_IN",
+     "dir": "out",
+     "to": "ent_wbd",
+     "status": "completed",
+     "control_type": "listed",
+     "valid_from": "2024-12-31",
+     "valid_to": "2025-12-31",
+     "evidence_id": "0001437107-25-000031",
+     "indirect": true
+    }
+   ],
+   "evidence": {
+    "0001437107-25-000031": {
+     "id": "0001437107-25-000031",
+     "accession": "0001437107-25-000031",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "listed: filing hash differs from the committed manifest",
+   "expect_ok": false,
+   "expect_reason": "filing hash mismatch",
+   "committed": {
+    "0001437107-25-000031": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   }
+  },
+  {
+   "qtype": "ultimate_owner",
+   "as_of": "2025-03-01",
+   "start": "cnn america inc",
+   "answer": "ent_wbd",
+   "target": null,
+   "trail": [
+    {
+     "from": "cnn america inc",
+     "edge_id": "listed:0001437107-25-000031",
+     "type": "LISTED_IN",
+     "dir": "out",
+     "to": "ent_wbd",
+     "status": "completed",
+     "control_type": "listed",
+     "valid_from": "2024-12-31",
+     "valid_to": "2025-12-31",
+     "evidence_id": "0001437107-25-000031",
+     "indirect": true
+    }
+   ],
+   "evidence": {},
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "listed: a filing record is required",
+   "expect_ok": false,
+   "expect_reason": "missing filing record"
+  },
+  {
+   "qtype": "direct_owner",
+   "as_of": "2025-03-01",
+   "start": "cnn america inc",
+   "answer": "ent_wbd",
+   "target": null,
+   "trail": [
+    {
+     "from": "cnn america inc",
+     "edge_id": "listed:0001437107-25-000031",
+     "type": "LISTED_IN",
+     "dir": "out",
+     "to": "ent_wbd",
+     "status": "completed",
+     "control_type": "listed",
+     "valid_from": "2024-12-31",
+     "valid_to": "2025-12-31",
+     "evidence_id": "0001437107-25-000031",
+     "indirect": true
+    }
+   ],
+   "evidence": {
+    "0001437107-25-000031": {
+     "id": "0001437107-25-000031",
+     "accession": "0001437107-25-000031",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "has_parent": [],
+   "corpus": [
+    "2013-06-28",
+    "2024-12-31"
+   ],
+   "name": "listed: a listing never answers direct_owner",
+   "expect_ok": false,
+   "expect_reason": "held through subsidiaries"
   }
  ]
 }
