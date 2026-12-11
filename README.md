@@ -165,6 +165,9 @@ flowchart TB
 2. **The verifier decides.** A conclusion is a proposal. [`src/verify.py`](src/verify.py) (mirrored in [`web/src/lib/verify.ts`](web/src/lib/verify.ts); both run the same 21 shared test vectors) checks that the trail is connected, that every hop is a completed controlling `OWNED_BY` edge valid on the date (half-open intervals: the closing day belongs to the new owner), and that every passage's SHA-256 matches the committed hash.
 3. **Refusals are the feature.** Signed-but-unclosed deals sit in the graph as amber `intended` edges: walkable, labelled, never verified. Minority stakes never answer "owner". A link the filing states only at group level answers "who ultimately owns it", never "who is the immediate parent". "Fox" is flagged as ambiguous.
 
+<p align="center"><img src="assets/tamper.png" alt="Tamper test: one character of the merger filing changes, the hash badge turns red and the verifier refuses the hop" width="900"></p>
+<p align="center"><sub>Change one character of a filing (in memory only): the hash turns red and the verifier refuses the hop. <a href="https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019">Try it</a>.</sub></p>
+
 ### One walk, turn by turn
 Two real runs from the benchmark: [C1](https://genziitian.github.io/switchback/#/replay?r=C1) verifies in three hops, and in [D4](https://genziitian.github.io/switchback/#/replay?r=D4) the verifier refuses Claude's answer before anyone sees it.
 
@@ -194,9 +197,6 @@ sequenceDiagram
   R-->>W: none exists → ⚠ NO_QUALIFYING_PATH
   end
 ```
-
-<p align="center"><img src="assets/tamper.png" alt="Tamper test: one character of the merger filing changes, the hash badge turns red and the verifier refuses the hop" width="900"></p>
-<p align="center"><sub>Change one character of a filing (in memory only): the hash turns red and the verifier refuses the hop. <a href="https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019">Try it</a>.</sub></p>
 
 ## How it uses Relate
 **Mode: a single file, read-only.** `data/switchback.rl` is committed and opened `--read-only` by the CLI, Python, the agent and the MCP server. It is the artifact a judge can download; read-only because it is reviewed evidence, and nothing at query time may change it.
