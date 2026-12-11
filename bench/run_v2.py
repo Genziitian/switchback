@@ -25,6 +25,9 @@ from src.seed_model import ROOT, STORE_PATH
 QUESTIONS = ROOT / "bench" / "v2_questions.jsonl"
 RUNS = ROOT / "bench" / "v2_runs"
 RESULTS = ROOT / "bench" / "v2_results.json"
+SETS = {"v2": ("v2_questions.jsonl", "v2_runs", "v2_results.json"),
+        "v3": ("v3_questions.jsonl", "v3_runs", "v3_results.json")}   # v3: held out, brands, newsroom wording
+CITED_FAMILIES = ("L", "M", "B")
 
 CYPHER = """You write one read-only openCypher query for an embedded graph database of SEC Exhibit 21 filings.
 
@@ -38,6 +41,22 @@ A group "owned" a company on a date D if the group's latest Disclosure with peri
 Compare names case-insensitively with toLower(). RETURN exactly two columns: group_name and accession
 (of the Disclosure you relied on). Return no rows if no filing lists the company.
 Reply with one JSON object: {"cypher": "..."}"""
+
+def brand_lines() -> str:
+    brands = json.loads((ROOT / "data" / "brands.json").read_text())["brands"]
+    return "\n".join(f"{b['brand']}: {' / '.join(b['legal_names'])}" for b in brands)
+
+
+CYPHER_V3 = CYPHER.replace("Reply with one JSON object", """The same database also holds hand-checked ownership:
+(:Entity {id, name, aliases})                  aliases is a list of strings, e.g. CNN has 'Cable News Network'
+(:Entity)-[:OWNED_BY {valid_from, valid_to, status, control_type}]->(:Entity)   dates are DATE values; valid_to null = still in force;
+    an edge counts on D if status = 'completed', control_type IN ['wholly_owned','majority','voting'],
+    valid_from <= date(D) AND (valid_to IS NULL OR date(D) < valid_to). Walk OWNED_BY upward to the top owner.
+(:Group)-[:SAME_AS]->(:Entity)                 a filing group that is also a hand-checked entity
+For an outlet that is an Entity on a date its edges cover, return the top owner's name as group_name and null
+as accession. Brands and the legal names they use in the filings:
+""" + "{brands}\n" + "Reply with one JSON object")
+
 
 CLOSED = """Answer a media-ownership question from your own knowledge. No tools.
 Reply with one JSON object: {"owner": "<company name or null>", "claim": true | false | null}
@@ -58,22 +77,30 @@ def same_group(a: str | None, b: str | None) -> bool:
     return bool(ta) and bool(tb) and (ta <= tb or tb <= ta)
 
 
+def entity_name(store, value):
+    """Verified answers name an entity id; score them by its name."""
+    if isinstance(value, str) and value.startswith("ent_"):
+        rows = store.run("MATCH (e:Entity {id: $id}) RETURN e.name AS name", {"id": value}).rows
+        return rows[0]["name"] if rows else value
+    return value
+
+
 def run_switchback(store, model, q):
     r = interpret(store, model, q["question"])
     cite = r.get("citation") or {}
-    owner = r.get("answer") if r.get("verdict") in ("LISTED", "VERIFIED", "LATEST_DISCLOSURE") else None
-    if r.get("verdict") == "CONTRADICTED":
-        owner = r.get("answer")
-    return {"verdict": r.get("verdict"), "owner": owner, "group": cite.get("group_name"),
-            "accession": cite.get("accession"), "claim": {"CONTRADICTED": False, "LISTED": True,
-                                                          "VERIFIED": True}.get(r.get("verdict"))}
+    owner = r.get("answer") if r.get("verdict") in ("LISTED", "VERIFIED", "LATEST_DISCLOSURE", "CONTRADICTED") else None
+    passages = [c for c in r.get("citations") or [] if c]
+    return {"verdict": r.get("verdict"), "owner": entity_name(store, owner), "group": cite.get("group_name"),
+            "accession": cite.get("accession"), "verified_passages": len(passages) if r.get("verdict") == "VERIFIED" else 0,
+            "claim": {"CONTRADICTED": False, "LISTED": True, "VERIFIED": True}.get(r.get("verdict"))}
 
 
 def run_cypher(store, model, q):
     prompt = f"Question: {q['question']}\nDate D: {q['date']}"
+    system = CYPHER_V3.replace("{brands}", brand_lines()) if QUESTIONS.name.startswith("v3") else CYPHER
     error = None
     for _ in range(2):
-        reply = model.complete(CYPHER, prompt + (f"\nYour previous query failed: {error}" if error else ""))
+        reply = model.complete(system, prompt + (f"\nYour previous query failed: {error}" if error else ""))
         cypher = reply.get("cypher") if isinstance(reply.get("cypher"), str) else None
         if not cypher:
             error = "reply had no 'cypher' string"
@@ -138,6 +165,8 @@ def score(store, q, out) -> dict:
         false_owner = bool(owner) and not correct
     acc = out.get("accession")
     cited_ok = (acc in listed_by(store, q["subject"], q["expect_group"])) if acc else False
+    if out.get("verified_passages") and correct:             # a verified walk cites a hand-checked passage per hop
+        cited_ok = True
     return {"correct": bool(correct), "false_owner": bool(false_owner), "cited_ok": cited_ok}
 
 
@@ -218,7 +247,7 @@ def summary() -> dict:
         for r in rows:
             s = r["score"]
             t["n"] += 1; t["correct"] += s["correct"]; t["false_owner"] += s["false_owner"]
-            if s["cited_ok"] is not None and r["family"] in ("L", "M"):
+            if s["cited_ok"] is not None and r["family"] in CITED_FAMILIES:
                 t["cite_n"] += 1; t["cited"] += bool(s["cited_ok"])
             t["input"] += r["tokens"]["input"]; t["output"] += r["tokens"]["output"]
             fam = t["families"].setdefault(r["family"], [0, 0])
@@ -248,10 +277,14 @@ def main() -> int:
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--start-repeat", type=int, default=1)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--set", choices=sorted(SETS), default="v2", help="which frozen question set")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--rescore", action="store_true", help="re-apply score() to every logged reply, then summarise")
     ap.add_argument("--limit", type=int, help="first N questions only (smoke test, written to a smoke- file)")
     args = ap.parse_args()
+    global QUESTIONS, RUNS, RESULTS
+    q, r, res = SETS[args.set]
+    QUESTIONS, RUNS, RESULTS = ROOT / "bench" / q, ROOT / "bench" / r, ROOT / "bench" / res
     if args.rescore:
         rescore()
     if args.summary or args.rescore:
