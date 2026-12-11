@@ -318,7 +318,8 @@ ANTHROPIC_API_KEY=...                  # or OPENAI_API_KEY with openai
 .venv/bin/python -m bench.full_context                                # the all-passages baseline
 .venv/bin/python -m bench.run_v2 --repeats 1                          # benchmark v2: 176 questions x 3 systems
 .venv/bin/python -m bench.run_v2 --summary                            # tables with 95% intervals
-.venv/bin/python -m src.edgar --reparse                               # re-check the 58 SEC exhibits against their SHA-256
+.venv/bin/python -m src.edgar                                        # fetch the Exhibit 21 lists from EDGAR (set SEC_USER_AGENT)
+.venv/bin/python -m src.edgar --reparse                               # re-parse saved copies, checking each SHA-256 first
 .venv/bin/python -m src.audit_sources                                 # re-check every excerpt against sec.gov (set SEC_USER_AGENT)
 ```
 
