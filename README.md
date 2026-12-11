@@ -1,20 +1,36 @@
-# Switchback
+<h1>Switchback</h1>
 
-**Ask who owned a media outlet on any date and get the walk and the SEC filing, never a guess.**
+**Ask who owned a media outlet on any date, and get the path and the SEC filing behind every step. Never a guess.**
 
-Switchback is a fact-checking agent for a question newsrooms get wrong: *who owned this outlet on that day?* It walks a hand-curated ownership graph in [Relate](https://relatedb.ai), one dated hop at a time, and every hop is backed by a verbatim excerpt from an SEC filing. **The model never writes a query.** Relate offers only the moves that are legal on that date, the model picks one, and plain code decides the verdict. When the evidence isn't there, Switchback says so instead of guessing.
+[![Live demo](https://img.shields.io/badge/live_demo-no_install,_no_key-16a34a)](https://genziitian.github.io/switchback/)
+[![Relate](https://img.shields.io/badge/Relate-1.6.0_·_CLI_·_Python_·_WASM-6d4aff)](https://relatedb.ai)
+[![Benchmark](https://img.shields.io/badge/benchmark-30%2F30_·_0_invented-16a34a)](bench/results.md)
+[![Model](https://img.shields.io/badge/model-Claude_Haiku_5.5-d97706)](#run-the-agent-and-the-benchmark)
+[![License: MIT](https://img.shields.io/badge/license-MIT-71717a)](LICENSE)
 
-**▶ Live, no install, no key, no login: https://genziitian.github.io/switchback/** · [Judges: 1, 5 or 15 minutes](JUDGES.md) · [Benchmark results](bench/results.md)
+> *"Did Disney get Fox News when it bought 21st Century Fox?"*
+>
+> **No.** Fox News moved to the new Fox Corporation on 19 March 2019, **one day before** Disney's deal closed. FX, from the same company, went to Disney. Switchback shows both paths, each hop backed by a verbatim SEC filing, and flips the answer when you change the date by one day.
 
-## 60 seconds
-- [Did Disney get Fox News on 20 Mar 2019?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) **No.** Fox News moved to Fox Corporation the day before; FX went to Disney. Press −1d and the answer changes.
-- [Who owned CNN on 1 Jun 2020?](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) Three verified hops to AT&T, each with its filing.
-- [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) An announced deal that had not closed is refused.
-- [Tamper with one character](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) of a filing: the hash badge turns red and the verifier refuses the hop.
-- [Agent replay](https://genziitian.github.io/switchback/#/replay): Claude's recorded benchmark runs, move by move, next to two baselines on the same questions.
+<p align="center"><img src="assets/date-flip.gif" alt="The answer changes with the date: Fox News goes to Fox Corporation on 19 March 2019, FX goes to Disney on 20 March 2019" width="900"></p>
 
-## Results
-30 frozen questions × 3 systems, **same model** (Claude Haiku 5.5, `claude-haiku-5-5`), same scorer ([`bench/score.py`](bench/score.py)). The questions were tagged `bench-frozen` before any model run. Full table, per family: [`bench/results.md`](bench/results.md); every model reply and Relate statement: [`bench/runs/`](bench/runs/).
+**[▶ Try it in your browser](https://genziitian.github.io/switchback/)**: Relate runs in the tab (WebAssembly), nothing to install, no key, no login. **[Judges: 1, 5 or 15 minutes →](JUDGES.md)**
+
+---
+
+## What it is, and what it isn't
+**It is** a fact-checking agent for one question newsrooms get wrong: *who owned this outlet on that day?* It walks a hand-curated ownership graph in [Relate](https://relatedb.ai) one dated hop at a time.
+
+**It is not** text-to-Cypher. **The model never writes a query.** Relate offers only the moves that are legal on that date, the model picks one, and plain code decides the verdict. When the evidence isn't there, Switchback says so, and says how sure it is:
+
+| Verdict | Means |
+|---|---|
+| ✓ `VERIFIED` | A connected path of completed ownership links, each valid on the date, each with an SEC passage whose hash matches the repository. |
+| ⚠ `NO_QUALIFYING_PATH` | No such path *in this reviewed dataset, on this date*. Reported only when the engine's own exhaustive search confirms it. |
+| ⏸ `SEARCH_INCOMPLETE` | The walk stopped early (budget, timeout, or the model gave up). Never reported as a negative. |
+
+## Results: the same model, three ways
+30 questions frozen at git tag `bench-frozen` **before** any model run · same model (Claude Haiku 5.5) · same scorer ([`bench/score.py`](bench/score.py)) · every reply logged in [`bench/runs/`](bench/runs/).
 
 | System | Correct | Cites exactly the true filings | Asserted an owner when the honest answer was "none" |
 |---|---|---|---|
@@ -22,82 +38,121 @@ Switchback is a fact-checking agent for a question newsrooms get wrong: *who own
 | Text-to-Cypher (model writes the query) | 29/30 | 19/20 | 1/11 |
 | Model + passages (retrieval, no graph) | 27/30 | 3/18 | 1/11 |
 
-What the numbers say, honestly:
-- **On a small, clean graph, a good text-to-Cypher prompt gets close.** Its one miss is the dangerous kind: on "Who owned News Corp on 1 Jan 2019?" it wrote the relationship backwards and confidently answered *Dow Jones*, citing a real SEC filing. [See it in the replay](https://genziitian.github.io/switchback/#/replay?r=E6).
-- **Retrieval names the right owner but rarely cites the right filings.** It cited exactly the passages of the true path 3 times in 18. Once it cited a merger *agreement* that had not closed as evidence of ownership.
-- **Switchback's guarantee is structural, not statistical.** Claude proposed 7 answers the verifier refused (concluding at the wrong node, or before taking a single hop); each was caught before any user saw it, and the model recovered. When Claude abstained, the engine's own exhaustive search had to confirm the negative before it was reported.
-- **The cost of the guarantee:** about 6× the input tokens of text-to-Cypher (one model call per hop). The whole 90-run benchmark used 268k tokens, about 5 US cents on Haiku.
+<p align="center"><a href="https://genziitian.github.io/switchback/#/replay?r=E6"><img src="assets/replay.png" alt="Agent replay: on 'Who owned News Corp on 1 Jan 2019?', text-to-Cypher reverses an edge and answers Dow Jones; Switchback abstains, confirmed by the engine" width="900"></a></p>
+
+What the numbers say:
+- **A good text-to-Cypher prompt gets close on a small, clean graph, but its one miss is the dangerous kind.** Asked who owned News Corp on 1 Jan 2019, it wrote the relationship backwards and confidently answered *Dow Jones* (News Corp's own subsidiary), citing a real SEC filing. [See it](https://genziitian.github.io/switchback/#/replay?r=E6).
+- **Retrieval names the right owner but rarely cites the right filings:** exactly the true path's passages in 3 of 18 answers. Once it cited a merger *agreement* that had not closed as evidence of ownership.
+- **Switchback's guarantee is structural, not statistical.** In 7 runs Claude proposed an answer the verifier refused: it concluded at the wrong company, or before taking a single hop. Every one was caught before a user could see it, and Claude recovered. [See D4](https://genziitian.github.io/switchback/#/replay?r=D4).
+- **The cost:** about 6× the input tokens of text-to-Cypher (one model call per hop). The full 90-run benchmark used 268k tokens, about 5 US cents on Haiku.
+
+## Why only a graph answers this
+Ownership is a **path over dated relationships**, and the answer lives in the path, not in any one document:
+
+| Question | Answer | Why a document search gets it wrong |
+|---|---|---|
+| Did Disney get Fox News? (20 Mar 2019) | **No**: Fox News → Fox Corporation | The same deal sent FX to Disney. The split is visible only by following each asset's own edge. |
+| Who owned CNN on 1 Jun 2020? | **AT&T**: CNN → Turner → Time Warner → AT&T | Three hops, three filings: the answer needs all of them, chained in order and each valid on the date. |
+| Did AT&T own Time Warner in 2017? | **No**: signed Oct 2016, closed 14 Jun 2018 | The October 2016 merger agreement already describes the deal. Only the edge's `intended` status and its dates say it hadn't closed. |
+| Who owned CNN on 1 Jun 2023? | **Warner Bros. Discovery** | One day, 8 Apr 2022, ends three edges and starts a new one. |
 
 ## How it works
 ```mermaid
 flowchart LR
   Q["Question + date"] --> W["Walker"]
   W -- "edges(node, date)" --> R[("Relate<br/>switchback.rl<br/>read-only")]
-  R -- "only legal, date-valid moves" --> M["Model picks one move<br/>(step / conclude / abstain)"]
+  R -- "only legal, date-valid moves" --> M["Model picks one move<br/>step · conclude · abstain"]
   M -- "step(edge_id)" --> W
   M -- "conclude(answer)" --> V["Verifier<br/>plain code"]
-  V -- "checks every hop: dates, completed,<br/>control, evidence hash" --> OUT["VERIFIED · NO_QUALIFYING_PATH · SEARCH_INCOMPLETE"]
+  V -- "every hop: dates, completed, control, evidence hash" --> OUT["VERIFIED · NO_QUALIFYING_PATH · SEARCH_INCOMPLETE"]
 ```
-- **The inversion of text-to-Cypher.** The model sees `{question, date, here, legal edges, trail}` and answers with one JSON move. It cannot reach an edge the engine did not offer, and an invented edge id is refused and costs a hop. (This is the "graph-walking agent cursor" from the [Relate ideas list](https://github.com/jexp/relate-ideas), built and measured.)
-- **The verifier decides, not the model.** A conclusion is only a proposal. `src/verify.py` (mirrored in `web/src/lib/verify.ts`, both run the same 21 test vectors) checks that the trail is connected, every hop is a completed controlling `OWNED_BY` edge valid on the date (half-open intervals), and every passage's SHA-256 matches the committed hash.
-- **Three honest verdicts.** `VERIFIED`; `NO_QUALIFYING_PATH`, always worded "in this reviewed dataset on this date" and only when the engine's own exhaustive search confirms it (a model giving up is never reported as a negative); `SEARCH_INCOMPLETE` when the budget runs out.
-- **Traps on purpose.** Signed-but-unclosed deals are in the graph as `intended` edges: walkable, labelled, never verified. A name like "Fox" is flagged as ambiguous. A link that a filing states only at group level is refused for "who is the immediate parent".
+1. **The model sees only engine facts.** Each turn it gets `{question, date, here, legal edges, trail, hops_left}` and answers with one JSON move. It cannot reach an edge Relate did not offer: an invented edge id is refused and costs a hop. This is the "graph-walking agent cursor" from the [Relate ideas list](https://github.com/jexp/relate-ideas), built and measured.
+2. **The verifier decides.** A conclusion is a proposal. [`src/verify.py`](src/verify.py) (mirrored in [`web/src/lib/verify.ts`](web/src/lib/verify.ts); both run the same 21 shared test vectors) checks that the trail is connected, that every hop is a completed controlling `OWNED_BY` edge valid on the date (half-open intervals: the closing day belongs to the new owner), and that every passage's SHA-256 matches the committed hash.
+3. **Refusals are the feature.** Signed-but-unclosed deals sit in the graph as amber `intended` edges: walkable, labelled, never verified. Minority stakes never answer "owner". A link the filing states only at group level answers "who ultimately owns it", never "who is the immediate parent". "Fox" is flagged as ambiguous.
+
+<p align="center"><img src="assets/tamper.png" alt="Tamper test: one character of the merger filing changes, the hash badge turns red and the verifier refuses the hop" width="900"></p>
+<p align="center"><sub>Change one character of a filing (in memory only): the hash turns red and the verifier refuses the hop. <a href="https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019">Try it</a>.</sub></p>
 
 ## How it uses Relate
-- **Mode: single file, read-only.** `data/switchback.rl` (21 entities, 28 dated `OWNED_BY` intervals, 20 SEC passages, 5 deals) is committed and opened `--read-only` by the CLI, Python, the agent and the MCP server. It is the artifact a judge can download; read-only because it is reviewed evidence.
-- **The same graph in your browser.** `@relate/relate-wasm` runs in a Web Worker and hydrates `:memory:` from the same generated `data/seed.cypher`. A parity test proves native and WASM return the same rows for every walker statement.
-- **One set of queries.** `queries/walker.cypher` holds every statement, split on `// @name`, imported by Python and by TypeScript. Every one of them classifies as `r` through Relate's `classify()`, checked through the Python API **and** `relate query --classify`.
-- **Relate features used:** `OWNED_BY` relationship properties with real `date` values, `SHORTEST 1` with a relationship predicate (the browser's cross-check), full-text index search (`find`), statement timeouts (become `SEARCH_INCOMPLETE`), `execute_ms` from the result envelope (shown per hop and in the Console tab).
-- Relate **1.6.0** everywhere (CLI, `relate-db`, `@relate/relate-wasm`). API behaviour we verified by running it is in [`NOTES_API.md`](NOTES_API.md).
+**Mode: a single file, read-only.** `data/switchback.rl` is committed and opened `--read-only` by the CLI, Python, the agent and the MCP server. It is the artifact a judge can download; read-only because it is reviewed evidence, and nothing at query time may change it.
 
-## Try it (5 minutes, no key)
+| Relate feature | Where |
+|---|---|
+| Single-file store, `--read-only` | [`data/switchback.rl`](data/switchback.rl): 21 entities, 28 dated `OWNED_BY` intervals, 20 SEC passages, 5 deals |
+| WebAssembly in the browser | `@relate/relate-wasm` in a Web Worker hydrates `:memory:` from the same [`data/seed.cypher`](data/seed.cypher); a parity test proves native and WASM return the same rows |
+| `classify()` | Every statement in [`queries/walker.cypher`](queries/walker.cypher) classifies as `r`, checked through the Python API **and** `relate query --classify` ([`tests/test_readonly.py`](tests/test_readonly.py)); the browser Console shows it live |
+| `date` values on relationships | Half-open validity intervals on every `OWNED_BY` edge |
+| `SHORTEST 1` with a relationship predicate | The browser's independent cross-check of every answer |
+| Full-text index `SEARCH` | `find`: name and alias lookup that flags ambiguity |
+| Statement timeouts, `execute_ms` | A timeout becomes `SEARCH_INCOMPLETE`; `execute_ms` is shown on every hop |
+
+One file of named statements ([`queries/walker.cypher`](queries/walker.cypher), split on `// @name`) is imported by Python and TypeScript alike. Relate **1.6.0** everywhere. What we learned about its API by running it: [`NOTES_API.md`](NOTES_API.md).
+
+## Try it
+
+**1 minute, in the browser:** [Did Disney get Fox News?](https://genziitian.github.io/switchback/#/walk?s=disney_fox_news&d=2019-03-20) · [CNN in 2020](https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01) · [Signed is not closed](https://genziitian.github.io/switchback/#/walk?s=intended_trap) · [Tamper](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) · [Agent replay](https://genziitian.github.io/switchback/#/replay)
+
+**5 minutes, on your machine, no key:**
 ```bash
 git clone https://github.com/Genziitian/switchback && cd switchback
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 curl -sSfL https://relatedb.ai/install.sh | bash                      # Relate CLI 1.6.0
-./verify.sh                                                           # seed checks, scenarios, read-only proof
+./verify.sh                                                           # seed checks, tests, scenarios, read-only proof
 .venv/bin/python -m src.cli ask ent_fox_news 2019-03-20 --owner ent_disney
 .venv/bin/python -m src.cli walk ent_cnn 2020-06-01                   # walk it yourself, one legal move at a time
 ```
 
-## Run the agent and the benchmark (bring your own key)
-Put these in a git-ignored `.env` (see `.env.example`):
+### Run the agent and the benchmark
+Put these in a git-ignored `.env` (template: [`.env.example`](.env.example)):
 ```bash
 SWITCHBACK_PROVIDER=anthropic          # or openai
-SWITCHBACK_MODEL=claude-haiku-5-5      # the model used for bench/results.md
-ANTHROPIC_API_KEY=...                  # or OPENAI_API_KEY for openai
+SWITCHBACK_MODEL=claude-haiku-5-5      # the model behind bench/results.md
+ANTHROPIC_API_KEY=...                  # or OPENAI_API_KEY with openai
 ```
 ```bash
-.venv/bin/python -m src.cli agent ent_cnn 2020-06-01 --log run.json   # one live walk
+.venv/bin/python -m src.cli agent ent_cnn 2020-06-01 --log run.json   # one live walk, with the model's reasons
 .venv/bin/python -m bench.run_eval --limit 3                          # a fraction of a cent on Haiku
 .venv/bin/python -m bench.run_eval                                    # the full frozen benchmark
+.venv/bin/python -m bench.export_replay                               # refresh the browser's Agent replay
 ```
-The 30 questions are frozen at git tag `bench-frozen`, committed before any model run. Every system is scored by the same code (`bench/score.py`). Raw runs, including every model reply and every Relate statement, are in `bench/runs/`. Everything in the browser works without a key.
 
-## Use it from an AI tool (MCP)
-`python -m src.mcp_server` speaks the Model Context Protocol over stdio, with no key and no extra dependencies. It opens `data/switchback.rl` read-only and offers four tools:
+### Use it from Claude (MCP)
+`python -m src.mcp_server` speaks the Model Context Protocol over stdio, with no key and no extra dependencies, on the same read-only store:
 
 | Tool | What it does |
 |---|---|
 | `find_entity` | Name or alias search; says when a name is ambiguous ("Fox"). |
 | `legal_moves` | The ownership edges you may walk from an entity on a date. |
-| `verify_walk` | Replays a list of edge ids and runs the verifier: `VERIFIED` with per-hop evidence, or `REFUSED` with the reason. |
+| `verify_walk` | Replays a list of edge ids through the verifier: `VERIFIED` with per-hop evidence, or `REFUSED` with the reason. |
 | `evidence` | The verbatim SEC passage behind an edge. |
 
-Claude Code: `claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_server.py`. Claude Desktop, in `claude_desktop_config.json`:
+Claude Code: `claude mcp add switchback -- $PWD/.venv/bin/python $PWD/src/mcp_server.py`, then ask *"who owned CNN on 1 June 2020?"*. Claude Desktop (`claude_desktop_config.json`):
 ```json
 {"mcpServers": {"switchback": {"command": "/path/to/switchback/.venv/bin/python", "args": ["/path/to/switchback/src/mcp_server.py"]}}}
 ```
 
+## Repository map
+| Path | What |
+|---|---|
+| [`data/corpus_seed.json`](data/corpus_seed.json) | The hand-curated source of truth; every date has an accession number in [`NOTES_DATES.md`](NOTES_DATES.md) |
+| `src/check_seed.py`, `src/build_graph.py` | Validate the seed; generate `seed.cypher`, `switchback.rl`, `evidence_hashes.json` |
+| `queries/walker.cypher` | Every statement Relate runs, shared by Python and the browser |
+| `src/walker.py`, `src/verify.py` | The legal-moves engine and the verifier |
+| `src/agent.py`, `src/llm.py`, `src/llm_anthropic.py` | The agent loop; Anthropic and OpenAI adapters |
+| `src/cli.py`, `src/mcp_server.py` | Terminal and MCP front ends |
+| `bench/` | Frozen questions, two baselines, scorer, runs, results, replay export |
+| `web/` | The browser workbench (Vite + React + `@relate/relate-wasm`) |
+| `tests/` | 167 Python tests; `web/src/**/*.test.ts`: 38 more, including native/WASM parity |
+
 ## Honest limits
-- **Small and curated, on purpose:** two ownership clusters (Disney / 21st Century Fox / Fox Corporation, and Time Warner / AT&T / Warner Bros. Discovery) plus a News Corp trap. Every date has an SEC accession number in [`NOTES_DATES.md`](NOTES_DATES.md).
+- **Small and curated, on purpose.** Two ownership clusters (Disney / 21st Century Fox / Fox Corporation; Time Warner / AT&T / Warner Bros. Discovery) plus a News Corp trap. Breadth was traded for every edge being checked against its filing.
 - **The corpus ends on 31 December 2024.** Later deals (Paramount–Skydance in 2025, the 2026 Warner Bros. Discovery combination) are outside it. "No qualifying path" never means "nobody owned it".
-- **The hash detects tampering; it does not prove provenance.** It is computed from the excerpt at build time and compared with the committed `data/evidence_hashes.json`. The source of truth is the sec.gov link beside every passage.
-- **The browser never calls a model.** Agent replay shows runs recorded with the CLI.
+- **The hash detects tampering; it does not prove provenance.** It is computed from the excerpt at build time and checked against the committed `data/evidence_hashes.json`. The source of truth is the sec.gov link beside every passage.
+- **The browser never calls a model.** Agent replay shows runs recorded with the CLI; live runs need your own key.
+- **The benchmark is ours.** 30 hand-written questions over our own graph, small enough to read in full in [`bench/questions.jsonl`](bench/questions.jsonl).
 
 ## AI tools used
-- **Inside the product:** the agent and both benchmark baselines call Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic) through `src/llm_anthropic.py`; an OpenAI adapter is included. The key is read from `.env` (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`), never committed.
+- **In the product:** the agent and both baselines call Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic) through [`src/llm_anthropic.py`](src/llm_anthropic.py); an OpenAI adapter is included. Keys are read from `.env` (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) and never committed.
 - **Building it:** the code, tests and docs were written with Claude Code (Anthropic) as a coding assistant, with a review pass by OpenAI Codex, under the author's direction and review. SEC passages were read on sec.gov and copied verbatim; every date was checked against its filing.
 
-## Licence
-MIT
+Built for the [Relate by Neo4j Hackathon 2026](https://relate.devpost.com/). MIT licence.
