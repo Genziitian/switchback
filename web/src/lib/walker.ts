@@ -67,7 +67,7 @@ export class Walker {
     const hop: Hop = {
       from: r.from_id, edge_id: r.edge_id, type: r.type, dir: r.dir, to: r.to_id, to_name: r.to_name, status: r.status,
       control_type: r.control_type, valid_from: r.valid_from, valid_to: r.valid_to ?? null, evidence_id: r.evidence_id,
-      tx_id: r.tx_id ?? null, execute_ms: res.executeMs ?? undefined,
+      tx_id: r.tx_id ?? null, indirect: Boolean(r.indirect), execute_ms: res.executeMs ?? undefined,
     };
     this.trail.push(hop);
     return hop;

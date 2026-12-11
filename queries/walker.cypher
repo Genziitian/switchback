@@ -40,7 +40,8 @@ MATCH (n:Entity {id: $id})-[r:OWNED_BY {edge_id: $edge_id}]-(m:Entity)
 RETURN r.edge_id AS edge_id, 'OWNED_BY' AS type,
        CASE WHEN startNode(r) = n THEN 'out' ELSE 'in' END AS dir,
        n.id AS from_id, m.id AS to_id, m.name AS to_name, r.valid_from AS valid_from, r.valid_to AS valid_to,
-       r.status AS status, r.control_type AS control_type, r.evidence_id AS evidence_id, r.tx_id AS tx_id
+       r.status AS status, r.control_type AS control_type, r.evidence_id AS evidence_id, r.tx_id AS tx_id,
+       coalesce(r.indirect, false) AS indirect
 
 // @name evidence
 MATCH (v:Evidence {id: $id})

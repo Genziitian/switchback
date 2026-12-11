@@ -98,7 +98,7 @@ class Walker:
             "from": r["from_id"], "edge_id": r["edge_id"], "type": r["type"], "dir": r["dir"], "to": r["to_id"],
             "to_name": r["to_name"], "status": r["status"], "control_type": r["control_type"],
             "valid_from": r["valid_from"], "valid_to": r["valid_to"], "evidence_id": r["evidence_id"],
-            "tx_id": r["tx_id"], "execute_ms": self._last_ms,
+            "tx_id": r["tx_id"], "indirect": bool(r.get("indirect")), "execute_ms": self._last_ms,
         }
         self.trail.append(hop)
         return hop

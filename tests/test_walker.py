@@ -85,3 +85,11 @@ def test_scenarios(store, sc):
     assert r["verdict"] == sc["expect"], r["reason"]
     if "expect_answer" in sc:
         assert r["answer"] == sc["expect_answer"]
+
+
+def test_group_level_link_answers_ultimate_but_not_direct_owner(store):
+    w = Walker(store, "2023-06-01")
+    w.edges("ent_cnn")
+    assert w.step("ent_cnn", "own_0024")["indirect"] is True          # CNN -> WBD, held through subsidiaries
+    assert w.verify_trail("ent_cnn", "ultimate_owner", "ent_wbd").ok
+    assert "immediate legal owner" in w.verify_trail("ent_cnn", "direct_owner", "ent_wbd").reason
