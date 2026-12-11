@@ -2,6 +2,7 @@
 import datetime as dt
 import re
 
+from src.filings import company_key
 from src.scenarios import run_walk
 from src.walker import Walker, Q
 
@@ -9,6 +10,7 @@ PROMPT = """Extract a single English media ownership question. Respond with JSON
 Use keys subject, target, date_text, kind. Copy each company mention and date phrase verbatim
 from the input. 'Who owned X?' uses subject X. 'Did Y own X?' uses subject X, target Y.
 kind is ultimate_owner, direct_owner, is_owned_by, disclosed_group, or clarify.
+Copy legal names exactly, including suffixes like "Inc.", "LLC" or "Limited".
 For "which group listed [legal name] in [reporting year]?" use disclosed_group,
 copy the entire legal name (including Inc. or LLC) as subject and copy the year as date_text. Use direct_owner only for an
 explicit immediate parent request. Use null for an absent target or date. Preserve vague
@@ -29,6 +31,58 @@ def parse_day(text):
 def mentioned(value, question):
     return isinstance(value, str) and bool(value.strip()) and re.search(
         r'(?<!\w)' + re.escape(value.strip()) + r'(?!\w)', question, re.IGNORECASE) is not None
+
+
+def company(store, term):
+    """An exact legal name among the 5,183 Exhibit 21 companies (case and punctuation ignored)."""
+    key = company_key(term)
+    hits = store.run(Q['company_find'], {'q': term}).rows
+    exact = [h for h in hits if h['id'] == key]
+    return (exact[0] if exact else None), [h['name'] for h in hits[:6]]
+
+
+def listed_answer(store, hit, day, kind, target_name=None):
+    """Answer from the groups' own subsidiary lists: the latest Exhibit 21 on or before the day.
+
+    Tier LISTED: the group reported the company at that year end. If the group filed a later list
+    (still on or before the day) without it, the company had left: NOT_LISTED. When the group is
+    also a hand-checked entity inside the reviewed window, the verified walk continues from it."""
+    rows = store.run(Q['company_history'], {'id': hit['id']}).rows
+    prior = [r for r in rows if str(r['period']) <= day]
+    if not prior:
+        first = rows[0]
+        return {'verdict': 'OUTSIDE_COVERAGE', 'subject': hit['name'],
+                'reason': f"The first imported list naming it is {first['group_name']}'s for {first['period']}."}
+    last = prior[-1]
+    years = [y for y in store.run(Q['group_years'], {}).rows
+             if y['group_id'] == last['group_id'] and last['period'] < str(y['period']) <= day]
+    base = {'subject': hit['name'], 'as_of': day, 'tier': 'LISTED', 'history': rows,
+            'citation': {k: last[k] for k in ('group_name', 'period', 'accession', 'url')}}
+    if years:
+        return {**base, 'verdict': 'NOT_LISTED',
+                'reason': f"Last listed by {last['group_name']} for {last['period']}; its list for "
+                          f"{years[-1]['period']} no longer names it."}
+    out = {**base, 'verdict': 'LISTED', 'answer': last['group_name'],
+           'reason': f"Listed by {last['group_name']} in its Exhibit 21 for {last['period']}, "
+                     f"the latest list on or before {day}."}
+    if last['entity_id']:
+        walker = Walker(store, day)
+        low, high = walker.meta()
+        if low <= day <= high:
+            above = run_walk(store, last['entity_id'], day, 'ultimate_owner')
+            out['above'] = {'verdict': above['verdict'], 'answer': above['answer'],
+                            'citations': [walker.evidence(h['evidence_id']) for h in above['trail']]}
+            if above['verdict'] == 'VERIFIED' and above['trail']:
+                out['answer'] = walker.here(above['answer'])['name']
+                out['reason'] += f" {last['group_name']} was itself owned by {out['answer']} (verified walk)."
+    if kind == 'is_owned_by' and target_name:
+        names = {out['answer'].casefold(), last['group_name'].casefold()}
+        if any(target_name.casefold() in n for n in names):
+            out['verdict'] = 'LISTED'
+        else:
+            out['verdict'] = 'CONTRADICTED'
+            out['reason'] = f"{out['answer']} listed it on {last['period']}, not {target_name}. " + out['reason']
+    return out
 
 
 def interpret(store, model, question):
@@ -55,9 +109,16 @@ def interpret(store, model, question):
         options = walker.find(term)['candidates']
         exact = [r for r in options if term.casefold() in
                  [s.casefold() for s in [r['name'], *(r['aliases'] or [])]]]
+        if len(exact) != 1 and role == 'subject':
+            hit, near = company(store, term)
+            if hit:
+                ids['listed'] = hit
+                continue
+            return {'verdict': 'CLARIFY', 'reason': f'Use a full legal name for {term}.',
+                    'candidates': [r['name'] for r in options] + near}
         if len(exact) != 1:
-            return {'verdict': 'CLARIFY', 'reason': f'Use a full company name for {term}.',
-                    'candidates': [r['name'] for r in options]}
+            ids[role + '_name'] = term
+            continue
         ids[role] = exact[0]['id']
     date_text = fields.get('date_text')
     if not mentioned(date_text, question):
@@ -66,13 +127,36 @@ def interpret(store, model, question):
     day = parse_day(date_text)
     if not latest and day is None:
         return {'verdict': 'CLARIFY', 'reason': 'Give a full, unambiguous calendar date.'}
+    target_name = ids.get('target_name') or fields.get('target')
+    if latest:
+        day = dt.date.today().isoformat()
+    if 'listed' in ids:
+        return listed_answer(store, ids['listed'], day, kind, target_name)
     start = ids['subject']
     low, high = walker.meta()
     if latest or not low <= day <= high:
         rows = store.run(Q['latest_report'], {'id': start}).rows
-        if rows and kind == 'ultimate_owner' and (latest or rows[0]['filing_date'] == day):
-            return {'verdict': 'LATEST_DISCLOSURE', **rows[0]}
+        if rows and kind in ('ultimate_owner', 'is_owned_by') and (latest or rows[0]['filing_date'] == day):
+            report = {'verdict': 'LATEST_DISCLOSURE', **rows[0]}
+            if kind == 'is_owned_by' and target_name and target_name.casefold() not in rows[0]['reporting_group'].casefold():
+                report['verdict'] = 'CONTRADICTED'
+            return report
+        hit, _ = company(store, fields.get('subject'))       # a listed legal name can still answer
+        if hit:
+            return listed_answer(store, hit, day, kind, target_name)
         return {'verdict': 'OUTSIDE_COVERAGE', 'reason': f'Historical walks cover {low} through {high}.'}
+    if kind == 'is_owned_by' and 'target' not in ids:
+        # The claimed owner is not a reviewed entity: find the verified owner and compare names.
+        result = run_walk(store, start, day, 'ultimate_owner')
+        out = {'as_of': day, 'subject': start, 'kind': kind, 'claimed': target_name,
+               'citations': [walker.evidence(h['evidence_id']) for h in result['trail']]}
+        if result['verdict'] != 'VERIFIED':
+            return {**out, 'verdict': result['verdict'], 'answer': None, 'reason': result['reason']}
+        owners = [walker.here(h['to'])['name'] for h in result['trail']]
+        if any(target_name.casefold() in o.casefold() for o in owners):
+            return {**out, 'verdict': 'VERIFIED', 'answer': result['answer'], 'reason': 'The claimed owner is on the verified path.'}
+        return {**out, 'verdict': 'CONTRADICTED', 'answer': result['answer'],
+                'reason': f"The verified owner on {day} is {owners[-1]}, not {target_name}."}
     result = run_walk(store, start, day, kind, ids.get('target'))
     return {'as_of': day, 'subject': start, 'target': ids.get('target'), 'kind': kind,
             'verdict': result['verdict'], 'answer': result['answer'], 'reason': result['reason'],

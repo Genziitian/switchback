@@ -68,3 +68,37 @@ def test_unknown_legal_name_is_not_found(store):
     m = Fields(subject="Westfield Gazette LLC", target=None, date_text="2025", kind="disclosed_group")
     r = interpret(store, m, "Which group listed Westfield Gazette LLC in 2025?")
     assert r["verdict"] == "NO_LISTING_FOUND"
+
+
+def test_any_listed_company_is_answered_from_its_group_filing(store):
+    m = Fields(subject="NBCUniversal Media, LLC", target=None, date_text="1 June 2025", kind="ultimate_owner")
+    r = interpret(store, m, "Who owned NBCUniversal Media, LLC on 1 June 2025?")
+    assert r["verdict"] == "LISTED" and r["answer"] == "Comcast Corporation"
+    assert r["citation"]["url"].startswith("https://www.sec.gov/Archives/")
+
+
+def test_old_listing_chains_into_the_verified_walk(store):
+    m = Fields(subject="Cable News Network, Inc.", target=None, date_text="1 June 2020", kind="ultimate_owner")
+    r = interpret(store, m, "Who owned Cable News Network, Inc. on 1 June 2020?")
+    assert r["verdict"] == "LISTED" and r["answer"] == "AT&T Inc." and r["above"]["verdict"] == "VERIFIED"
+
+
+def test_wrong_owner_in_a_claim_is_contradicted(store):
+    m = Fields(subject="CNN", target="Comcast", date_text="1 June 2020", kind="is_owned_by")
+    r = interpret(store, m, "Did Comcast own CNN on 1 June 2020?")
+    assert r["verdict"] == "CONTRADICTED" and r["answer"] == "ent_att"
+
+
+def test_wrong_group_for_a_listed_company_is_contradicted(store):
+    m = Fields(subject="FX Networks, LLC", target="Comcast", date_text="1 June 2025", kind="is_owned_by")
+    r = interpret(store, m, "Did Comcast own FX Networks, LLC on 1 June 2025?")
+    assert r["verdict"] == "CONTRADICTED" and "The Walt Disney Company" in r["reason"]
+
+
+def test_a_company_that_left_its_group_is_not_listed(store):
+    from src.walker import Q
+    rows = store.run(Q["group_diff"], {"gid": "ent_wbd", "from": "2024-12-31", "to": "2025-12-31"}).rows
+    gone = next(r["name"] for r in rows if r["change"] == "left")
+    m = Fields(subject=gone, target=None, date_text="1 March 2026", kind="ultimate_owner")
+    r = interpret(store, m, f"Who owned {gone} on 1 March 2026?")
+    assert r["verdict"] == "NOT_LISTED"
