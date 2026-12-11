@@ -1,0 +1,70 @@
+"""Plain-English questions: the model only extracts fields; Relate and the verifier answer."""
+import pytest
+
+from src.question import interpret, parse_day
+from src.relate_client import open_store
+from src.seed_model import STORE_PATH
+
+
+class Fields:
+    """Stands in for the model: returns fixed extracted fields, never an answer."""
+    def __init__(self, **fields):
+        self.fields = fields
+
+    def complete(self, system, prompt):
+        return dict(self.fields)
+
+
+@pytest.fixture(scope="module")
+def store():
+    with open_store(str(STORE_PATH)) as s:
+        yield s
+
+
+def test_dates_in_newsroom_formats():
+    assert parse_day("June 1, 2020") == "2020-06-01"
+    assert parse_day("1st June 2020") == "2020-06-01"
+    assert parse_day("2019-03-20") == "2019-03-20"
+    assert parse_day("2020") is None
+
+
+def test_free_text_question_is_walked_and_verified(store):
+    m = Fields(subject="CNN", target=None, date_text="June 1, 2020", kind="ultimate_owner")
+    r = interpret(store, m, "My editor needs the parent of CNN on June 1, 2020.")
+    assert r["verdict"] == "VERIFIED" and r["answer"] == "ent_att"
+    assert len(r["citations"]) == 3
+
+
+def test_model_cannot_invent_a_name_not_in_the_question(store):
+    m = Fields(subject="CNN", target=None, date_text="June 1, 2020", kind="ultimate_owner")
+    r = interpret(store, m, "Who owned the Westfield Gazette on June 1, 2020?")
+    assert r["verdict"] == "CLARIFY"
+
+
+def test_ambiguous_name_asks_instead_of_guessing(store):
+    m = Fields(subject="Fox", target=None, date_text="2019-03-20", kind="ultimate_owner")
+    assert interpret(store, m, "Who owned Fox on 2019-03-20?")["verdict"] == "CLARIFY"
+
+
+def test_year_only_is_not_a_date(store):
+    m = Fields(subject="CNN", target=None, date_text="2020", kind="ultimate_owner")
+    assert interpret(store, m, "Who owned CNN in 2020?")["verdict"] == "CLARIFY"
+
+
+def test_today_uses_the_latest_reviewed_filing(store):
+    m = Fields(subject="CNN", target=None, date_text="today", kind="ultimate_owner")
+    r = interpret(store, m, "Who owns CNN today?")
+    assert r["verdict"] == "LATEST_DISCLOSURE" and r["reporting_group"] == "Skydance Corporation"
+    assert r["accession"] == "0002041610-26-000067"
+
+
+def test_exhibit_21_lookup_by_exact_legal_name(store):
+    m = Fields(subject="CNN America, Inc.", target=None, date_text="2025", kind="disclosed_group")
+    r = interpret(store, m, "Which group listed CNN America, Inc. in 2025?")
+    assert r["verdict"] == "LISTED_IN_FILING" and r["reporting_group"] == "Warner Bros. Discovery, Inc."
+
+
+def test_unknown_legal_name_is_not_found(store):
+    m = Fields(subject="Westfield Gazette LLC", target=None, date_text="2025", kind="disclosed_group")
+    r = interpret(store, m, "Which group listed Westfield Gazette LLC in 2025?")
+    assert r["verdict"] == "NO_LISTING_FOUND"

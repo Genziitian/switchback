@@ -17,6 +17,7 @@ import textwrap
 
 from src import llm as llm_mod
 from src.agent import run_agent
+from src.question import interpret
 from src.relate_client import open_store
 from src.scenarios import load_scenarios, run_walk
 from src.seed_model import STORE_PATH
@@ -158,11 +159,20 @@ def cmd_agent(store, args) -> int:
     return 0
 
 
+def cmd_question(store, args):
+    llm_mod.load_dotenv()
+    result = interpret(store, llm_mod.from_env(), args.text)
+    print(json.dumps(result, default=str, indent=2))
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m src.cli", description="Switchback: who owned this outlet on this date?")
     p.add_argument("--store", default=str(STORE_PATH))
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
+    natural = sub.add_parser("question", help="ask a plain-English ownership question")
+    natural.add_argument("text")
     f = sub.add_parser("find"); f.add_argument("text")
     e = sub.add_parser("edges"); e.add_argument("id"); e.add_argument("date")
     for name in ("ask", "walk", "agent"):
@@ -174,7 +184,7 @@ def main(argv=None) -> int:
             a.add_argument("--log", help="write the full run (moves, statements, tokens) as JSON")
     args = p.parse_args(argv)
     with open_store(args.store, read_only=True) as store:
-        return {"check": cmd_check, "find": cmd_find, "edges": cmd_edges, "ask": cmd_ask, "walk": cmd_walk, "agent": cmd_agent}[args.cmd](store, args)
+        return {"question": cmd_question, "check": cmd_check, "find": cmd_find, "edges": cmd_edges, "ask": cmd_ask, "walk": cmd_walk, "agent": cmd_agent}[args.cmd](store, args)
 
 
 if __name__ == "__main__":
