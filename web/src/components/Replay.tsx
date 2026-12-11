@@ -50,13 +50,15 @@ export function Replay({ name: fallback }: { name: (id: string) => string }) {
 
   const systems = data?.meta.systems ?? [];
   const pick = (id: string) => { setSel(id); history.replaceState(null, '', `#/replay?r=${id}`); };
-  // Default: the first trap where Switchback is right and a baseline is wrong.
+  // Default: a question where Switchback is right and a baseline is confidently wrong.
   const q = useMemo(() => {
     if (!data) return null;
     const byId = data.questions.find((x) => x.id === sel);
     if (byId) return byId;
     const telling = data.questions.filter((x) => x.systems.walker?.correct && systems.some((s) => s !== 'walker' && !x.systems[s]?.correct));
-    return telling.find((x) => x.family === 'D') ?? telling[0] ?? data.questions[0];
+    // Prefer a confident wrong answer (an entity asserted, and wrong) over a mere abstention.
+    const confident = telling.filter((x) => systems.some((s) => s !== 'walker' && !x.systems[s]?.correct && x.systems[s]?.answer));
+    return confident.find((x) => !x.systems.cypher?.correct) ?? confident[0] ?? telling[0] ?? data.questions[0];
   }, [data, sel, systems]);
 
   if (err) return <main className="replay"><h2>Agent replay</h2><p className="muted">No recorded runs in this build ({err}).</p></main>;
