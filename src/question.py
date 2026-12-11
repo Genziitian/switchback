@@ -38,7 +38,7 @@ def interpret(store, model, question):
         name, period = fields.get('subject'), fields.get('date_text')
         if not mentioned(name, question) or not mentioned(period, question) or not re.fullmatch(r'\d{4}', period):
             return {'verdict': 'CLARIFY', 'reason': 'Give the exact legal name and reporting year.'}
-        rows = store.run(Q['disclosed_group'], {'q': name, 'as_of': period + '-12-31'}).rows
+        rows = store.run(Q['disclosed_group'], {'q': name, 'year': period}).rows
         if len(rows) == 1:
             return {'verdict': 'LISTED_IN_FILING', **rows[0]}
         if rows:
