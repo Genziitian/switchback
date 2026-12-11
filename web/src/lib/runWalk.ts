@@ -1,7 +1,7 @@
 // Port of src/scenarios.run_walk: the guided policy. Scripted careless moves first, then upward controlling edges.
 import type { Engine } from './engine';
 import { BudgetExhausted, IllegalMove, type Named, Walker } from './walker';
-import { CONTROLLING, type Verdict, noPathWording } from './verify';
+import { CONTROLLING, type Verdict, noPathWording, tier } from './verify';
 import type { QType } from './queries';
 
 export type WalkResult = { verdict: Verdict; answer: string | null; reason: string; refusals: string[]; walker: Walker; finalNode: string };
@@ -12,7 +12,7 @@ export async function runWalk(engine: Engine, o: { start: string; asOf: string; 
   const refusals: string[] = []; const refused = new Set<string>(); const scripted = [...(o.moves ?? [])];
   let node = o.start;
   const done = (verdict: Verdict, answer: string | null, reason = ''): WalkResult => ({ verdict, answer, reason, refusals, walker: w, finalNode: node });
-  const upward = (rows: any[]) => rows.filter((r) => r.steppable && r.dir === 'out' && r.status === 'completed' && CONTROLLING.includes(r.control_type) && !refused.has(r.edge_id));
+  const upward = (rows: any[]) => rows.filter((r) => r.steppable && r.dir === 'out' && r.status === 'completed' && (CONTROLLING.includes(r.control_type) || r.type === 'LISTED_IN') && !refused.has(r.edge_id));
   try {
     const here = await w.here(o.start);
     if (!here.exists_on_date) return done('NO_QUALIFYING_PATH', null, `${here.name} has no edges on ${o.asOf}. ${noPathWording(o.asOf)}`);
@@ -24,7 +24,7 @@ export async function runWalk(engine: Engine, o: { start: string; asOf: string; 
       if (nxt.length) { node = (await w.step(node, nxt[0].edge_id)).to; continue; }
       if (w.trail.length) {
         const check = await w.verifyTrail(o.start, o.qtype, node, o.target);
-        if (check.ok) return done('VERIFIED', node);
+        if (check.ok) return done(tier(w.trail), node);
         refusals.push(check.reason);
         if (check.hop !== null) {
           refused.add(w.trail[check.hop].edge_id);

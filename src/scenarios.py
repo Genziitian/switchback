@@ -10,7 +10,7 @@ import json
 
 from src.relate_client import Store
 from src.seed_model import ROOT
-from src.verify import CONTROLLING, NO_QUALIFYING_PATH, SEARCH_INCOMPLETE, VERIFIED, no_path_wording
+from src.verify import CONTROLLING, NO_QUALIFYING_PATH, SEARCH_INCOMPLETE, no_path_wording, tier
 from src.walker import BudgetExhausted, IllegalMove, Walker
 
 SCENARIOS_PATH = ROOT / "queries" / "scenarios.json"
@@ -21,8 +21,8 @@ def load_scenarios() -> list[dict]:
 
 
 def _upward(rows: list[dict]) -> list[dict]:
-    return [r for r in rows if r["steppable"] and r["dir"] == "out"
-            and r["status"] == "completed" and r["control_type"] in CONTROLLING]
+    return [r for r in rows if r["steppable"] and r["dir"] == "out" and r["status"] == "completed"
+            and (r["control_type"] in CONTROLLING or r["type"] == "LISTED_IN")]
 
 
 def run_walk(store: Store, start: str, as_of: str, qtype: str, target: str | None = None,
@@ -53,7 +53,7 @@ def run_walk(store: Store, start: str, as_of: str, qtype: str, target: str | Non
             if w.trail:                                   # conclude where we stand
                 check = w.verify_trail(start, qtype, node, target)
                 if check.ok:
-                    return result(VERIFIED, node)
+                    return result(tier(w.trail), node)
                 refusals.append(check.reason)
                 if check.hop is not None:                 # a bad hop: back up past it, refuse that edge, keep walking
                     refused.add(w.trail[check.hop]["edge_id"])
