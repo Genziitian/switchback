@@ -1,6 +1,7 @@
 // The landing page. Two date dials at the screen edges (day of March, and year) drive a live answer
 // in the middle: Relate walks FOX News and FX for the chosen day in this tab. Then one section of tabbed app views.
-import { useEffect, useState } from 'react';
+import GraphBackdrop from './GraphBackdrop';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import '@fontsource/ibm-plex-sans/700.css';
 import { engine, init } from '../db';
 import { runWalk } from '../lib/runWalk';
@@ -87,9 +88,12 @@ export default function Landing() {
   const t = TABS[tab];
   const current = res?.date === date ? res : null;
   const demo = `#/walk?s=disney_fox_news&d=${date}`;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const getRoot = useCallback(() => rootRef.current, []);
 
   return (
-    <div className="v3">
+    <div className="v3" ref={rootRef}>
+      <GraphBackdrop scroller={getRoot} />
       <header className="v3-top">
         <a className="v3-brand" href="#/">
           <svg width="24" height="24" viewBox="0 0 30 30" aria-hidden><path d="M4 27 L24 21 L6 15 L24 9 L10 3" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>

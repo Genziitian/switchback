@@ -345,6 +345,28 @@ What the numbers say:
 
 Plain-English questions (39/39), the live MCP trial with Claude (4/4) and a worked draft check are in [HOW_IT_WORKS.md](HOW_IT_WORKS.md#plain-english-and-inside-claude).
 
+## Tech stack
+| Part | What it does here | Licence |
+|---|---|---|
+| [Relate](https://relatedb.ai) 1.6.0 (`relate-db` for Python, CLI) | The single-file store `data/switchback.rl`, opened read-only by the CLI, agent and MCP server | Apache-2.0 |
+| `@relate/relate-wasm` 1.6.0 | Relate compiled to WebAssembly, in a Web Worker: the browser app's graph, in `:memory:` | Apache-2.0 |
+| Python 3.12 (standard library only, plus `relate-db`, `anthropic`, `pytest`) | Graph build, walker, verifier, CLI, EDGAR importer, benchmarks; the MCP server is plain JSON-RPC over stdio | PSF, MIT |
+| React 19, Vite 8, TypeScript | The browser app in `web/`; the verifier is mirrored in `web/src/lib/verify.ts` | MIT |
+| Vitest, pytest | 55 web tests (including native/WASM parity) and 356 Python tests | MIT |
+| IBM Plex Sans and Mono (Fontsource) | App typefaces, bundled | OFL-1.1 |
+| Claude Haiku 5.5 (Anthropic), GPT-5.4 mini (OpenAI) | Optional: the live agent, question reader, claim splitter and baselines. The browser never calls a model | API services |
+| SEC EDGAR | Every filing, read through the public submissions API with a declared user agent | Public data |
+| GitHub Pages and Actions | Hosts the static app (`.github/workflows/pages.yml`); no server | Hosted service |
+
+## Documentation
+- [**JUDGES.md**](JUDGES.md): 1, 5 and 15 minute paths, and each judging criterion mapped to a link or command and the result to expect.
+- [**HOW_IT_WORKS.md**](HOW_IT_WORKS.md): the agent loop, one walk turn by turn, the first benchmark, plain-English and MCP trials, the draft checker, every command, the repository map and the AI tools used.
+- [**NOTES_DATES.md**](NOTES_DATES.md): every date in the ownership layer, with the accession number of the filing that states it.
+- [**NOTES_API.md**](NOTES_API.md): what we learned about Relate's Python, CLI and WASM APIs by running them.
+- [**bench/v2_results.md**](bench/v2_results.md), [**bench/v3_results.md**](bench/v3_results.md), [**bench/results.md**](bench/results.md): every benchmark table, with the frozen question files and the logged runs.
+- [**queries/walker.cypher**](queries/walker.cypher): every Cypher statement Relate runs, named and shared by Python and the browser.
+- [**.env.example**](.env.example): the optional settings (model provider, keys, SEC user agent).
+
 ## Honest limits
 - **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges) are hand-checked and verified hop by hop: `VERIFIED`. The 5,183 Exhibit 21 companies are imported automatically and only prove that a group *listed* the name at a year end: `LISTED`, never `VERIFIED`. A listing says the company was in the group, not which subsidiary held it or since when.
 - **Follow a deal matches legal names.** A company that was renamed, merged, or spelled differently in the new list shows as "not listed again". The lists after the deals start in 2023 or 2024, so they show where a company ended up, not the day it moved.
