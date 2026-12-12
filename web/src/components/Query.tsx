@@ -1,6 +1,6 @@
 // A live Cypher console over the same in-browser Relate store. Relate's own classify() runs first;
 // anything that is not read-only is refused before it reaches the engine.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { engine, named } from '../db';
 import { DataNote } from './Words';
 
@@ -36,19 +36,23 @@ const cell = (v: unknown): string => v == null ? 'null' : typeof v === 'object' 
 export default function Query({ ready }: { ready: boolean }) {
   const initial = new URLSearchParams(location.hash.split('?')[1] ?? '').get('q');
   const [q, setQ] = useState(initial ?? EXAMPLES[1][1]);
-  const [res, setRes] = useState<{ rows: Record<string, unknown>[]; ms: number | null; cls: string } | null>(null);
+  const [res, setRes] = useState<{ rows: Record<string, unknown>[]; ms: number | null; cls: string; n: number; at: string } | null>(null);
+  const runs = useRef(0);
+  const outRef = useRef<HTMLDivElement>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const run = async (stmt = q) => {
     if (!ready || !stmt.trim()) return;
-    setBusy(true); setErr('');
+    setBusy(true); setErr(''); setRes(null);
+    const n = ++runs.current, at = new Date().toLocaleTimeString();
     try {
       const cls = (await engine.classify(stmt)) ?? '?';
-      if (cls === '?') { setRes(null); setErr('Relate could not parse this statement. Check the Cypher syntax (brackets, quotes, keywords) and run it again.'); return; }
-      if (cls !== 'r') { setRes(null); setErr(`Refused: Relate classifies this statement as "${cls}", not read-only ("r"). This console only runs read-only Cypher.`); return; }
+      if (cls === '?') { setErr(`Run ${n} at ${at}: ` + 'Relate could not parse this statement. Check the Cypher syntax (brackets, quotes, keywords) and run it again.'); return; }
+      if (cls !== 'r') { setErr(`Run ${n} at ${at}: refused. Relate classifies this statement as "${cls}", not read-only ("r"). This console only runs read-only Cypher.`); return; }
       const out = await named('console', () => engine.run(stmt));
-      setRes({ rows: out.rows, ms: out.executeMs, cls });
-    } catch (e) { setRes(null); setErr(String((e as Error)?.message ?? e)); }
+      setRes({ rows: out.rows, ms: out.executeMs, cls, n, at });
+      requestAnimationFrame(() => outRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    } catch (e) { setErr(`Run ${n} at ${at}: Relate returned an error. ` + String((e as Error)?.message ?? e)); }
     finally { setBusy(false); }
   };
   useEffect(() => { run(); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -68,14 +72,16 @@ export default function Query({ ready }: { ready: boolean }) {
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run(); } }} />
         <div className="qbar">
-          <button type="submit" className="runbtn" disabled={!ready || busy}>{busy ? 'Running…' : 'Run query'}</button>
+          <button type="submit" className="runbtn" disabled={!ready || busy}>{!ready ? 'Starting Relate…' : busy ? 'Running…' : 'Run query'}</button>
+          <button type="button" onClick={() => { setQ(''); setRes(null); setErr(''); document.getElementById('cypher')?.focus(); }}>Clear</button>
           <span className="muted small">⌘/Ctrl + Enter · first 200 rows shown</span>
-          {res && <span className="mono small qmeta"><span className="qtype r">{res.cls}</span> {res.rows.length} row{res.rows.length === 1 ? '' : 's'}{res.ms != null ? ` · ${res.ms.toFixed(2)} ms` : ''}</span>}
+          {res && <span className="mono small qmeta" role="status" key={res.n}><span className="qtype r">{res.cls}</span> run {res.n} at {res.at} · {res.rows.length} row{res.rows.length === 1 ? '' : 's'}{res.ms != null ? ` · ${res.ms.toFixed(2)} ms` : ''}</span>}
         </div>
       </form>
       {err && <p className="qerr" role="alert">{err}</p>}
-      {res && (res.rows.length === 0 ? <p className="muted">No rows.</p> :
-        <div className="qtable"><table>
+      <div ref={outRef} />
+      {res && (res.rows.length === 0 ? <p className="muted">Run {res.n}: the query ran and returned no rows.</p> :
+        <div className="qtable" key={res.n}><table>
           <thead><tr>{cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
           <tbody>{shown.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c} className="mono">{cell(r[c])}</td>)}</tr>)}</tbody>
         </table></div>)}

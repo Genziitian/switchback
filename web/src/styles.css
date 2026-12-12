@@ -402,3 +402,6 @@ pre.params { background: #3f3f46; }
 .qtable table{border-collapse:collapse;font-size:12.5px;width:max-content;min-width:100%}
 .qtable th{position:sticky;top:0;background:#efeee6;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line2);font-weight:600}
 .qtable td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top;max-width:520px;white-space:pre-wrap;word-break:break-word}
+.qtable,.qmeta{animation:qflash .6s ease-out}
+@keyframes qflash{from{background:var(--accentbg)}to{}}
+@media (prefers-reduced-motion:reduce){.qtable,.qmeta{animation:none}}
