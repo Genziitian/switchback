@@ -5,6 +5,7 @@ import { type ClaimResult, checkClaim } from '../lib/claim';
 import { Q } from '../lib/queries';
 import { fmtDate } from '../lib/state';
 import type { Evidence } from '../lib/verify';
+import { DataNote, T, Words } from './Words';
 
 const EXAMPLES: [string, string, string, string][] = [
   ['CNN', 'Comcast', '2020-06-15', 'a wrong owner'],
@@ -44,7 +45,9 @@ export default function Check({ ready }: { ready: boolean }) {
   return (
     <div className="filings check">
       <h1>Check a claim before it publishes</h1>
-      <p className="filingkicker mono">company · claimed owner · date → walked in Relate, decided by the verifier · no model, no key</p>
+      <p className="lede">Type what a draft says: a company, the owner it names and a date. Relate walks the real ownership chain on that date, and plain code, not an AI model, decides whether the claim holds.</p>
+      <DataNote />
+      <Words terms={[T.verified, T.listed, T.notOwner, T.accession]} />
       <form className="claimform" onSubmit={(e) => { e.preventDefault(); run(); }}>
         <label>The draft says<input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="CNN, Fox News, or a legal name from an Exhibit 21" /></label>
         <label>was owned by<input value={owner} list="owners" onChange={(e) => setOwner(e.target.value)} placeholder="Comcast" /></label>

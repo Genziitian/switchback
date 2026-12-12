@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { engine } from '../db';
 import { Q } from '../lib/queries';
 import { addDays, fmtDate } from '../lib/state';
+import { DataNote, T, Words } from './Words';
 
 type Deal = { group_id: string; group_name: string; last_list: string; tx_id: string; tx_name: string; effective_date: string; summary: string };
 type Move = { id: string; name: string; from_period: string; from_accession: string; from_url: string;
@@ -87,6 +88,9 @@ export default function Deals({ ready }: { ready: boolean }) {
 
   return <div className="filings deals">
     <h1>Follow a deal: where did every company go?</h1>
+    <p className="lede">Pick a group that was bought or split up. Starting from its last subsidiary list, see which group listed each company next, and who owns its best-known outlets.</p>
+    <DataNote />
+    <Words terms={[T.exhibit21, T.listed, T.verified, T.hop]} />
     <p className="filingkicker mono">two layers, one graph · last list → next list, and outlet → owner at the top of its chain{ms != null ? ` · ${ms.toFixed(0)} ms in this tab` : ''}</p>
     {error && <p role="alert">{error}</p>}
     <div className="hits" role="group" aria-label="Group that was bought or split">{groups.map(([id, name]) =>

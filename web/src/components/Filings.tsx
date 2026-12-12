@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { engine } from '../db';
 import { fulltextTerm, Q } from '../lib/queries';
 import { BRANDS, companyKey } from '../lib/claim';
+import { DataNote, T, Words } from './Words';
 
 /** Verified walks end here; later years are answered from the lists above (LISTED). */
 const VERIFIED_END = '2024-12-31';
@@ -98,6 +99,9 @@ export default function Filings({ ready }: { ready: boolean }) {
 
   return <div className="filings">
     <h1>Who listed this company, and when?</h1>
+    <p className="lede">Search any of the 5,183 companies that 20 media groups listed as subsidiaries in their yearly SEC reports, and see which group listed it, year by year.</p>
+    <DataNote />
+    <Words terms={[T.exhibit21, T.listed, T.verified, T.accession]} />
     <p className="filingkicker mono">
       {totals.filings ? `${totals.filings} SEC Exhibit 21 filings · ${totals.groups} media groups · ${totals.listed.toLocaleString()} listings · ${moved.length.toLocaleString()} companies that changed groups · queried by Relate in this tab` : 'Loading SEC listings into Relate…'}
     </p>

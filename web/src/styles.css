@@ -332,3 +332,16 @@ pre.params { background: #3f3f46; }
 @media (max-width: 700px) { .dealflow .dfn { font-size: 26px; } .dealflow .dfname { font-size: 21px; } .dealflow .dfsub { font-size: 17px; } .dealsteps b { display: block; } }
 @media (max-width: 700px) { .legendbar .seg a { padding: 4px 5px; font-size: 12px; } .legendbar .seg { max-width: 100%; overflow-x: auto; } }
 @media (min-width: 1001px) and (max-width: 1500px) { .movebar { left: auto; right: 14px; transform: none; } }   /* clear of the search box */
+/* plain-language help */
+.lede{font-size:16px;line-height:1.55;max-width:720px;margin:4px 0 10px;color:#1f2328}
+.datanote{font-size:14px;line-height:1.5;color:#3d444d;max-width:860px;margin:0 0 10px}
+.realdata{display:inline-block;margin-right:8px;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;color:#0a6b2f;background:#e7f6ec;border:1px solid #b7e1c4;border-radius:4px;padding:4px 7px;white-space:nowrap}
+.words{margin:6px 0 14px;max-width:900px;font-size:14px}
+.words summary{cursor:pointer;color:#4b3fd6;font-weight:500;padding:2px 0;width:max-content;max-width:100%}
+.words summary:hover{text-decoration:underline}
+.words dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 22px;margin:10px 0 0}
+.words dl>div{border-left:2px solid #d0c9f5;padding-left:10px}
+.words dt{font-weight:600;color:#1f2328}
+.words dd{margin:2px 0 0;color:#57606a;line-height:1.45}
+.qcard .words{margin:10px 0 0;font-size:13px}
+.qcard .words dl{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(31,35,40,.14);padding:14px 16px;margin:0;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));max-height:55vh;overflow:auto}

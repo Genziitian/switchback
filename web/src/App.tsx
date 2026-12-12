@@ -15,6 +15,7 @@ import { Q, SCENARIOS } from './lib/queries';
 import { addDays, fmtDate, fromScenario, parseHash, questionText, toHash, type UiState } from './lib/state';
 import { CONTROLLING } from './lib/verify';
 import { type EdgeRow, isEntityId, Walker } from './lib/walker';
+import { T, Words } from './components/Words';
 
 type Boot = { hydrateMs: number; statements: number; version: string; stats: Record<string, number>; corpus: [string, string];
   milestones: { id: string; name: string; effective_date: string; announced_date: string }[] };
@@ -272,6 +273,7 @@ export default function App() {
               <button onClick={() => jump(1)} title="Next deal date (])">deal ⟩</button>
               {ok && <button onClick={() => navigator.clipboard.writeText(citation).then(() => { setToast('Citation copied, with a link to this exact view'); setTimeout(() => setToast(''), 2500); })}>Copy citation</button>}
             </div>
+            <Words terms={[T.hop, T.verified, T.listed, T.date, T.hash]} />
           </div>
 
           <div className="canvaswrap">
