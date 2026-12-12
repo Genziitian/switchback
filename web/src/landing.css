@@ -115,3 +115,12 @@
   .v3 h1 { font-size:clamp(36px,8vw,48px); }
   .v3-hint-wide { display:none; }
 }
+.v3-jump a { padding:6px 2px; color:#3b4b41; font:500 15px var(--sans); text-decoration:none; }
+.v3-jump a:hover { text-decoration:underline; text-underline-offset:4px; }
+.v3-cap { position:absolute; top:calc(46% - 150px); z-index:2; display:flex; flex-direction:column; gap:2px; font:600 12px/1.2 var(--sans); letter-spacing:.08em; text-transform:uppercase; color:#4a5a50; pointer-events:none; }
+.v3-cap b { font:600 15px var(--sans); letter-spacing:0; text-transform:none; color:#163b29; }
+.v3-cap.left { left:40px; }
+.v3-cap.right { right:40px; text-align:right; }
+.v3-real { flex-basis:100%; text-align:center; color:#0a6b2f; font-weight:500; }
+@media (max-width: 980px) { .v3-cap { display:none; } }
+@media (max-width:650px) { .v3-jump a { font-size:13px; } }

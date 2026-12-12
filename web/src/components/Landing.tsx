@@ -98,6 +98,8 @@ export default function Landing() {
         <nav className="v3-jump" aria-label="On this page">
           <button onClick={() => document.getElementById('v3-film')?.scrollIntoView()}>Watch demo</button>
           <button onClick={() => document.getElementById('v3-questions')?.scrollIntoView()}>Questions</button>
+          <a href="https://github.com/Genziitian/switchback/blob/main/JUDGES.md" target="_blank" rel="noreferrer">For judges</a>
+          <a href="https://github.com/Genziitian/switchback#readme" target="_blank" rel="noreferrer">Docs</a>
         </nav>
         <a className="v3-pill small" href={demo}>Open the app</a>
       </header>
@@ -106,6 +108,8 @@ export default function Landing() {
         <section className="v3-hero">
           <Dial side="left" label="Day of March" values={DAYS} index={di} onPick={setDi} />
           <Dial side="right" label="Year" values={YEARS} index={yi} onPick={setYi} />
+          <span className="v3-cap left" aria-hidden>Day of March<b>{DAYS[di]} Mar</b></span>
+          <span className="v3-cap right" aria-hidden>Year<b>{YEARS[yi]}</b></span>
 
           <div className="v3-center">
             <div className="v3-answer" aria-live="polite">
@@ -123,7 +127,7 @@ export default function Landing() {
               })}
             </div>
             <p className="v3-hint">
-              <span className="v3-hint-wide">Select a day and year</span>
+              <span className="v3-hint-wide">Turn the dials: day on the left, year on the right</span>
               <span className="v3-steppers">
                 <button onClick={() => step(setDi, -1, DAYS.length)} aria-label="Day earlier">‹</button>{DAYS[di]} Mar<button onClick={() => step(setDi, 1, DAYS.length)} aria-label="Day later">›</button>
                 <button onClick={() => step(setYi, -1, YEARS.length)} aria-label="Year earlier">‹</button>{YEARS[yi]}<button onClick={() => step(setYi, 1, YEARS.length)} aria-label="Year later">›</button>
@@ -136,10 +140,12 @@ export default function Landing() {
             <div className="v3-ctas">
               <a className="v3-pill" href={demo}>Explore the ownership graph</a>
               <a className="v3-link" href="#/check">Check a claim →</a>
+              <a className="v3-link" href="#/deals">Follow a deal →</a>
             </div>
 
             <div className="v3-facts" aria-label="Graph coverage">
               <span><b>5,183</b> companies</span><span><b>58</b> SEC exhibits</span><span><b>20</b> media groups</span>
+              <span className="v3-real">Real SEC filings · Relate runs in this tab, no server</span>
             </div>
           </div>
         </section>

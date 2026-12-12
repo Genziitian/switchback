@@ -16,6 +16,7 @@ import { addDays, fmtDate, fromScenario, parseHash, questionText, toHash, type U
 import { CONTROLLING } from './lib/verify';
 import { type EdgeRow, isEntityId, Walker } from './lib/walker';
 import { T, Words } from './components/Words';
+import Sidebar from './components/Sidebar';
 
 type Boot = { hydrateMs: number; statements: number; version: string; stats: Record<string, number>; corpus: [string, string];
   milestones: { id: string; name: string; effective_date: string; announced_date: string }[] };
@@ -200,6 +201,8 @@ export default function App() {
   const hop = v && hopSel != null ? v.trail[hopSel] ?? null : null;
 
   return (
+    <div className="frame">
+    <Sidebar tab={s.tab} walkHref={toHash({ ...s, tab: 'walk' })} live={!!boot} version={boot?.version} />
     <div className={'shell' + (panelOpen && walkTab ? '' : ' nopanel')}>
       <header className="legendbar">
         <a className="brand" href="#/" title="Back to the start page">
@@ -217,6 +220,7 @@ export default function App() {
           <span className="lg-x"><i className="lg-line bad" />REFUSED</span>
           <span className="lg-more"><i className="lg-line ghost" />LEGAL MOVE</span>
         </div>}
+        {!walkTab && <span className="crumb">{({ check: 'Check a claim', deals: 'Follow a deal', filings: 'SEC filings', replay: 'Agent replay' } as Record<string, string>)[s.tab] ?? ''}</span>}
         {walkTab && <span className="pill" title="Each hop checked on its own: completed, controlling, filing hash unchanged"><b className="mono">{verifiedHops}/{v?.trail.length ?? 0}</b> hops verified</span>}
         <span className="spacer" />
         <button className="counter mono" onClick={() => { setPanelOpen(true); setPanel('console'); }} title="Open the Relate console (c)">
@@ -384,6 +388,7 @@ export default function App() {
       )}
       {keysOpen && <Keys onClose={() => setKeysOpen(false)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
+    </div>
     </div>
   );
 }
