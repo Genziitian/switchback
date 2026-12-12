@@ -35,6 +35,23 @@ Ask who owned a media company on any date, and get the path and the SEC filing b
 - **A fact-checker or archivist** adding an ownership disclosure to an old story: the owner on the day it ran, not today's.
 - **An AI writing assistant** that must not guess: the same check over MCP.
 
+### What you can do in the app
+Every screen runs Relate in your browser tab (WebAssembly), on real SEC filings. Click any image to open that view live.
+
+<p align="center"><a href="https://genziitian.github.io/switchback/#/walk?s=cnn_2020&d=2020-06-01"><img src="assets/screens/walk.png" width="900" alt="Walk a question: Who owned CNN on 1 Jun 2020? AT&amp;T, verified in three hops, with each filing in the evidence panel"></a><br>
+<em><b>Walk a question.</b> "Who owned CNN on 1 June 2020?" Relate offers only the ownership links valid on that day; the walk goes CNN → Turner → Time Warner → AT&amp;T, and each hop opens its SEC passage with a hash check. Change the date and the answer changes.</em></p>
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://genziitian.github.io/switchback/#/check?s=CNN&o=Comcast&d=2020-06-15"><img src="assets/screens/check.png" alt="Check a claim: CNN owned by Comcast in June 2020 is contradicted; the real owner was AT&amp;T"></a><br><sub><b>Check a claim.</b> "Comcast owned CNN in June 2020": <code>CONTRADICTED</code>, the real chain ends at AT&amp;T, with the filing behind each hop. No AI model decides.</sub></td>
+<td width="50%" valign="top"><a href="https://genziitian.github.io/switchback/#/deals?g=ent_21cf"><img src="assets/screens/deals.png" alt="Follow a deal: of 21st Century Fox's 16 listed companies, 3 went to Fox Corporation, 3 to Disney, 10 not listed again"></a><br><sub><b>Follow a deal.</b> One Relate query crosses both layers: 21st Century Fox's 16 listed companies split 3 to Fox Corporation, 3 to Disney, 10 not listed again.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://genziitian.github.io/switchback/#/filings?q=CNN"><img src="assets/screens/filings.png" alt="SEC filings: Cable News Network, Inc. listed by Time Warner 2015 to 2017 and Warner Bros. Discovery 2023 to 2025"></a><br><sub><b>SEC filings.</b> Any of 5,183 companies, year by year: which group listed it, each 10-K linked, and what changed in a group between years.</sub></td>
+<td width="50%" valign="top"><a href="https://genziitian.github.io/switchback/#/replay?r=E6"><img src="assets/screens/replay.png" alt="Agent replay: text-to-Cypher answers Dow Jones for News Corp, Switchback abstains correctly"></a><br><sub><b>Agent replay.</b> Recorded benchmark runs, side by side: text-to-Cypher reverses an edge and names Dow Jones; the walker abstains, and Relate confirms no path exists.</sub></td>
+</tr>
+</table>
+
 **The relationships that matter.** Ownership is a **path over dated relationships**, and the answer lives in the path, not in any one document:
 
 | Question | Answer | Why a document search gets it wrong |
