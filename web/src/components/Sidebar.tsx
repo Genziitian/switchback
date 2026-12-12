@@ -17,7 +17,10 @@ const Icon = ({ d }: { d: string }) => <svg width="16" height="16" viewBox="0 0 
 
 type Item = [string, string, string, boolean?];
 
-export default function Sidebar({ tab, walkHref, live, version, nodes }: { tab: string; walkHref: string; live: boolean; version?: string; nodes?: string }) {
+type Sub = { active: string | null; onPick: (k: string) => void };
+const SUB: [string, string][] = [['evidence', 'Evidence'], ['questions', 'Questions'], ['console', 'Relate console'], ['about', 'How to read it']];
+
+export default function Sidebar({ tab, walkHref, live, version, nodes, sub }: { tab: string; walkHref: string; live: boolean; version?: string; nodes?: string; sub?: Sub }) {
   const groups: [string, Item[]][] = [
     ['Start', [['home', 'Home', '#/'], ['play', 'Watch the demo', 'video/walkthrough.mp4', true]]],
     ['Investigate', [['walk', 'Walk a question', walkHref], ['check', 'Check a claim', '#/check'], ['deal', 'Follow a deal', '#/deals'], ['file', 'SEC filings', '#/filings'], ['replay', 'Agent replay', '#/replay']]],
@@ -33,12 +36,15 @@ export default function Sidebar({ tab, walkHref, live, version, nodes }: { tab: 
       {groups.map(([g, items]) => (
         <div className="sgroup" key={g}>
           <div className="sgh">{g}</div>
-          {items.map(([ic, label, href, ext]) => (
-            <a key={label} href={href} className={isOn(label) ? 'on' : ''} aria-current={isOn(label) ? 'page' : undefined}
+          {items.map(([ic, label, href, ext]) => (<div key={label} className="sitem">
+            <a href={href} className={isOn(label) ? 'on' : ''} aria-current={isOn(label) ? 'page' : undefined}
               {...(ext ? { target: '_blank', rel: 'noreferrer' } : {})}>
               <Icon d={I[ic]} />{label}{ext && <span className="sext" aria-hidden>↗</span>}
             </a>
-          ))}
+            {label === 'Walk a question' && sub && <div className="ssub" role="group" aria-label="Walk panels">
+              {SUB.map(([k, l]) => <button key={k} className={sub.active === k ? 'on' : ''} aria-pressed={sub.active === k} onClick={() => sub.onPick(k)}>{l}</button>)}
+            </div>}
+          </div>))}
         </div>
       ))}
       <div className="scard">

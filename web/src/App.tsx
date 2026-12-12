@@ -35,6 +35,7 @@ export default function App() {
   const [hopSel, setHopSel] = useState<number | null>(null);
   const [panel, setPanel] = useState<PanelTab>('evidence');
   const [panelOpen, setPanelOpen] = useState(true);
+  const [graphFull, setGraphFull] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(() => innerHeight >= 780);   // a short window gives the space to the walk
   const [zoom, setZoom] = useState(1);
   const [toast, setToast] = useState('');
@@ -139,7 +140,7 @@ export default function App() {
       else if (e.key === '/') { e.preventDefault(); searchRef.current?.focus(); }
       else if (e.key === 'c') { setPanelOpen(true); setPanel('console'); }
       else if (e.key === '?') setKeysOpen((x) => !x);
-      else if (e.key === 'Escape') setKeysOpen(false);
+      else if (e.key === 'Escape') { setKeysOpen(false); setGraphFull(false); }
     };
     addEventListener('keydown', f);
     return () => removeEventListener('keydown', f);
@@ -202,7 +203,8 @@ export default function App() {
 
   return (
     <div className="frame">
-    <Sidebar tab={s.tab} walkHref={toHash({ ...s, tab: 'walk' })} live={!!boot} version={boot?.version} />
+    <Sidebar tab={s.tab} walkHref={toHash({ ...s, tab: 'walk' })} live={!!boot} version={boot?.version}
+      sub={walkTab ? { active: panelOpen ? panel : null, onPick: (k) => { if (panelOpen && panel === k) setPanelOpen(false); else { setPanel(k as PanelTab); setPanelOpen(true); } } } : undefined} />
     <div className={'shell' + (panelOpen && walkTab ? '' : ' nopanel')}>
       <header className="legendbar">
         <a className="brand" href="#/" title="Back to the start page">
@@ -280,11 +282,13 @@ export default function App() {
             <Words terms={[T.hop, T.verified, T.listed, T.date, T.hash]} />
           </div>
 
-          <div className="canvaswrap">
+          <div className={'canvaswrap' + (graphFull ? ' fullgraph' : '')} role={graphFull ? 'dialog' : undefined} aria-label={graphFull ? 'The walk, full screen' : undefined}>
+          {graphFull && <div className="fullhead"><b>{boot ? questionText(s, nm) : ''}</b>{answerLine && <span className={notOwner ? 'no' : ok ? 'yes' : ''}>{answerLine}</span>}<button onClick={() => setGraphFull(false)}>Close (Esc)</button></div>}
           <div className="floating zoomctl">
             <button onClick={() => setZoom((z) => Math.min(1.6, z + 0.15))} aria-label="Zoom in">+</button>
             <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.15))} aria-label="Zoom out">−</button>
-            <button onClick={() => setZoom(1)} aria-label="Fit">⤢</button>
+            <button onClick={() => setZoom(1)} aria-label="Reset zoom" title="Reset zoom">↺</button>
+            <button onClick={() => setGraphFull((x) => !x)} aria-label={graphFull ? 'Close full screen' : 'Open the graph full screen'} title={graphFull ? 'Close full screen (Esc)' : 'Open the graph full screen'}>{graphFull ? '✕' : '⤢'}</button>
           </div>
 
           <div className="canvasscroll" tabIndex={0} aria-label="The walk">
