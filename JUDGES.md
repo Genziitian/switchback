@@ -2,6 +2,8 @@
 
 <p align="center"><b>Who owned this media outlet on that date?</b><br>Switchback walks a Relate graph one dated hop at a time, and every hop cites an SEC filing.<br>The model never writes a query. Plain code gives the verdict.</p>
 
+<p align="center"><a href="https://youtu.be/GZIs67fJfCY"><b>▶ Demo video (2 min)</b></a> · <a href="https://genziitian.github.io/switchback/">Live app</a></p>
+
 <p align="center">
 <a href="https://genziitian.github.io/switchback/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20Open%20the%20live%20demo-no%20install%20%C2%B7%20no%20key-16a34a?style=for-the-badge&labelColor=15803d" height="38" alt="Open the live demo"></a>
 <a href="https://genziitian.github.io/switchback/#/replay"><img src="https://img.shields.io/badge/Watch%20Claude%20walk-agent%20replay-d97706?style=for-the-badge&logo=claude&logoColor=white&labelColor=92400e" height="38" alt="Agent replay"></a>

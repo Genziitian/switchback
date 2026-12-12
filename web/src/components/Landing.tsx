@@ -159,13 +159,11 @@ export default function Landing() {
             <div className="v3-film-copy">
               <h2 id="film-title">Watch an ownership check.</h2>
               <p>Follow the Fox split, test a claim about CNN, and see the filings an editor can cite.</p>
-              <a href={`${import.meta.env.BASE_URL}video/walkthrough.mp4`} download="Switchback-demo.mp4">Download the demo ↗</a>
+              <a href="https://youtu.be/GZIs67fJfCY" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
             </div>
-            <video controls playsInline preload="none" width="1440" height="810"
-              poster={`${import.meta.env.BASE_URL}video/poster.webp`} aria-label="Switchback demo walkthrough">
-              <source src={`${import.meta.env.BASE_URL}video/walkthrough.mp4`} type="video/mp4" />
-              <track kind="captions" srcLang="en" label="English" src={`${import.meta.env.BASE_URL}video/walkthrough.vtt`} />
-            </video>
+            <iframe src="https://www.youtube-nocookie.com/embed/GZIs67fJfCY?rel=0&cc_load_policy=1" title="Switchback demo video"
+              width="1440" height="810" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen></iframe>
           </div>
         </section>
 

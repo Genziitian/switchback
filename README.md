@@ -6,8 +6,11 @@ Ask who owned a media company on any date, and get the path and the SEC filing b
 <a href="#setup-and-run"><img src="https://img.shields.io/badge/models-Claude_Haiku_5.5_·_GPT--5.4_mini-d97706" alt="Models: Claude Haiku 5.5 and GPT-5.4 mini"></a>
 <a href="#repository-map"><img src="https://img.shields.io/badge/tests-356_Python_·_55_web-16a34a" alt="Tests: 356 Python and 55 web"></a>
 <a href="https://genziitian.github.io/switchback/"><img src="https://img.shields.io/badge/data-real_SEC_filings-0e7490" alt="Data: real SEC filings"></a>
+<a href="https://youtu.be/GZIs67fJfCY"><img src="https://img.shields.io/badge/demo_video-YouTube-c4302b" alt="Demo video on YouTube"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-71717a" alt="License: MIT"></a>
 </p>
+
+<p align="center"><a href="https://youtu.be/GZIs67fJfCY"><img src="https://img.youtube.com/vi/GZIs67fJfCY/maxresdefault.jpg" alt="Watch the Switchback demo video on YouTube (2 minutes)" width="720"></a><br><b><a href="https://youtu.be/GZIs67fJfCY">▶ Watch the 2-minute demo</a></b> · <a href="https://genziitian.github.io/switchback/">Try it live</a></p>
 
 <p align="center"><b>0 false owners in 964 answers on two model families.</b> The same models on their own named wrong owners up to 17% of the time.</p>
 
@@ -25,7 +28,7 @@ Ask who owned a media company on any date, and get the path and the SEC filing b
 </p>
 <p align="center"><sub>Relate 1.6.0 · one read-only file · runs in your browser tab (WebAssembly) · 356 Python and 55 web tests · MIT</sub></p>
 
-**Live:** [genziitian.github.io/switchback](https://genziitian.github.io/switchback/) · **Judges:** [JUDGES.md](JUDGES.md) maps each judging criterion to a link or command and the result to expect, and `./verify.sh` runs every check in one command.
+**Live:** [genziitian.github.io/switchback](https://genziitian.github.io/switchback/) · **Video:** [youtu.be/GZIs67fJfCY](https://youtu.be/GZIs67fJfCY) · **Judges:** [JUDGES.md](JUDGES.md) maps each judging criterion to a link or command and the result to expect, and `./verify.sh` runs every check in one command.
 
 ## Use case
 **The problem.** Newsrooms often get one question wrong: *who owned this outlet on that day?* Media companies merge, spin off and rename, and a deal that is signed is not yet closed. A model answering from memory gives the owner it remembers, not the owner on the date, and it can't show a filing. Switchback answers from SEC filings, one dated hop at a time. It covers 5,183 SEC-listed media companies and 48 brand names editors use (*CNN*, *ESPN*, *the New York Post*), and it **checks a claim or a whole draft** before it publishes.

@@ -90,7 +90,7 @@
 .v3-film h2,.v3-questions h2,.v3-tour h2 { font:400 clamp(38px,4.1vw,65px)/1.05 Georgia,serif; letter-spacing:-.045em; }
 .v3-film-copy p { color:#dbe9df; font-size:18px; line-height:1.55; }
 .v3-film-copy a, .v3-faq a { font-weight:600; text-underline-offset:4px; }
-.v3-film video { width:100%; height:auto; aspect-ratio:16/9; border:1px solid #c3d8c44a; border-radius:12px; background:#102a24; box-shadow:0 18px 55px #061d164d; }
+.v3-film iframe { width:100%; height:auto; aspect-ratio:16/9; border:1px solid #c3d8c44a; border-radius:12px; background:#102a24; box-shadow:0 18px 55px #061d164d; }
 .v3-questions { align-items:start; padding:clamp(36px,6vw,80px) 5%; border-top:1px solid #cdd4cb; }
 .v3-faq details { border-bottom:1px solid #cdd4cb; }
 .v3-faq summary { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:19px 0; cursor:pointer; font:600 clamp(17px,1.7vw,22px)/1.35 var(--sans); list-style:none; }

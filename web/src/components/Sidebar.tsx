@@ -23,7 +23,7 @@ const SUB: [string, string][] = [['evidence', 'Evidence'], ['questions', 'Questi
 
 export default function Sidebar({ tab, walkHref, live, version, nodes, sub }: { tab: string; walkHref: string; live: boolean; version?: string; nodes?: string; sub?: Sub }) {
   const groups: [string, Item[]][] = [
-    ['Start', [['home', 'Home', '#/'], ['play', 'Watch the demo', 'video/walkthrough.mp4', true]]],
+    ['Start', [['home', 'Home', '#/'], ['play', 'Watch the demo', 'https://youtu.be/GZIs67fJfCY', true]]],
     ['Investigate', [['walk', 'Walk a question', walkHref], ['check', 'Check a claim', '#/check'], ['deal', 'Follow a deal', '#/deals'], ['file', 'SEC filings', '#/filings'], ['replay', 'Agent replay', '#/replay']]],
     ['Query the graph', [['term', 'Cypher console', '#/query']]],
     ['Documentation', [['book', 'README', GH + '#readme', true], ['judge', 'For judges', GH + '/blob/main/JUDGES.md', true], ['gear', 'How it works', GH + '/blob/main/HOW_IT_WORKS.md', true], ['code', 'Source on GitHub', GH, true]]],
