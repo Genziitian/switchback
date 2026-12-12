@@ -17,6 +17,7 @@ import { CONTROLLING } from './lib/verify';
 import { type EdgeRow, isEntityId, Walker } from './lib/walker';
 import { T, Words } from './components/Words';
 import Sidebar from './components/Sidebar';
+import Query from './components/Query';
 
 type Boot = { hydrateMs: number; statements: number; version: string; stats: Record<string, number>; corpus: [string, string];
   milestones: { id: string; name: string; effective_date: string; announced_date: string }[] };
@@ -222,7 +223,7 @@ export default function App() {
           <span className="lg-x"><i className="lg-line bad" />REFUSED</span>
           <span className="lg-more"><i className="lg-line ghost" />LEGAL MOVE</span>
         </div>}
-        {!walkTab && <span className="crumb">{({ check: 'Check a claim', deals: 'Follow a deal', filings: 'SEC filings', replay: 'Agent replay' } as Record<string, string>)[s.tab] ?? ''}</span>}
+        {!walkTab && <span className="crumb">{({ check: 'Check a claim', deals: 'Follow a deal', filings: 'SEC filings', replay: 'Agent replay', query: 'Cypher console' } as Record<string, string>)[s.tab] ?? ''}</span>}
         {walkTab && <span className="pill" title="Each hop checked on its own: completed, controlling, filing hash unchanged"><b className="mono">{verifiedHops}/{v?.trail.length ?? 0}</b> hops verified</span>}
         <span className="spacer" />
         <button className="counter mono" onClick={() => { setPanelOpen(true); setPanel('console'); }} title="Open the Relate console (c)">
@@ -234,13 +235,14 @@ export default function App() {
           <a className={s.tab === 'deals' ? 'on' : ''} href="#/deals">Follow a deal</a>
           <a className={s.tab === 'filings' ? 'on' : ''} href="#/filings">SEC filings</a>
           <a className={s.tab === 'replay' ? 'on' : ''} href={toHash({ ...s, tab: 'replay' })}>Agent replay</a>
+          <a className={s.tab === 'query' ? 'on' : ''} href="#/query">Cypher</a>
         </nav>
         <button className="ghostbtn" onClick={() => setKeysOpen(true)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">⌨</button>
         {walkTab && <button className="ghostbtn" onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? '▶ Hide panel' : '◀ Show panel'}</button>}
       </header>
 
       <main className="maincontents">
-      {s.tab === 'check' ? <Check ready={!!boot} /> : s.tab === 'deals' ? <Deals ready={!!boot} /> : s.tab === 'filings' ? <Filings ready={!!boot} /> : s.tab === 'replay' ? <Replay name={nm} /> : (
+      {s.tab === 'query' ? <Query ready={!!boot} /> : s.tab === 'check' ? <Check ready={!!boot} /> : s.tab === 'deals' ? <Deals ready={!!boot} /> : s.tab === 'filings' ? <Filings ready={!!boot} /> : s.tab === 'replay' ? <Replay name={nm} /> : (
         <section className="canvasarea">
           <div className="qcard">
             <div className="qkicker mono">{s.scenario ? `scenario · ${s.scenario}` : `question · ${s.qtype}`}</div>

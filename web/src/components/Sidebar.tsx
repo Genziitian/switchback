@@ -12,6 +12,7 @@ const I: Record<string, string> = {
   judge: 'M12 3v18M5 7h14M7 7l-3 7h6zm10 0-3 7h6z',
   gear: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3m0 14v3M2 12h3m14 0h3',
   code: 'M9 7 4 12l5 5m6-10 5 5-5 5',
+  term: 'M4 17l6-5-6-5M12 19h8',
 };
 const Icon = ({ d }: { d: string }) => <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 
@@ -24,9 +25,10 @@ export default function Sidebar({ tab, walkHref, live, version, nodes, sub }: { 
   const groups: [string, Item[]][] = [
     ['Start', [['home', 'Home', '#/'], ['play', 'Watch the demo', 'video/walkthrough.mp4', true]]],
     ['Investigate', [['walk', 'Walk a question', walkHref], ['check', 'Check a claim', '#/check'], ['deal', 'Follow a deal', '#/deals'], ['file', 'SEC filings', '#/filings'], ['replay', 'Agent replay', '#/replay']]],
+    ['Query the graph', [['term', 'Cypher console', '#/query']]],
     ['Documentation', [['book', 'README', GH + '#readme', true], ['judge', 'For judges', GH + '/blob/main/JUDGES.md', true], ['gear', 'How it works', GH + '/blob/main/HOW_IT_WORKS.md', true], ['code', 'Source on GitHub', GH, true]]],
   ];
-  const isOn = (label: string) => ({ 'Walk a question': tab === 'walk' || tab === 'guided', 'Check a claim': tab === 'check', 'Follow a deal': tab === 'deals', 'SEC filings': tab === 'filings', 'Agent replay': tab === 'replay' } as Record<string, boolean>)[label];
+  const isOn = (label: string) => ({ 'Walk a question': tab === 'walk' || tab === 'guided', 'Check a claim': tab === 'check', 'Follow a deal': tab === 'deals', 'SEC filings': tab === 'filings', 'Agent replay': tab === 'replay', 'Cypher console': tab === 'query' } as Record<string, boolean>)[label];
   return (
     <nav className="sidenav" aria-label="Main">
       <a className="sbrand" href="#/" title="Back to the start page">

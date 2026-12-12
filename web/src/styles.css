@@ -388,3 +388,17 @@ pre.params { background: #3f3f46; }
 .fullhead{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line);font-size:15px}
 .fullhead span{font-weight:600}.fullhead span.no{color:var(--bad)}.fullhead span.yes{color:var(--ok)}
 .fullhead button{margin-left:auto}
+/* Cypher console */
+.query .qlabel{display:block;font-size:13px;color:var(--muted);margin:14px 0 4px}
+.cyphereditor{width:100%;max-width:1100px;font-size:13.5px;line-height:1.55;padding:12px 14px;border:1px solid var(--line2);border-radius:8px;background:#1d2420;color:#e8efe9;resize:vertical;tab-size:2}
+.cyphereditor:focus{outline:2px solid var(--accent);outline-offset:1px}
+.qbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0}
+.runbtn{background:var(--ink);color:#fff;border-color:var(--ink);padding:8px 18px;font-weight:600}
+.runbtn:hover{background:#000}
+.runbtn:disabled{opacity:.6}
+.qmeta{margin-left:auto;color:var(--muted)}
+.qerr{color:var(--bad);background:var(--badbg);border:1px solid #f3c4c4;border-radius:8px;padding:10px 12px;max-width:1100px;white-space:pre-wrap}
+.qtable{max-width:100%;overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:6px 0 14px}
+.qtable table{border-collapse:collapse;font-size:12.5px;width:max-content;min-width:100%}
+.qtable th{position:sticky;top:0;background:#efeee6;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line2);font-weight:600}
+.qtable td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top;max-width:520px;white-space:pre-wrap;word-break:break-word}
