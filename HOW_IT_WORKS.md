@@ -1,5 +1,5 @@
 # How Switchback works
-The README answers *how it uses Relate and why*. This page has the rest: the agent loop, one walk turn by turn, the first benchmark, the draft checker, every command, and the repository map.
+The README answers *how it uses Relate and why*. This page has the rest: the agent loop, one walk turn by turn, the first benchmark, the draft checker, every command, the repository map, and the AI tools used.
 
 ## Contents
 - [The agent loop](#the-agent-loop)
@@ -9,6 +9,7 @@ The README answers *how it uses Relate and why*. This page has the rest: the age
 - [Check a draft before it publishes](#check-a-draft-before-it-publishes)
 - [Every command](#every-command)
 - [Repository map](#repository-map)
+- [AI tools used](#ai-tools-used)
 
 ## The agent loop
 ```mermaid
@@ -170,3 +171,6 @@ ANTHROPIC_API_KEY=...                  # or OPENAI_API_KEY with openai
 | `web/` | The browser workbench (Vite + React + `@relate/relate-wasm`) |
 | `tests/` | 356 Python tests; `web/src/**/*.test.ts`: 55 more, including native/WASM parity |
 
+## AI tools used
+- **In the product:** the agent, the question reader, the claim checker and the baselines call Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic) through [`src/llm_anthropic.py`](src/llm_anthropic.py), or GPT-5.4 mini (`gpt-5.4-mini`, OpenAI) through [`src/llm.py`](src/llm.py); benchmark v2 runs both. Keys are read from `.env` (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) and never committed.
+- **Building it:** the code, tests and docs were written with Claude Code (Anthropic) as a coding assistant, and with OpenAI Codex for a review pass and the SEC filings work (Exhibit 21 import, source audit, plain-English questions), under the author's direction and review. SEC passages were read on sec.gov and copied verbatim; every date was checked against its filing.

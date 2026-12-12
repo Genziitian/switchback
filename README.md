@@ -1,6 +1,5 @@
-<h1 align="center">Switchback</h1>
-
-<p align="center"><b>Ask who owned a media company on any date, and get the path and the SEC filing behind every step. Never a guess.</b></p>
+# Switchback
+Ask who owned a media company on any date, and get the path and the SEC filing behind every step. Never a guess.
 
 <p align="center">
 <a href="https://relatedb.ai"><img src="https://img.shields.io/badge/Relate-1.6.0_·_CLI_·_Python_·_WASM-6d4aff" alt="Relate 1.6.0"></a>
@@ -27,23 +26,6 @@
 <p align="center"><sub>Relate 1.6.0 · one read-only file · runs in your browser tab (WebAssembly) · 356 Python and 55 web tests · MIT</sub></p>
 
 **Live:** [genziitian.github.io/switchback](https://genziitian.github.io/switchback/) · **Judges:** [JUDGES.md](JUDGES.md) maps each judging criterion to a link or command and the result to expect, and `./verify.sh` runs every check in one command.
-
----
-
-## What makes it different
-1. **Real public filings, not sample data.** Every answer traces to a real SEC filing: its accession number, a sec.gov link and the verbatim passage. 58 Exhibit 21 lists from 20 media groups (2015–2026) and 5,183 real companies. Nothing in the graph is invented.
-2. **Relate runs entirely in your browser.** Relate's WebAssembly build loads the graph inside the page. There is no server to wake up or keep running, no key and no login: a static page is the whole demo. The same named Cypher runs natively in the CLI and the MCP server, and a parity test proves both engines return the same rows.
-3. **The answer depends on the date.** Not *"who owns X?"* but *"who owned X on 19 March 2019?"* Every ownership edge carries a half-open date interval, and Relate offers the agent only the edges valid on that day. Change the date by one day and the answer can change, with the filing that says why.
-4. **Every claim can be checked.** Plain code, not the model, issues the verdict. Each hop shows its filing and its SHA-256; change one character of a passage and the verifier refuses it, live. **0 false owners in 964 answers on two model families.**
-
-## In 30 seconds
-| Judging criterion (points) | What Switchback does | See it |
-|---|---|---|
-| **Relate and connected context (30)** | One committed, read-only Relate file of **5,310 nodes and 15,496 relationships** in two layers: hand-checked, dated `OWNED_BY` paths, and **5,183 companies** from **58 SEC Exhibit 21 filings by 20 media groups**, joined by a bridge. One query follows a deal across both layers. The same statements run in the CLI, Python and the browser (WASM). | [How it uses Relate](#how-it-uses-relate) · [Follow a deal](https://genziitian.github.io/switchback/#/deals?g=ent_21cf) |
-| **Functionality (25)** | Browser app (walk, claim check, deal follower, company explorer, agent replay), CLI, MCP server with 8 tools, agent, EDGAR importer and source audit. 356 Python and 55 web tests; one `./verify.sh`. | [Try it](https://genziitian.github.io/switchback/) · [Setup and run](#setup-and-run) |
-| **Usefulness (20)** | Answers *who owned this company on that day?* for 5,183 SEC-listed media companies and 48 brands editors use (*CNN*, *ESPN*, *the New York Post*), and **checks a claim or a whole draft** before it publishes. | [Check a claim](https://genziitian.github.io/switchback/#/check?s=CNN&o=Comcast&d=2020-06-15) |
-| **Documentation (15)** | Judge paths of 1, 5 and 15 minutes, diagrams of the graph and the agent loop, every command, frozen benchmarks and honest limits. | [JUDGES.md](JUDGES.md) · [HOW_IT_WORKS.md](HOW_IT_WORKS.md) |
-| **Creativity (10)** | Turns text-to-Cypher around: the model never writes a query, it walks. A live tamper test shows the verifier refusing an edited filing. | [Tamper test](https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019) |
 
 ## Use case
 **The problem.** Newsrooms often get one question wrong: *who owned this outlet on that day?* Media companies merge, spin off and rename, and a deal that is signed is not yet closed. A model answering from memory gives the owner it remembers, not the owner on the date, and it can't show a filing. Switchback answers from SEC filings, one dated hop at a time. It covers 5,183 SEC-listed media companies and 48 brand names editors use (*CNN*, *ESPN*, *the New York Post*), and it **checks a claim or a whole draft** before it publishes.
@@ -100,16 +82,51 @@ When the evidence isn't there, Switchback says so, and says how sure it is:
 
 | Verdict | Means |
 |---|---|
-| ✓ `VERIFIED` | A connected path of completed ownership links, each valid on the date, each with an SEC passage whose hash matches the repository. |
-| ≡ `LISTED` | The path opens with a group's own Exhibit 21, current on that date (exhibit hash checked), then any verified hops. Proves the company was in the group, not which subsidiary held it. |
-| ✗ `CONTRADICTED` | A claim names an owner that is not on the path the verifier accepts; the reply names the real one. |
+| `VERIFIED` | A connected path of completed ownership links, each valid on the date, each with an SEC passage whose hash matches the repository. |
+| `LISTED` | The path opens with a group's own Exhibit 21, current on that date (exhibit hash checked), then any verified hops. Proves the company was in the group, not which subsidiary held it. |
+| `CONTRADICTED` | A claim names an owner that is not on the path the verifier accepts; the reply names the real one. |
 | `NOT_LISTED` | The group's later list no longer names the company, or its last list stopped being current. |
-| ⚠ `NO_QUALIFYING_PATH` | No such path *in this reviewed dataset, on this date*. Reported only when the engine's own exhaustive search confirms it. |
-| ⏸ `SEARCH_INCOMPLETE` | The walk stopped early (budget, timeout, or the model gave up). Never reported as a negative. |
+| `NO_QUALIFYING_PATH` | No such path *in this reviewed dataset, on this date*. Reported only when the engine's own exhaustive search confirms it. |
+| `SEARCH_INCOMPLETE` | The walk stopped early (budget, timeout, or the model gave up). Never reported as a negative. |
 
-## What it is, and what it isn't
-**It is** a fact-checking agent for one question newsrooms get wrong: *who owned this outlet on that day?* It walks a hand-curated ownership graph in [Relate](https://relatedb.ai) one dated hop at a time.
+### What makes it different
+1. **Real public filings, not sample data.** Every answer traces to a real SEC filing: its accession number, a sec.gov link and the verbatim passage. 58 Exhibit 21 lists from 20 media groups (2015–2026) and 5,183 real companies. Nothing in the graph is invented.
+2. **Relate runs entirely in your browser.** Relate's WebAssembly build loads the graph inside the page. There is no server to wake up or keep running, no key and no login: a static page is the whole demo. The same named Cypher runs natively in the CLI and the MCP server, and a parity test proves both engines return the same rows.
+3. **The answer depends on the date.** Not *"who owns X?"* but *"who owned X on 19 March 2019?"* Every ownership edge carries a half-open date interval, and Relate offers the agent only the edges valid on that day. Change the date by one day and the answer can change, with the filing that says why.
+4. **Every claim can be checked.** Plain code, not the model, issues the verdict. Each hop shows its filing and its SHA-256; change one character of a passage and the verifier refuses it, live. **0 false owners in 964 answers on two model families.**
 
+## How it uses Relate
+- **Mode: single file**, `data/switchback.rl`, committed and opened `--read-only`. The browser uses **in memory** (`:memory:`), hydrated from the same statements.
+- **Why this mode:**
+  - **The file is the evidence.** Every edge cites a filing, and the file is reviewed like code. A judge can download the one file and reproduce every answer, and a single file is easy to diff, hash and ship.
+  - **Read-only, because nothing at query time may change the evidence.** The CLI, the Python API, the agent and the MCP server all open it `--read-only`. Every statement classifies as `r`, checked by `classify()` and by `relate query --classify` ([`tests/test_readonly.py`](tests/test_readonly.py)).
+  - **In memory in the browser, because WebAssembly has no file system.** `@relate/relate-wasm` loads [`data/seed.cypher`](data/seed.cypher), the same statements the file was built from, into `:memory:` in a Web Worker. A parity test proves native and WASM return the same rows, so the live demo needs no server, key or install.
+  - **Not a directory:** there is one store, built once and never written at run time, so a directory adds nothing.
+- **What the graph models:** two layers of media ownership, **5,310 nodes and 15,496 relationships**.
+  - **Ownership layer, hand-checked:** 21 entities and 28 dated `OWNED_BY` edges. Each edge carries `valid_from`, `valid_to`, `status` (completed or only signed) and `control_type`, and cites a verbatim SEC passage whose SHA-256 is committed. This layer gives `VERIFIED` answers.
+  - **Disclosure layer, imported by code:** every row of **58 SEC Exhibit 21 subsidiary lists** from **20 media groups**, 2015–2026 ([`src/edgar.py`](src/edgar.py); no model reads a filing). There are **5,183 legal companies**, one node per legal name, so a company listed by Time Warner in 2017 and by Warner Bros. Discovery in 2023 is the *same node*. **1,125 companies changed groups**, and one query finds them. This layer gives `LISTED` answers.
+  - **The bridge:** `(:Group)-[:SAME_AS]->(:Entity)` lets a walk start at any listed company, take its group's current list, and continue up the verified edges.
+
+```mermaid
+flowchart LR
+  A["(:Entity)<br/>21 · name, aliases"] -- "[:OWNED_BY] × 28<br/>valid_from · valid_to<br/>status · control_type<br/>evidence_id · indirect" --> B["(:Entity)<br/>owner"]
+  A -- "[:PARTICIPATED_IN] × 11<br/>role" --> T["(:Transaction)<br/>5 · tx_kind · effective_date"]
+  B -. "each OWNED_BY cites one<br/>by evidence_id" .-> EV["(:Evidence)<br/>20 · accession · filing_date<br/>excerpt · sec.gov url"]
+  L["(:ListedName)<br/>5,183 legal companies"] -- "[:LISTED_IN {country}] × 15,391" --> D["(:Disclosure)<br/>58 Exhibit 21 lists<br/>period · valid_to<br/>accession · sha256"]
+  D -- "[:FILED_BY]" --> G["(:Group)<br/>20 media groups"]
+  G -- "[:SAME_AS] × 6" --> B
+  A -- "[:REPORTED_IN]" --> PF["(:PortfolioFiling)<br/>2 · latest filing · excerpt"]
+  classDef relate fill:#6d4aff,stroke:#4c1d95,color:#fff
+  classDef ev fill:#0e7490,stroke:#164e63,color:#fff
+  classDef tx fill:#52525b,stroke:#27272a,color:#fff
+  class A,B relate
+  class EV,D,PF ev
+  class G relate
+  class L tx
+  class T tx
+```
+
+### How the agent uses the graph
 **It is not** text-to-Cypher. **The model never writes a query.** Relate offers only the moves that are legal on that date, the model picks one, and plain code decides the verdict. The difference is who has the last word:
 
 ```mermaid
@@ -138,9 +155,8 @@ flowchart TB
   class a5,b5 risk
 ```
 
-**Text-to-Cypher still has its place.** Neo4j's own [Text2Cypher](https://arxiv.org/abs/2412.10064) work makes free queries good, and on our generated set Claude's text-to-Cypher scored 98.9%. Switchback doesn't replace it. It follows the [Graph-Walking Agent Cursor](https://github.com/jexp/relate-ideas/blob/main/Project/the-graph-walking-agent-cursor.md) idea: walking is the default surface for an agent, and `run_query` stays for the expert caller. For a newsroom, what matters is not the average score but the kind of miss. A wrong query can return a confident owner with a real filing attached. A walk can only stop.
+This is the [Graph-Walking Agent Cursor](https://github.com/jexp/relate-ideas/blob/main/Project/the-graph-walking-agent-cursor.md) from the Relate ideas list, built and measured. Text-to-Cypher still has its place: Neo4j's own [Text2Cypher](https://arxiv.org/abs/2412.10064) work makes free queries good, and Claude's text-to-Cypher scored 98.9% on our generated set. But a wrong query can return a confident owner with a real filing attached, and a walk can only stop. So walking is the default for the agent, and the query stays for experts.
 
-## How it works
 ```mermaid
 flowchart TB
   Q(["Who owned CNN on 1 Jun 2020?"])
@@ -183,70 +199,9 @@ flowchart TB
 <p align="center"><img src="assets/tamper.png" alt="Tamper test: one character of the merger filing changes, the hash badge turns red and the verifier refuses the hop" width="900"></p>
 <p align="center"><sub>Change one character of a filing (in memory only): the hash turns red and the verifier refuses the hop. <a href="https://genziitian.github.io/switchback/#/walk?s=fx_after&d=2019-03-20&t=own_0008,own_0014&c=1&x=ev_21cf_merger_2019">Try it</a>.</sub></p>
 
-### One walk, turn by turn
-Two real runs from the benchmark: [C1](https://genziitian.github.io/switchback/#/replay?r=C1) verifies in three hops, and in [D4](https://genziitian.github.io/switchback/#/replay?r=D4) the verifier refuses Claude's answer before anyone sees it.
+A real walk, turn by turn, including one where the verifier refuses Claude's answer, is in [HOW_IT_WORKS.md](HOW_IT_WORKS.md#one-walk-turn-by-turn).
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant W as Walker
-  participant R as Relate (read-only)
-  participant C as Claude Haiku 5.5
-  participant V as Verifier
-  W->>R: edges(CNN, 2020-06-01)
-  R-->>W: [own_0017 → Turner Broadcasting]
-  W->>C: {question, as_of, here: CNN, edges, trail: [], hops_left: 10}
-  C-->>W: step own_0017 "completed, wholly owned, valid on 2020-06-01"
-  Note over W,C: Same loop: Turner → Time Warner (own_0020) → AT&T (own_0023)
-  C-->>W: conclude AT&T
-  W->>V: trail [own_0017, own_0020, own_0023]
-  V-->>W: ✓ VERIFIED: 3 hops, 3 SEC passages, 3 hashes match
-  rect rgba(220, 38, 38, 0.12)
-  Note over W,V: Benchmark D4: "Did Disney own Fox News on 1 Jan 2020?"
-  C-->>W: conclude Fox Corporation
-  W->>V: trail [own_0004]
-  V-->>W: ✗ refused: trail ends at Fox Corporation, not Disney
-  W->>C: "Refused: … Keep walking or abstain."
-  C-->>W: abstain
-  W->>R: engine re-checks every path
-  R-->>W: none exists → ⚠ NO_QUALIFYING_PATH
-  end
-```
-
-## How it uses Relate
-- **Mode: single file**, `data/switchback.rl`, committed and opened `--read-only`. The browser uses **in memory** (`:memory:`), hydrated from the same statements.
-- **Why this mode:**
-  - **The file is the evidence.** Every edge cites a filing, and the file is reviewed like code. A judge can download the one file and reproduce every answer, and a single file is easy to diff, hash and ship.
-  - **Read-only, because nothing at query time may change the evidence.** The CLI, the Python API, the agent and the MCP server all open it `--read-only`. Every statement classifies as `r`, checked by `classify()` and by `relate query --classify` ([`tests/test_readonly.py`](tests/test_readonly.py)).
-  - **In memory in the browser, because WebAssembly has no file system.** `@relate/relate-wasm` loads [`data/seed.cypher`](data/seed.cypher), the same statements the file was built from, into `:memory:` in a Web Worker. A parity test proves native and WASM return the same rows, so the live demo needs no server, key or install.
-  - **Not a directory:** there is one store, built once and never written at run time, so a directory adds nothing.
-- **What the graph models:** two layers of media ownership, **5,310 nodes and 15,496 relationships**.
-  - **Ownership layer, hand-checked:** 21 entities and 28 dated `OWNED_BY` edges. Each edge carries `valid_from`, `valid_to`, `status` (completed or only signed) and `control_type`, and cites a verbatim SEC passage whose SHA-256 is committed. This layer gives `VERIFIED` answers.
-  - **Disclosure layer, imported by code:** every row of **58 SEC Exhibit 21 subsidiary lists** from **20 media groups**, 2015–2026 ([`src/edgar.py`](src/edgar.py); no model reads a filing). There are **5,183 legal companies**, one node per legal name, so a company listed by Time Warner in 2017 and by Warner Bros. Discovery in 2023 is the *same node*. **1,125 companies changed groups**, and one query finds them. This layer gives `LISTED` answers.
-  - **The bridge:** `(:Group)-[:SAME_AS]->(:Entity)` lets a walk start at any listed company, take its group's current list, and continue up the verified edges.
-
-```mermaid
-flowchart LR
-  A["(:Entity)<br/>21 · name, aliases"] -- "[:OWNED_BY] × 28<br/>valid_from · valid_to<br/>status · control_type<br/>evidence_id · indirect" --> B["(:Entity)<br/>owner"]
-  A -- "[:PARTICIPATED_IN] × 11<br/>role" --> T["(:Transaction)<br/>5 · tx_kind · effective_date"]
-  B -. "each OWNED_BY cites one<br/>by evidence_id" .-> EV["(:Evidence)<br/>20 · accession · filing_date<br/>excerpt · sec.gov url"]
-  L["(:ListedName)<br/>5,183 legal companies"] -- "[:LISTED_IN {country}] × 15,391" --> D["(:Disclosure)<br/>58 Exhibit 21 lists<br/>period · valid_to<br/>accession · sha256"]
-  D -- "[:FILED_BY]" --> G["(:Group)<br/>20 media groups"]
-  G -- "[:SAME_AS] × 6" --> B
-  A -- "[:REPORTED_IN]" --> PF["(:PortfolioFiling)<br/>2 · latest filing · excerpt"]
-  classDef relate fill:#6d4aff,stroke:#4c1d95,color:#fff
-  classDef ev fill:#0e7490,stroke:#164e63,color:#fff
-  classDef tx fill:#52525b,stroke:#27272a,color:#fff
-  class A,B relate
-  class EV,D,PF ev
-  class G relate
-  class L tx
-  class T tx
-```
-
-This is the [Graph-Walking Agent Cursor](https://github.com/jexp/relate-ideas/blob/main/Project/the-graph-walking-agent-cursor.md) from the Relate ideas list, built and measured. Text-to-Cypher still has its place: Neo4j's own [Text2Cypher](https://arxiv.org/abs/2412.10064) work makes free queries good, and Claude's text-to-Cypher scored 98.9% on our generated set. But a wrong query can return a confident owner with a real filing attached, and a walk can only stop. So walking is the default for the agent, and the query stays for experts. The loop is drawn in [How it works](#how-it-works).
-
-**Relate features used:**
+### Relate features used
 
 | Relate feature | Where | Why |
 |---|---|---|
@@ -323,7 +278,7 @@ Every benchmark, importer and audit command is listed in [HOW_IT_WORKS.md](HOW_I
 
 Rebuild it with `python -m src.build_graph`; the file is never edited by hand.
 
-## Repository map
+### Repository map
 | Path | What |
 |---|---|
 | [`data/corpus_seed.json`](data/corpus_seed.json) | The hand-curated source of truth; every date has an accession number in [`NOTES_DATES.md`](NOTES_DATES.md) |
@@ -353,7 +308,6 @@ Three frozen question sets, generated by code with truth decided by code, on two
 - **Text-to-Cypher's errors depend on the model.** GPT wrote relationships backwards and called 25 true claims false. Claude answered **Time Warner** for a 2024 question, from a stale 2017 list, with a real accession number.
 - **The held-out sets found Switchback bugs, and we kept the runs.** Every miss before the fixes was a refusal, never a wrong owner. The pre-fix logs are in `before-fix/`, and only one disclosed fix round was allowed on v3.
 
-
 ### The first benchmark: the same model, four ways
 The first benchmark is hand-written and walks the verified ownership layer hop by hop. 30 questions frozen at git tag `bench-frozen` **before** any model run · same model (Claude Haiku 5.5) · same scorer ([`bench/score.py`](bench/score.py)) · every reply logged in [`bench/runs/`](bench/runs/).
 
@@ -372,34 +326,7 @@ What the numbers say:
 - **Switchback's guarantee is structural, not statistical.** In 7 runs Claude proposed an answer the verifier refused: it concluded at the wrong company, or before taking a single hop. Every one was caught before a user could see it, and Claude recovered. [See D4](https://genziitian.github.io/switchback/#/replay?r=D4).
 - **The cost:** about 4,350 tokens per question, against 1,750 for text-to-Cypher and 5,190 for full context. Switchback costs more than a single query and less than pasting in the filings. The full 90-run benchmark cost about 5 US cents on Haiku.
 
-#### Plain English, and inside Claude
-The frozen benchmark hands every system a resolved company and date. Two more runs test the language side:
-
-| Run | Result | What it shows |
-|---|---|---|
-| **13 newsroom questions in plain English**, 3 repeats ([`bench/newsroom-results.jsonl`](bench/newsroom-results.jsonl)) | **39/39** | One model call extracts the outlet, owner and date, copied word for word from the question; Relate and the verifier answer. Vague input (*"Fox"*, *"in 2020"*, an unknown paper) gets `CLARIFY` instead of a guess. |
-| **Claude with the MCP tools**, live tool use ([`bench/mcp-trial-results.jsonl`](bench/mcp-trial-results.jsonl)) | **4/4 right answers** | Claude walks CNN and has the walk verified; finds *CNN America, Inc.* in WBD's 2025 Exhibit 21; calls `check_claim` on a draft and reports it contradicted, citing AT&T's 8-K; and walks *Fox News Network, LLC* in 2018 to 21st Century Fox. On that last one it first asked for the *direct* owner, and the verifier refused, because a listing never names the immediate parent. It answered from the `LISTED` check instead. |
-
-#### Check a draft before it publishes
-**In the browser, no model:** [Check a claim](https://genziitian.github.io/switchback/#/check) takes a company (or brand), the claimed owner and a date, walks it in Relate, and shows each hop with its tier and filing.
-
-**On a whole paragraph** (CLI, or the MCP tool `check_claim`): every ownership claim in it is checked. The model only splits the text into claims, copying names and dates word for word. Each verdict comes from Relate and the verifier:
-
-```console
-$ .venv/bin/python -m src.cli claims "CNN, which Comcast owned in June 2020, cut staff. Meanwhile Fox News, \
-  a Disney network since 2019, was owned by Fox Corporation on 1 June 2021, and Cable News Network, Inc. \
-  was a Warner Bros. Discovery company." --date 2025-03-01
-CONTRADICTED         CNN owned by Comcast (June 2020)
-    Same result on 1 June 2020 and 30 June 2020. The verified owner on 2020-06-30 is AT&T Inc., not Comcast.
-    AT&T Inc. 8-K filed 2018-06-15, acc 0001193125-18-194502  https://www.sec.gov/Archives/edgar/data/732717/…
-CLARIFY              Fox News owned by Disney (since 2019)
-    Give a full, unambiguous calendar date.
-VERIFIED             Fox News owned by Fox Corporation (1 June 2021)
-    Twenty-First Century Fox, Inc. 8-K filed 2019-03-19, acc 0001193125-19-079034  https://www.sec.gov/…
-LISTED               Cable News Network, Inc. owned by Warner Bros. Discovery (2025-03-01)
-    Warner Bros. Discovery, Inc. Exhibit 21 for 2024-12-31, acc 0001437107-25-000031  https://www.sec.gov/…
-```
-<sub>Output shortened. The same check is the MCP tool `check_claim`, so Claude can run it on a draft.</sub>
+Plain-English questions (39/39), the live MCP trial with Claude (4/4) and a worked draft check are in [HOW_IT_WORKS.md](HOW_IT_WORKS.md#plain-english-and-inside-claude).
 
 ## Honest limits
 - **Two layers, two levels of proof.** Ownership paths (21 entities, 28 dated edges) are hand-checked and verified hop by hop: `VERIFIED`. The 5,183 Exhibit 21 companies are imported automatically and only prove that a group *listed* the name at a year end: `LISTED`, never `VERIFIED`. A listing says the company was in the group, not which subsidiary held it or since when.
@@ -412,8 +339,6 @@ LISTED               Cable News Network, Inc. owned by Warner Bros. Discovery (2
 - **The browser never calls a model.** Agent replay shows runs recorded with the CLI; live runs need your own key.
 - **The benchmarks are ours.** Every question set is over our own graph, so it tests faithfulness to the filings, not world knowledge. The question files are frozen at git tags and public in [`bench/`](bench/).
 
-## AI tools used
-- **In the product:** the agent, the question reader, the claim checker and the baselines call Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic) through [`src/llm_anthropic.py`](src/llm_anthropic.py), or GPT-5.4 mini (`gpt-5.4-mini`, OpenAI) through [`src/llm.py`](src/llm.py); benchmark v2 runs both. Keys are read from `.env` (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) and never committed.
-- **Building it:** the code, tests and docs were written with Claude Code (Anthropic) as a coding assistant, and with OpenAI Codex for a review pass and the SEC filings work (Exhibit 21 import, source audit, plain-English questions), under the author's direction and review. SEC passages were read on sec.gov and copied verbatim; every date was checked against its filing.
+---
 
-More: [JUDGES.md](JUDGES.md) (1, 5 and 15 minute paths and a criterion map) · [HOW_IT_WORKS.md](HOW_IT_WORKS.md) (agent loop, every command, repository map). Built for the [Relate by Neo4j Hackathon 2026](https://relate.devpost.com/). MIT licence.
+More: [JUDGES.md](JUDGES.md) (1, 5 and 15 minute paths and a criterion map) · [HOW_IT_WORKS.md](HOW_IT_WORKS.md) (agent loop, every command, plain-English and MCP trials, [AI tools used](HOW_IT_WORKS.md#ai-tools-used)). Built for the [Relate by Neo4j Hackathon 2026](https://relate.devpost.com/). MIT licence.
